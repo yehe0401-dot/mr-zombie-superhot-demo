@@ -703,10 +703,11 @@ function spawnSingleUnit(xPos, zPos, isGrunt, wordsPerZ, usedFirstWords, forcedW
     diffChoice: (headTagCfg && headTagCfg.diffChoice) || null,
     lockedBuilding: (headTagCfg && headTagCfg.lockedBuilding) || null,
     alerted: false,
+    chaseTime: 0,
     losCheckCd: Math.random() * 0.25,
     bodyHp: isGrunt ? ((headTagCfg && headTagCfg.isSelector) ? 2 : 5) : 999,
     dying: false, phase: Math.random() * Math.PI * 2,
-    // 4x ferocious pursuit speed (2x faster again for intense SUPERHOT adrenaline!)
+    // Base top speed; ramps smoothly from 0.5x -> 1.0x as zombie accelerates during pursuit!
     speed: ((isGrunt ? 0.92 : 0.74) + Math.random() * 0.18 + (currentAct.actNumber - 1) * 0.08) * 4.0
   });
 }
@@ -784,7 +785,9 @@ function spawnEncounter(enc) {
 }
 
 function triggerZombieStagger(z) {
-  if (!z || !z.stagAction || !z.walkAction) return;
+  if (!z) return;
+  z.chaseTime = 0; // Staggering / knockback breaks sprint momentum so it must accelerate again!
+  if (!z.stagAction || !z.walkAction) return;
   z.stagAction.reset().setEffectiveWeight(1).play();
   z.walkAction.crossFadeTo(z.stagAction, 0.06, false);
   setTimeout(() => {
@@ -2405,8 +2408,12 @@ function animate() {
     if (tDist > 0.05) {
       z.root.rotation.y = Math.atan2(toTarget.x, toTarget.z);
       if (z.exitWaypoint || dist > 1.15) {
+        // Smooth pursuit acceleration: starts at 0.5x speed and accelerates to 1.0x over 3.2s of active chase!
+        z.chaseTime = (z.chaseTime || 0) + dt;
+        const accelFactor = 0.5 + 0.5 * Math.min(1.0, z.chaseTime / 3.2);
+        if (z.walkAction) z.walkAction.timeScale = 2.6 * accelFactor;
         toTarget.divideScalar(tDist);
-        z.root.position.addScaledVector(toTarget, z.speed * dt);
+        z.root.position.addScaledVector(toTarget, z.speed * accelFactor * dt);
       } else if (iFrameTimer <= 0 && mode === 'PLAY') {
         hp--; if (statHp) statHp.textContent = String(hp);
         flashAmt = 0.85; audio.playMundaneShot();
