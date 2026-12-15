@@ -520,9 +520,11 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       hordeInstMesh = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, hMat, hordeTransforms.length);
       hordeInstMesh.castShadow = false;
       hordeInstMesh.receiveShadow = true;
+      hordeInstMesh.frustumCulled = false; // Prevent Three.js from culling the entire horde when (0,0,0) is behind camera!
       const coreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.92, depthTest: false });
       hordeCoreInstMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.066, 0), coreMat, hordeTransforms.length);
       hordeCoreInstMesh.renderOrder = 999;
+      hordeCoreInstMesh.frustumCulled = false;
       hordeCoreInstMesh.visible = false; // Revealed ONLY inside Right-Click Truth-Glasses X-Ray Vision!
       hordeTransforms.forEach((ht, i) => {
         dummy.position.set(ht.x, ht.y, ht.z);
@@ -543,6 +545,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       winInstMesh = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, hMat, windowActors.length);
       winInstMesh.castShadow = false;
       winInstMesh.receiveShadow = true;
+      winInstMesh.frustumCulled = false;
       windowActors.forEach((wa, i) => {
         dummy.position.set(wa.x, wa.y, wa.z);
         dummy.rotation.set(0.08, wa.yaw, 0);

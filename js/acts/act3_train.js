@@ -352,10 +352,26 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     hordeInstMesh = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, hMat, hordeTransforms.length);
     hordeInstMesh.castShadow = false;
     hordeInstMesh.receiveShadow = true;
+    hordeInstMesh.frustumCulled = false; // CRITICAL: never cull the chasing rear horde when (0,0,0) is behind camera!
     const coreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.92, depthTest: false });
     hordeCoreInstMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.068, 0), coreMat, hordeTransforms.length);
     hordeCoreInstMesh.renderOrder = 999;
+    hordeCoreInstMesh.frustumCulled = false;
     hordeCoreInstMesh.visible = false;
+    // Immediately populate all instance matrices on build so Frame 1 on the train has ZERO missing zombies!
+    hordeTransforms.forEach((ht, i) => {
+      rearDummy.position.set(ht.x, ht.y, ht.z);
+      rearDummy.rotation.set(0.24, ht.yaw, 0);
+      rearDummy.scale.setScalar(ht.sc);
+      rearDummy.updateMatrix();
+      hordeInstMesh.setMatrixAt(i, rearDummy.matrix);
+      rearCoreDummy.position.set(ht.x, ht.y + 1.56 * ht.sc, ht.z);
+      rearCoreDummy.scale.set(0.88, 1.12, 0.88);
+      rearCoreDummy.updateMatrix();
+      hordeCoreInstMesh.setMatrixAt(i, rearCoreDummy.matrix);
+    });
+    hordeInstMesh.instanceMatrix.needsUpdate = true;
+    hordeCoreInstMesh.instanceMatrix.needsUpdate = true;
     g.add(hordeInstMesh, hordeCoreInstMesh);
   }
 
