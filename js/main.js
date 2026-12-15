@@ -1984,11 +1984,8 @@ async function init() {
   });
   weaponRig.add(revGltf.scene);
 
-  // Load Blender-sculpted Faceted Obsidian Crystal Left & Right Hands!
-  const [lhGltf, rhGltf] = await Promise.all([
-    loadGLB('./assets/hand_crystal_left.glb?v=1'),
-    loadGLB('./assets/hand_crystal_right.glb?v=1')
-  ]);
+  // Load Blender-sculpted Faceted Obsidian Crystal Left Hand (clean single-hand revolver on Right!)
+  const lhGltf = await loadGLB('./assets/hand_crystal_left.glb?v=1');
   const applyObsidianCrystal = (rootObj, matOverride = matObsidian) => {
     rootObj.traverse((o) => {
       if (o.isMesh) {
@@ -2019,11 +2016,6 @@ async function init() {
     leftThumbPivot.userData.baseRotY = leftThumbPivot.rotation.y;
     leftThumbPivot.userData.baseRotZ = leftThumbPivot.rotation.z;
   }
-
-  applyObsidianCrystal(rhGltf.scene);
-  rhGltf.scene.rotation.x = Math.PI * 0.5;
-  rhGltf.scene.position.set(0.0, -0.005, 0.015);
-  weaponRig.add(rhGltf.scene);
 
   const zGltf = await loadGLB('./assets/zombie_crystal_rigged.glb?v=9');
   zombieCrystalTemplate = zGltf.scene;
