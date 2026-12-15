@@ -188,6 +188,8 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
   const CHUNK_LEN = 24.0;
   const NUM_CHUNKS = 6;
   const TOTAL_LOOP = CHUNK_LEN * NUM_CHUNKS; // 144m
+  const watchGroups = [];
+  const watchDummy = new THREE.Object3D();
   for (let i = 0; i < NUM_CHUNKS; i++) {
     const chunk = new THREE.Group();
     const z0 = -60 + i * CHUNK_LEN;
@@ -271,31 +273,36 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     }
 
     // Silent "Gaze / Salute" Prop Zombies (注目礼道具丧尸) lining BOTH sidewalks right outside the train windows!
+    // Dynamically swivel in unison to follow the player as the train roars past and pulls away!
     if (cityAssets && cityAssets.hordeZombieGeo) {
       const propZMat = matZombieBody || new THREE.MeshStandardMaterial({ color: 0x0b0e16, roughness: 0.28, metalness: 0.55, flatShading: true });
-      const propDummy = new THREE.Object3D();
       const perSide = 16; // 2 dense rows x 8 along each 24m sidewalk = 32 watching prop zombies per chunk (192 total!)
       const watchInst = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, propZMat, perSide * 2);
       watchInst.castShadow = false;
       watchInst.receiveShadow = true;
       watchInst.frustumCulled = false;
+      const items = [];
       let idx = 0;
       for (const s of [-1, 1]) {
-        const faceInYaw = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5; // All facing straight inward toward the passing train!
+        const faceInYaw = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
         for (let r = 0; r < 2; r++) {
           for (let k = 0; k < 8; k++) {
             const px = s * (6.25 + r * 1.15 + (srnd() - 0.5) * 0.32);
             const pz = -10.8 + k * 3.05 + (r * 1.4) + (srnd() - 0.5) * 0.55;
-            propDummy.position.set(px, -0.36, pz);
-            propDummy.rotation.set(0.04, faceInYaw + (srnd() - 0.5) * 0.22, 0);
-            propDummy.scale.setScalar(0.94 + srnd() * 0.20);
-            propDummy.updateMatrix();
-            watchInst.setMatrixAt(idx++, propDummy.matrix);
+            const sc = 0.94 + srnd() * 0.20;
+            const jitter = (srnd() - 0.5) * 0.16;
+            items.push({ px, pz, sc, jitter });
+            watchDummy.position.set(px, -0.36, pz);
+            watchDummy.rotation.set(0.04, faceInYaw + jitter, 0);
+            watchDummy.scale.setScalar(sc);
+            watchDummy.updateMatrix();
+            watchInst.setMatrixAt(idx++, watchDummy.matrix);
           }
         }
       }
       watchInst.instanceMatrix.needsUpdate = true;
       chunk.add(watchInst);
+      watchGroups.push({ inst: watchInst, chunk, items });
     }
 
     // Highway overpass every 3rd chunk for dramatic high-speed parallax!
@@ -494,6 +501,22 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
       for (const u of exteriorUnits) {
         u.obj.position.z += u.speed * trainDt;
         if (u.obj.position.z > u.maxZ) u.obj.position.z -= u.spanZ;
+      }
+      // Every sidewalk "Gaze / Salute" prop zombie smoothly swivels to keep staring at the player as the train pulls away!
+      for (let wg = 0; wg < watchGroups.length; wg++) {
+        const { inst, chunk, items } = watchGroups[wg];
+        const baseZ = exteriorGroup.position.z + chunk.position.z;
+        for (let k = 0; k < items.length; k++) {
+          const it = items[k];
+          const wz = baseZ + it.pz;
+          const gazeYaw = Math.atan2(playerX - it.px, playerZ - wz) + it.jitter;
+          watchDummy.position.set(it.px, -0.36, it.pz);
+          watchDummy.rotation.set(0.05, gazeYaw, 0);
+          watchDummy.scale.setScalar(it.sc);
+          watchDummy.updateMatrix();
+          inst.setMatrixAt(k, watchDummy.matrix);
+        }
+        inst.instanceMatrix.needsUpdate = true;
       }
       // Rush railway sleepers backward continuously under the moving train!
       for (const sl of rushingSleepers) {
