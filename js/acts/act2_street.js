@@ -691,8 +691,9 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     checkExitReached(pos) {
       return exitUnlocked && Math.abs(pos.x) < 4.5 && pos.z < -45.5;
     },
-    update(dt, simTime, playerZ = 0, playerX = 0, rawDt = 0) {
-      const advDt = rawDt > 0 ? rawDt : dt;
+    update(dt, simTime, playerZ = 0, playerX = 0) {
+      // Strictly obeys SUPERHOT timeScale (dt): freezes 100% still when player stops, shambles & advances when player moves!
+      const advDt = dt;
       hordeWallTime += advDt;
       if (hordeInstMesh) {
         for (let i = 0; i < hordeTransforms.length; i++) {
