@@ -148,6 +148,7 @@ function makeCrystalMat(hexColor) {
 }
 const matObsidian = new THREE.MeshStandardMaterial({
   color: 0x1b2432, roughness: 0.22, metalness: 0.82, flatShading: true,
+  side: THREE.DoubleSide,
   envMap: crystalEnvMap, envMapIntensity: 2.25
 });
 const matZombieBody = new THREE.MeshStandardMaterial({
