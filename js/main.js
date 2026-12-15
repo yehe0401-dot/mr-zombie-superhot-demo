@@ -2454,11 +2454,12 @@ function animate() {
     }
   }
 
-  // Act 3 Train: Continuous rear-deck climbing zombies (hoisting up onto the moving train, strictly capped at <= 10!)
+  // Act 3 Train: Real-time rear-deck climbing zombies (bypass SUPERHOT bullet-time! Starts at 3 max, +1 every 50 kills up to 10)
   if (started && mode === 'PLAY' && currentAct && currentAct.id === 'act3_train' && currentAct.maxTrainClimbers) {
-    trainClimbTimer -= dt;
+    trainClimbTimer -= rawDt;
+    const maxAllowedClimbers = Math.min(currentAct.maxTrainClimbers, 3 + Math.floor(kills / 50));
     const activeClimbers = activeZombies.filter((z) => !z.dying && z.isTrainClimber).length;
-    if (trainClimbTimer <= 0 && activeClimbers < currentAct.maxTrainClimbers) {
+    if (trainClimbTimer <= 0 && activeClimbers < maxAllowedClimbers) {
       const cx = (Math.random() - 0.5) * 3.2;
       const cz = 5.35;
       const dCfg = getDiffCfg();
@@ -2634,10 +2635,12 @@ function animate() {
       }
       continue;
     }
-    z.mixer.update(dt);
+    // Act 3 train climbers bypass SUPERHOT bullet-time during PLAY (climb & rush in real time!)
+    const zDt = (z.isTrainClimber && mode === 'PLAY') ? rawDt : dt;
+    z.mixer.update(zDt);
     // Gradual staggered wake-up after door breaks so zombies emerge smoothly front-to-back!
     if (z.wakeDelay && z.wakeDelay > 0) {
-      z.wakeDelay -= dt;
+      z.wakeDelay -= zDt;
       if (dist > 0.05) z.root.rotation.y = Math.atan2(toP.x, toP.z);
       continue;
     }
@@ -2656,7 +2659,7 @@ function animate() {
     const tDist = toTarget.length();
     if (z.isTrainClimber && z.climbProgress < 1.0) {
       // Parabolic leap tumbling DOWN from the towering WWZ wave crest straight onto the rear train deck!
-      z.climbProgress = Math.min(1.0, z.climbProgress + dt * 1.45);
+      z.climbProgress = Math.min(1.0, z.climbProgress + zDt * 1.45);
       const t = z.climbProgress;
       const arcY = (1 - t) * (1 - t) * 2.5 + 2 * (1 - t) * t * 3.1; // drops smoothly from wave crest -> 0.0 floor!
       z.root.position.y = Math.max(0.0, arcY);
@@ -2668,11 +2671,11 @@ function animate() {
       z.root.rotation.y = Math.atan2(toTarget.x, toTarget.z);
       if (z.exitWaypoint || dist > 1.15) {
         // Smooth pursuit acceleration: starts at 0.5x speed and accelerates to 1.0x over 3.2s of active chase!
-        z.chaseTime = (z.chaseTime || 0) + dt;
+        z.chaseTime = (z.chaseTime || 0) + zDt;
         const accelFactor = 0.5 + 0.5 * Math.min(1.0, z.chaseTime / 3.2);
         if (z.walkAction) z.walkAction.timeScale = 2.6 * accelFactor;
         toTarget.divideScalar(tDist);
-        z.root.position.addScaledVector(toTarget, z.speed * accelFactor * dt);
+        z.root.position.addScaledVector(toTarget, z.speed * accelFactor * zDt);
       } else if (iFrameTimer <= 0 && mode === 'PLAY') {
         hp--; if (statHp) statHp.textContent = String(hp);
         flashAmt = 0.85; audio.playMundaneShot();
@@ -2688,10 +2691,10 @@ function animate() {
   for (let pass = 0; pass < 3; pass++) {
     for (let i = 0; i < activeZombies.length; i++) {
       const z = activeZombies[i];
-      if (z.dying || z.isSelector) continue;
+      if (z.dying || z.isSelector || (z.isTrainClimber && z.climbProgress < 1.0)) continue;
       for (let j = i + 1; j < activeZombies.length; j++) {
         const o = activeZombies[j];
-        if (o.dying || o.isSelector) continue;
+        if (o.dying || o.isSelector || (o.isTrainClimber && o.climbProgress < 1.0)) continue;
         const dx = z.root.position.x - o.root.position.x;
         const dz = z.root.position.z - o.root.position.z;
         const d = Math.hypot(dx, dz);
@@ -2707,7 +2710,7 @@ function animate() {
     if (currentAct) {
       for (let i = 0; i < activeZombies.length; i++) {
         const z = activeZombies[i];
-        if (z.dying || z.isSelector) continue;
+        if (z.dying || z.isSelector || (z.isTrainClimber && z.climbProgress < 1.0)) continue;
         currentAct.clampPosition(z.root.position, 0.36, z.root.position.y);
         // Strictly keep zombies inside unopened panoramic-glass storefronts until the door opens/breaks!
         if (z.lockedBuilding && !z.lockedBuilding.released && z.lockedBuilding.interiorBounds) {
