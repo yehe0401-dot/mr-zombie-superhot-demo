@@ -76,10 +76,9 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
       g.add(lamp);
     }
 
-    // End bulkheads (with central 1.45m doorway)
+    // End bulkheads (with central 1.45m doorway; Car 0 rear end stays WIDE-OPEN panoramic observation deck!)
     for (const s of [-1, 1]) {
       addBox(g, 1.65, CAR_H, 0.22, s * 1.60, CAR_H * 0.5, zEnd, dimWall, false, true, colliders);
-      if (c === 0) addBox(g, 1.65, CAR_H, 0.22, s * 1.60, CAR_H * 0.5, zStart, dimWall, false, true, colliders);
     }
     addBox(g, 1.6, 0.95, 0.22, 0, CAR_H - 0.48, zEnd, dimWall, false, true);
 
@@ -111,16 +110,17 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     }
 
     if (c === 0) {
-      // WIDE-OPEN REAR DOORWAY at Z = +6.0 looking straight out onto the rushing railway tracks & chasing horde!
-      // Low rear safety threshold bar & glowing crimson rear warning lamps
-      addBox(g, 1.8, 0.14, 0.35, 0, 0.02, zStart + 0.15, dimTrim, false, true);
+      // WIDE-OPEN 4.4m PANORAMIC REAR OBSERVATION DECK at Z = +6.0 looking straight down the rushing American Street!
+      addBox(g, 4.8, 0.16, 0.36, 0, 0.02, zStart + 0.15, dimTrim, false, true);
+      // Sleek corner posts + low waist-high safety bar (ZERO sightline obstruction!)
       for (const s of [-1, 1]) {
-        const rearLamp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.14), M.lockRed);
-        rearLamp.position.set(s * 0.92, 2.15, zStart + 0.16);
+        addBox(g, 0.18, CAR_H, 0.18, s * 2.38, CAR_H * 0.5, zStart + 0.08, dimTrim, false, false);
+        const rearLamp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.26, 0.14), M.lockRed);
+        rearLamp.position.set(s * 2.24, 2.35, zStart + 0.16);
         g.add(rearLamp);
       }
-      // Invisible waist-rail boundary at Z = +5.6 so player can lean right up to the open rear door without falling off!
-      colliders.push({ minX: -2.2, maxX: 2.2, minY: 0, maxY: 3.2, minZ: zStart - 0.15, maxZ: zStart + 0.35 });
+      addBox(g, 4.6, 0.08, 0.08, 0, 0.88, zStart + 0.16, dimTrim, false, false);
+      colliders.push({ minX: -2.4, maxX: 2.4, minY: 0, maxY: 3.2, minZ: zStart - 0.15, maxZ: zStart + 0.35 });
     }
 
     carMeta.push({ index: c, zStart, zEnd, zMid, zOff, gateCollider, gateBar });
@@ -155,14 +155,14 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     cabinLights.push(pt);
   }
 
-  // 3-Layer Rushing 3D Exterior AMERICAN TOWN BUILDINGS (matching Act 2 Dusk Street!) anchored to player Z!
+  // ENDLESS SEAMLESS LOOPING ACT-2 AMERICAN STREET TREADMILL (exact same road, sidewalks, crosswalks,
+  // 3-story windowed buildings with ZERO white text signs, streetlights, traffic lights & trees!)
   const exteriorGroup = new THREE.Group();
   g.add(exteriorGroup);
   let sSeed = 7719;
   const srnd = () => { sSeed = (sSeed * 16807) % 2147483647; return (sSeed - 1) / 2147483646; };
 
   const townModels = (cityAssets && cityAssets.models) ? cityAssets.models : {};
-  const bldgKeys = ['building-a.glb', 'building-b.glb', 'building-c.glb', 'building-d.glb', 'building-e.glb', 'building-f.glb', 'building-g.glb', 'building-h.glb'];
   const skyKeys = ['building-skyscraper-a.glb', 'building-skyscraper-b.glb', 'building-skyscraper-d.glb'];
   const spawnTownProp = (fn, targetH) => {
     const entry = townModels[fn];
@@ -176,73 +176,116 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     return wrap;
   };
 
-  // Near Layer: Real American Streetlights & Catenary Poles rushing past right outside the train!
-  for (let i = 0; i < 10; i++) {
-    const z0 = -56 + i * 11.5;
-    for (const s of [-1, 1]) {
-      const lamp = spawnTownProp('light-curved.glb', 5.6);
-      const pole = new THREE.Group();
-      if (lamp) {
-        lamp.rotation.y = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
-        pole.add(lamp);
-      } else {
-        addBox(pole, 0.24, 7.5, 0.24, 0, 3.2, 0, silNear, false, false);
-      }
-      pole.position.set(s * 4.8, -0.45, z0);
-      exteriorGroup.add(pole);
-      exteriorUnits.push({ obj: pole, speed: 30.0, maxZ: 46, spanZ: 115 });
-    }
-  }
+  const stRoadMat = new THREE.MeshStandardMaterial({ color: 0x6b778a, roughness: 0.88, metalness: 0.04 });
+  const stWalkMat = new THREE.MeshStandardMaterial({ color: 0xbcc6d4, roughness: 0.85, metalness: 0.03 });
+  const stLineMat = new THREE.MeshBasicMaterial({ color: 0xe6ecf5 });
+  const stWallMat = new THREE.MeshStandardMaterial({ color: 0x738096, roughness: 0.85, metalness: 0.05 });
+  const stLedgeMat = new THREE.MeshStandardMaterial({ color: 0x556175, roughness: 0.80, metalness: 0.08 });
+  const stGlassMat = new THREE.MeshStandardMaterial({ color: 0x9cb4d2, transparent: true, opacity: 0.28, roughness: 0.15, metalness: 0.22 });
+  const stDarkInMat = new THREE.MeshBasicMaterial({ color: 0x202736 });
 
-  // Mid Layer: Real Act-2 American Street Buildings & Trees rushing backward on both sides of the tracks!
-  for (let i = 0; i < 14; i++) {
-    const z0 = -76 + i * 10.5;
+  // Build 6 seamless 24m-long Act-2 American Street chunks (144m continuous loop!) rushing backward at 22 m/s!
+  const CHUNK_LEN = 24.0;
+  const NUM_CHUNKS = 6;
+  const TOTAL_LOOP = CHUNK_LEN * NUM_CHUNKS; // 144m
+  for (let i = 0; i < NUM_CHUNKS; i++) {
+    const chunk = new THREE.Group();
+    const z0 = -60 + i * CHUNK_LEN;
+
+    // Exact Act-2 Broad Street asphalt + sidewalks + crosswalk stripes
+    addBox(chunk, 12.0, 0.12, CHUNK_LEN, 0, -0.58, 0, stRoadMat, false, true);
     for (const s of [-1, 1]) {
-      const bGrp = new THREE.Group();
-      const fn = bldgKeys[Math.floor(srnd() * bldgKeys.length)];
-      const bh = 8.5 + srnd() * 7.5;
-      const bMesh = spawnTownProp(fn, bh);
-      if (bMesh) {
-        bMesh.rotation.y = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
-        bGrp.add(bMesh);
-      } else {
-        addBox(bGrp, 6.0, bh, 6.0, 0, bh * 0.5, 0, silMid, false, false);
+      addBox(chunk, 4.2, 0.22, CHUNK_LEN, s * 8.1, -0.48, 0, stWalkMat, false, true);
+      // Center lane dashes & crosswalk stripes
+      const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 4.2), stLineMat);
+      dash.rotation.x = -Math.PI * 0.5;
+      dash.position.set(s * 2.8, -0.50, 0);
+      chunk.add(dash);
+    }
+    if (i % 2 === 0) {
+      for (let cw = -4.2; cw <= 4.2; cw += 1.4) {
+        const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 2.4), stLineMat);
+        stripe.rotation.x = -Math.PI * 0.5;
+        stripe.position.set(cw, -0.49, 8.5);
+        chunk.add(stripe);
       }
-      if (srnd() > 0.45) {
-        const tr = spawnTownProp('tree-large.glb', 4.4);
-        if (tr) {
-          tr.position.set(-s * 4.2, 0, (srnd() - 0.5) * 3.0);
-          bGrp.add(tr);
+    }
+
+    // Both sides: Exact Act-2 3-Story Windowed Buildings (NO white text signs!) right along the sidewalk (X = ±14.2, face ±9.2)
+    for (const s of [-1, 1]) {
+      const bX = s * 14.4;
+      const faceX = s * 9.2;
+      const bw = 10.4, bd = 12.6, fh = 3.5, totalH = fh * 3;
+      addBox(chunk, bw, totalH, bd, bX, totalH * 0.5 - 0.48, -2.0, stWallMat, false, true);
+      addBox(chunk, bw + 0.4, 0.34, bd + 0.4, bX, totalH - 0.32, -2.0, stLedgeMat, false, false);
+      for (let fl = 0; fl < 3; fl++) {
+        addBox(chunk, 0.34, 0.26, bd + 0.2, faceX - s * 0.06, (fl + 1) * fh - 0.48, -2.0, stLedgeMat, false, false);
+        // Clean recessed glass windows on 1F (panoramic storefront) and 2F/3F (2 wide bays) — ZERO text signs!
+        if (fl === 0) {
+          const pane = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.95), stDarkInMat);
+          pane.position.set(faceX - s * 0.04, 1.45, -2.0);
+          pane.rotation.y = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+          chunk.add(pane);
+          const gl = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.95), stGlassMat);
+          gl.position.set(faceX - s * 0.08, 1.45, -2.0);
+          gl.rotation.y = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+          chunk.add(gl);
+        } else {
+          for (const wz of [-5.0, 1.0]) {
+            const wIn = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.85), stDarkInMat);
+            wIn.position.set(faceX - s * 0.04, fl * fh + 1.45, wz);
+            wIn.rotation.y = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+            chunk.add(wIn);
+            addBox(chunk, 0.36, 0.14, 3.3, faceX - s * 0.08, fl * fh + 0.52, wz, stLedgeMat, false, false);
+          }
         }
       }
-      bGrp.position.set(s * (11.5 + srnd() * 3.2), -0.45, z0);
-      exteriorGroup.add(bGrp);
-      exteriorUnits.push({ obj: bGrp, speed: 24.0, maxZ: 60, spanZ: 147 });
+
+      // Real Act-2 Streetlights, Traffic Lights & Trees on the sidewalks!
+      const lamp = spawnTownProp('light-curved.glb', 5.6);
+      if (lamp) {
+        lamp.position.set(s * 6.5, -0.38, 6.2);
+        lamp.rotation.y = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+        chunk.add(lamp);
+      }
+      if (i % 2 === 0) {
+        const tl = spawnTownProp('traffic-light.glb', 5.2);
+        if (tl) {
+          tl.position.set(s * 6.4, -0.38, -9.8);
+          tl.rotation.y = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+          chunk.add(tl);
+        }
+      } else {
+        const tr = spawnTownProp('tree-large.glb', 4.5);
+        if (tr) {
+          tr.position.set(s * 8.2, -0.38, 8.6);
+          chunk.add(tr);
+        }
+      }
+      // Background skyscraper behind each chunk
+      const sk = spawnTownProp(skyKeys[(i + (s > 0 ? 1 : 0)) % skyKeys.length], 22.0 + (i % 3) * 5.0);
+      if (sk) {
+        sk.position.set(s * 26.0, -0.45, -1.0);
+        chunk.add(sk);
+      }
     }
+
+    // Highway overpass every 3rd chunk for dramatic high-speed parallax!
+    if (i % 3 === 1) {
+      addBox(chunk, 20.0, 0.55, 4.2, 0, 5.2, 9.0, stWallMat, false, false);
+      addBox(chunk, 1.2, 5.6, 3.2, -8.8, 2.4, 9.0, stLedgeMat, false, false);
+      addBox(chunk, 1.2, 5.6, 3.2,  8.8, 2.4, 9.0, stLedgeMat, false, false);
+    }
+
+    chunk.position.set(0, 0, z0);
+    exteriorGroup.add(chunk);
+    exteriorUnits.push({ obj: chunk, speed: 22.0, maxZ: 84.0, spanZ: TOTAL_LOOP });
   }
 
-  // Far Layer: American Town Skyscrapers looming through the dusk mist!
-  for (let i = 0; i < 10; i++) {
-    const z0 = -90 + i * 16.5;
-    for (const s of [-1, 1]) {
-      const fn = skyKeys[Math.floor(srnd() * skyKeys.length)];
-      const skMesh = spawnTownProp(fn, 22.0 + srnd() * 14.0);
-      const sky = new THREE.Group();
-      if (skMesh) sky.add(skMesh);
-      else addBox(sky, 8.0, 24.0, 8.0, 0, 12.0, 0, silFar, false, false);
-      sky.position.set(s * (25.0 + srnd() * 8.0), -0.45, z0);
-      exteriorGroup.add(sky);
-      exteriorUnits.push({ obj: sky, speed: 12.0, maxZ: 70, spanZ: 165 });
-    }
-  }
-
-  // Bright Rear Door Tail-Spotlight illuminating the rushing steel rails & chasing zombie pack right behind Car 1!
-  const rearFlood = new THREE.PointLight(0xdbe8ff, 6.5, 26.0, 1.3);
-  rearFlood.position.set(0, 2.5, 9.5);
+  // Bright Rear Deck Tail-Spotlight illuminating the rushing street, tracks & chasing zombie pack!
+  const rearFlood = new THREE.PointLight(0xe4efff, 5.5, 28.0, 1.3);
+  rearFlood.position.set(0, 2.8, 10.5);
   g.add(rearFlood);
-  const rearFlood2 = new THREE.PointLight(0xff4a58, 3.2, 18.0, 1.4);
-  rearFlood2.position.set(0, 2.0, 16.0);
-  g.add(rearFlood2);
 
   // RUSHING RAILWAY TRACKS + RELENTLESS CHASING ZOMBIE HORDE SPRINTING BEHIND THE OPEN REAR DOOR (Z = +6..+44)!
   const trackMat = new THREE.MeshStandardMaterial({ color: 0x263042, roughness: 0.72, metalness: 0.35 });
@@ -343,10 +386,10 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     isFinalAct: true,
     hospitalWordTheme: false,
     atmosphere: {
-      // Matches Act 2 Overcast Dusk-Street mist so the rushing town outside feels 100% continuous!
-      bg: 0x8f9db3, fog: 0x8f9db3, fogDensity: 0.020,
-      hemiSky: 0xd0def2, hemiGround: 0x56647a, hemiInt: 1.05,
-      sunInt: 0.92, bounceInt: 0.42, backInt: 0.72, isDim: true
+      // Exact Act 2 Overcast Dusk-Street mist & lighting so the rushing town outside is 100% continuous!
+      bg: 0xbcc7d6, fog: 0xbcc7d6, fogDensity: 0.021,
+      hemiSky: 0xdbe6f5, hemiGround: 0x8b98ab, hemiInt: 1.20,
+      sunInt: 1.10, bounceInt: 0.52, backInt: 0.82, isDim: false
     },
     group: g,
     doors,
