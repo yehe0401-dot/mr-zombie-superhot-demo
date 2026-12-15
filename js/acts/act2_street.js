@@ -444,39 +444,44 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     addMist(16, 9.0, gx, 3.4, gz, gry, false);
   }
 
-  // 8. LIVING-LANDSCAPE MIST HORDE (景观尸潮 — NO fences/barriers! Pure eerie atmosphere):
-  //    These zombies act as an endless living-landscape backdrop stretching into the mist on all side streets & south end.
-  //    They DO NOT chase onto Broad Street; they slowly writhe in place, turn toward the player, and can be shot & shattered!
+  // 8. 30-MINUTE ENCROACHING DOOMSDAY MIST HORDE (wall-to-wall across ALL side streets, alleys & south end!):
+  //    Fills 100% of every gap between buildings with ZERO empty strips, creeping steadily inward so in exactly
+  //    30:00 (1800s) the entire endless sea of zombies converges at the center of Broad Street (X = 0)!
+  //    Every zombie in this horde slowly turns toward the player and is 100% shootable & shatterable!
   const exitGates = [
-    { x: -16, z:  24, rotY:  Math.PI * 0.5, dirX: -1, dirZ: 0 },
-    { x:  16, z:  24, rotY: -Math.PI * 0.5, dirX:  1, dirZ: 0 },
-    { x: -16, z: -12, rotY:  Math.PI * 0.5, dirX: -1, dirZ: 0 },
-    { x:  16, z: -12, rotY: -Math.PI * 0.5, dirX:  1, dirZ: 0 },
-    { x:   0, z:  52, rotY:  Math.PI,       dirX:  0, dirZ: 1 }
+    { x: -16.0, z:  22.0, rotY:  Math.PI * 0.5, dirX: -1, dirZ: 0, latSpan: 22.0, cols: 17, rows: 15 }, // West gap (Diner <-> School)
+    { x:  16.0, z:  23.0, rotY: -Math.PI * 0.5, dirX:  1, dirZ: 0, latSpan: 21.0, cols: 16, rows: 15 }, // East gap (Apartment <-> Kitchen)
+    { x: -16.0, z:  -9.0, rotY:  Math.PI * 0.5, dirX: -1, dirZ: 0, latSpan: 19.0, cols: 15, rows: 15 }, // West gap (School <-> Pharmacy)
+    { x:  16.0, z: -15.0, rotY: -Math.PI * 0.5, dirX:  1, dirZ: 0, latSpan: 19.0, cols: 15, rows: 15 }, // East gap (Market <-> Botanical)
+    { x:  13.5, z:   2.0, rotY: -Math.PI * 0.5, dirX:  1, dirZ: 0, latSpan:  4.2, cols:  4, rows: 12 }, // Narrow East alley (Kitchen <-> Market)
+    { x:   0.0, z:  51.5, rotY:  Math.PI,       dirX:  0, dirZ: 1, latSpan: 21.0, cols: 16, rows: 14 }  // South end behind spawn
   ];
   let hSeed = 5193;
   const hrnd = () => { hSeed = (hSeed * 16807) % 2147483647; return (hSeed - 1) / 2147483646; };
   const hordeTransforms = [];
   for (const gate of exitGates) {
     const perpX = -gate.dirZ, perpZ = gate.dirX;
-    // Invisible street-edge boundary so player cannot walk into the endless landscape horde (ZERO fences/barriers!)
-    if (gate.dirX !== 0) {
-      colliders.push({ minX: gate.x - 1.2, maxX: gate.x + 1.2, minY: 0, maxY: 3.5, minZ: gate.z - 8.5, maxZ: gate.z + 8.5 });
-    } else {
-      colliders.push({ minX: gate.x - 9.5, maxX: gate.x + 9.5, minY: 0, maxY: 3.5, minZ: gate.z - 1.2, maxZ: gate.z + 1.2 });
+    // Invisible street-edge boundary so player stays on Broad Street (ZERO fences/barriers!)
+    if (gate.dirX !== 0 && gate.latSpan > 8) {
+      colliders.push({ minX: gate.x - 1.2, maxX: gate.x + 1.2, minY: 0, maxY: 3.5, minZ: gate.z - gate.latSpan * 0.52, maxZ: gate.z + gate.latSpan * 0.52 });
+    } else if (gate.dirZ !== 0) {
+      colliders.push({ minX: gate.x - gate.latSpan * 0.52, maxX: gate.x + gate.latSpan * 0.52, minY: 0, maxY: 3.5, minZ: gate.z - 1.2, maxZ: gate.z + 1.2 });
     }
     const faceYaw = Math.atan2(-gate.dirX, -gate.dirZ);
-    // 14 deep rows x 13 wide columns spanning the ENTIRE street width & stretching deep into the fog (endless feel!)
-    for (let row = 0; row < 14; row++) {
-      for (let col = 0; col < 13; col++) {
-        const lat = ((col / 12) - 0.5) * 15.2 + (hrnd() - 0.5) * 0.65;
-        const dep = 1.45 + row * 1.45 + (hrnd() - 0.5) * 0.48;
+    // Exact advance speed so front row moves from |gate.x| (~17.5m) -> street center (0m) in exactly 30:00 (1800s)!
+    const creepSpeed = (Math.abs(gate.x) > 1 ? (Math.abs(gate.x) + 1.4) : 18.0) / 1800.0;
+    for (let row = 0; row < gate.rows; row++) {
+      for (let col = 0; col < gate.cols; col++) {
+        const latFrac = gate.cols > 1 ? ((col / (gate.cols - 1)) - 0.5) : 0;
+        const lat = latFrac * gate.latSpan + (hrnd() - 0.5) * 0.55;
+        const dep = 1.2 + row * 1.42 + (hrnd() - 0.5) * 0.45;
         const bx = gate.x + perpX * lat + gate.dirX * dep;
         const bz = gate.z + perpZ * lat + gate.dirZ * dep;
         hordeTransforms.push({
           x: bx, y: 0.02, z: bz,
           homeX: bx, homeZ: bz,
           gateX: gate.x, gateZ: gate.z, dirX: gate.dirX, dirZ: gate.dirZ,
+          creepSpeed,
           sc: 0.94 + hrnd() * 0.22,
           yaw: faceYaw + (hrnd() - 0.5) * 0.45,
           phase: hrnd() * Math.PI * 2,
@@ -688,18 +693,19 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     checkExitReached(pos) {
       return exitUnlocked && Math.abs(pos.x) < 4.5 && pos.z < -45.5;
     },
-    update(dt, simTime, playerZ = 0, playerX = 0) {
+    update(dt, simTime, playerZ = 0, playerX = 0, rawDt = 0) {
+      const advDt = rawDt > 0 ? rawDt : dt;
       if (hordeInstMesh) {
         for (let i = 0; i < hordeTransforms.length; i++) {
           const ht = hordeTransforms[i];
           if (!ht.alive) {
             // Silently replenish from deep inside the mist after 8s so the side-street horde feels truly endless!
-            ht.respawnTimer += dt;
+            ht.respawnTimer += advDt;
             if (ht.respawnTimer >= 8.0) {
               ht.alive = true;
               ht.hp = 3;
-              ht.x = ht.homeX + ht.dirX * 4.5;
-              ht.z = ht.homeZ + ht.dirZ * 4.5;
+              ht.x = ht.homeX + ht.dirX * 6.0;
+              ht.z = ht.homeZ + ht.dirZ * 6.0;
               ht.respawnTimer = 0;
             } else {
               dummy.position.set(0, -100, 0);
@@ -709,7 +715,11 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
               continue;
             }
           }
-          // Living-landscape zombie: stays anchored in place, slowly writhing/swaying & turning toward player!
+          // 30-Minute Doomsday Encroachment: creeps steadily inward (-dirX, -dirZ) at exact 30:00 pace
+          // so by 00:00 the endless zombie sea converges at the exact center of Broad Street (X = 0)!
+          ht.x -= ht.dirX * ht.creepSpeed * advDt;
+          ht.z -= ht.dirZ * ht.creepSpeed * advDt;
+
           const dx = playerX - ht.x;
           const dz = playerZ - ht.z;
           const dist = Math.hypot(dx, dz);
@@ -720,8 +730,8 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
             while (diff < -Math.PI) diff += Math.PI * 2;
             ht.yaw += diff * Math.min(1, dt * 1.1);
           }
-          const swayX = Math.sin(simTime * 0.65 + ht.phase) * 0.08;
-          const swayZ = Math.cos(simTime * 0.55 + ht.phase) * 0.08;
+          const swayX = Math.sin(simTime * 0.65 + ht.phase) * 0.06;
+          const swayZ = Math.cos(simTime * 0.55 + ht.phase) * 0.06;
           dummy.position.set(ht.x + swayX, ht.y + Math.abs(Math.sin(simTime * 1.1 + ht.phase)) * 0.032, ht.z + swayZ);
           dummy.rotation.set(0.06 + Math.sin(simTime * 0.9 + ht.phase) * 0.035, ht.yaw, Math.cos(simTime * 0.8 + ht.phase) * 0.035);
           dummy.scale.setScalar(ht.sc);

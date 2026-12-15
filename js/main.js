@@ -5,7 +5,7 @@ import { NoirAudio } from './audio.js?v=80';
 import { CAT_WEAR, CAT_ITEM, ALL_WORDS, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=92';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=92';
-import { buildAct2Street } from './acts/act2_street.js?v=123';
+import { buildAct2Street } from './acts/act2_street.js?v=124';
 import { buildAct3Train } from './acts/act3_train.js?v=90';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
@@ -2345,7 +2345,7 @@ function animate() {
   }
   const targetEye = isCrouching ? 0.88 : 1.48;
   eyeHeight += (targetEye - eyeHeight) * Math.min(1, rawDt * 14);
-  const lvlMotion = currentAct ? (currentAct.update(dt, simTime, baseCamPos.z, baseCamPos.x) || { swayRoll: 0, swayBob: 0 }) : { swayRoll: 0, swayBob: 0 };
+  const lvlMotion = currentAct ? (currentAct.update(dt, simTime, baseCamPos.z, baseCamPos.x, (started && mode === 'PLAY') ? rawDt : 0) || { swayRoll: 0, swayBob: 0 }) : { swayRoll: 0, swayBob: 0 };
   camera.position.set(baseCamPos.x, playerGroundY + playerAirY + eyeHeight + lvlMotion.swayBob, baseCamPos.z);
   camera.rotation.order = 'YXZ';
   camera.rotation.set(pitch, yaw, lvlMotion.swayRoll * 0.7);
