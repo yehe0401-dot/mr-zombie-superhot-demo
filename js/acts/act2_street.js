@@ -590,7 +590,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
   exitBar.position.set(0, 3.6, -46.8);
   g.add(exitBar);
   const stationGate = addHingedDoor(g, 0, 0.12, -46.8, 3.2, 2.9, 0, 1, M.door, M.midGrey, doors, destructibles, colliders);
-  stationGate.dObj.lockedUntilBossDead = true;
+  stationGate.dObj.lockedUntilBossDead = false;
   stationGate.dObj.onBreak = () => unlockExit();
 
   const beacon = new THREE.Mesh(
@@ -628,20 +628,6 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       targetKills: 300,
       maxConcurrent: 24,
       reserveSpawns: []
-    },
-    {
-      id: 1,
-      name: '站前双核心守卫',
-      wordsPerZ: 2,
-      triggered: false,
-      cleared: false,
-      isStationBoss: true,
-      spawns: [
-        {
-          x: 0.0, z: -39.5, isCore: true, isBoss: true,
-          headTag: '真相是痛苦的', headSub: '右键真理眼镜 · 击碎双核心', headColor: '#ff1022'
-        }
-      ]
     }
   ];
 
@@ -700,7 +686,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     hordeWallTime = 0;
     groundArrowGroup.visible = false;
     exitOwner.broken = false;
-    stationGate.dObj.lockedUntilBossDead = true;
+    stationGate.dObj.lockedUntilBossDead = false;
     exitBar.material = M.lockRed;
     beacon.material.color.setHex(0xff1022);
     pharmPayload.released = false;
@@ -744,8 +730,8 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     name: '第二幕 · 暮色美式街区尸潮',
     nextActId: 'act3_train',
     hospitalWordTheme: false,
-    trainCountdownSec: 1800, // 30:00 full 300-word street countdown ("在列车启动之前消灭他们")
-    trainCountdownBanner: '在列车启动之前消灭他们',
+    trainCountdownSec: 1800, // 30:00 full 300-word street countdown ("赶紧登上列车")
+    trainCountdownBanner: '赶紧登上列车',
     atmosphere: {
       bg: 0xbcc7d6, fog: 0xbcc7d6, fogDensity: 0.025,
       hemiSky: 0xdbe6f5, hemiGround: 0x8b98ab, hemiInt: 1.25,
@@ -769,14 +755,12 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     isExitUnlocked: () => exitUnlocked,
     checkEncounterTrigger(pos) {
       if (!encounters[0].triggered) return encounters[0];
-      // As player approaches the overpass / Union Station (Z < -22), spawn the Dual-Core Boss ("真相是痛苦的")!
-      if (!encounters[1].triggered && pos.z < -22.0) return encounters[1];
       return null;
     },
     getObjectivePos(pos) {
       // Once the endless street horde is unsealed, guide the player straight to Union Station to board the moving train!
       if (hordeUnsealed) return { x: 0.0, z: -46.8, label: '顺着绿色箭头 · 登上圣殿列车！', isTrainTarget: true };
-      // Guide to nearest still-sealed building door, then Station Dual-Core Boss, then Station Gate!
+      // Guide to nearest still-sealed building door, then straight to Union Station Gate!
       let nearest = null, bestD = 999;
       for (const bd of breachDoors) {
         if (bd.breachPayload && !bd.breachPayload.released) {
@@ -785,7 +769,6 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
         }
       }
       if (nearest) return { x: nearest.worldPos.x, z: nearest.worldPos.z, label: '破门放出建筑尸群' };
-      if (!encounters[1].cleared) return { x: 0.0, z: -39.5, label: '击败站前双核心丧尸' };
       return { x: 0.0, z: -46.8, label: '顺着绿色箭头 · 登上圣殿列车！', isTrainTarget: true };
     },
     checkExitReached(pos) {

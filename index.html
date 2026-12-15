@@ -77,27 +77,30 @@
     }
     #lock-prompt.show { opacity: 0.92; }
 
-    /* Tab Settings Overlay (Swiss Minimalist) */
+    /* Tab Settings Overlay (Swiss Minimalist — Wide & Large Web Typography) */
     #settings-modal {
       position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: 420px; max-width: 92vw; background: rgba(255,255,255,0.96);
-      border: 2px solid #111216; box-shadow: 0 24px 70px rgba(0,0,0,0.22);
-      padding: 24px 28px; display: none; z-index: 60; color: #111216;
+      width: 680px; max-width: 94vw; max-height: 90vh; overflow-y: auto;
+      background: rgba(255,255,255,0.97);
+      border: 2.5px solid #111216; box-shadow: 0 28px 80px rgba(0,0,0,0.32);
+      padding: 28px 34px; display: none; z-index: 60; color: #111216;
     }
     #settings-modal.show { display: block; }
-    .set-k { font-size: 10px; font-weight: 900; letter-spacing: 0.28em; color: #e60c20; }
-    .set-h { font-size: 22px; font-weight: 900; letter-spacing: 0.08em; margin: 4px 0 18px; }
-    .set-row { display: flex; align-items: center; justify-content: space-between; margin: 12px 0; font-size: 13px; font-weight: 700; }
-    .set-row input[type="range"] { width: 170px; accent-color: #111216; cursor: pointer; }
-    .set-val { min-width: 44px; text-align: right; font-family: "Consolas", monospace; font-size: 12px; color: #444; }
-    .swatches { display: flex; gap: 8px; }
+    .set-k { font-size: 13px; font-weight: 900; letter-spacing: 0.24em; color: #e60c20; }
+    .set-h { font-size: 28px; font-weight: 900; letter-spacing: 0.08em; margin: 6px 0 20px; }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 14px 0; font-size: 16px; font-weight: 800; }
+    .set-row > span:first-child { white-space: nowrap; min-width: 96px; }
+    .set-row input[type="range"] { width: 260px; accent-color: #111216; cursor: pointer; }
+    .set-val { min-width: 58px; text-align: right; font-family: "Consolas", monospace; font-size: 15px; font-weight: 800; color: #333; }
+    #settings-modal .lvl-btn { padding: 7px 14px; font-size: 14px; font-weight: 800; }
+    .swatches { display: flex; gap: 10px; }
     .swatch {
-      width: 22px; height: 22px; border: 2px solid rgba(17,18,22,0.25); cursor: pointer;
+      width: 28px; height: 28px; border: 2px solid rgba(17,18,22,0.28); cursor: pointer;
     }
     .swatch.active { border-color: #111216; transform: scale(1.15); }
     .set-close {
-      margin-top: 20px; width: 100%; padding: 11px; border: none;
-      background: #111216; color: #fff; font-size: 13px; font-weight: 900;
+      margin-top: 22px; width: 100%; padding: 14px; border: none;
+      background: #111216; color: #fff; font-size: 16px; font-weight: 900;
       letter-spacing: 0.18em; cursor: pointer;
     }
     .set-close:hover { background: #e60c20; }
@@ -348,8 +351,8 @@
       box-shadow: 0 8px 24px rgba(0,0,0,0.22); pointer-events: none;
     }
     #train-countdown-hud.show { display: flex; }
-    #train-countdown-banner { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: #ff3a48; }
-    #train-countdown-clock { font-size: 17px; font-weight: 900; font-family: monospace; letter-spacing: 2px; color: #ffffff; }
+    #train-countdown-banner { font-size: 16px; font-weight: 900; letter-spacing: 2.5px; color: #00e676; }
+    #train-countdown-clock { font-size: 20px; font-weight: 900; font-family: monospace; letter-spacing: 2px; color: #ffffff; }
 
     /* Top-Left Circular Guiding Radar Minimap */
     #minimap-wrap {
@@ -382,17 +385,17 @@
     #hitmarker i:nth-child(3) { transform: translate(-115%, 15%) rotate(-45deg); }
     #hitmarker i:nth-child(4) { transform: translate(15%, 15%) rotate(45deg); }
 
-    .cap-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e4e6ec; }
-    .cap-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #111216; margin-bottom: 8px; }
+    .cap-section { margin-top: 16px; padding-top: 14px; border-top: 1.5px solid #e4e6ec; }
+    .cap-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 900; color: #111216; margin-bottom: 10px; }
     #captured-words-list {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      max-height: 132px; overflow-y: auto; padding-right: 4px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      max-height: 156px; overflow-y: auto; padding-right: 4px;
     }
-    .cap-chip { background: #f1f5f9; padding: 5px 8px; border-left: 3px solid #00b8ff; }
+    .cap-chip { background: #f1f5f9; padding: 7px 10px; border-left: 3.5px solid #00b8ff; }
     .cap-top { display: flex; justify-content: space-between; align-items: baseline; }
-    .cap-w { font-size: 12px; font-weight: 900; letter-spacing: 0.06em; }
-    .cap-cnt { font-size: 10px; font-weight: 800; color: #64748b; }
-    .cap-meta { font-size: 10px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .cap-w { font-size: 14px; font-weight: 900; letter-spacing: 0.06em; }
+    .cap-cnt { font-size: 12px; font-weight: 800; color: #64748b; }
+    .cap-meta { font-size: 12px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
     /* 50-Kill Interactive Branching Skill Tree Modal */
     #upgrade-modal {
       position: fixed; inset: 0; z-index: 95; pointer-events: auto;
@@ -490,7 +493,7 @@
   </div>
 
   <div id="train-countdown-hud">
-    <span id="train-countdown-banner">在列车启动之前消灭他们</span>
+    <span id="train-countdown-banner">赶紧登上列车</span>
     <span id="train-countdown-clock">30:00</span>
   </div>
 
@@ -595,9 +598,9 @@
       </div>
       <div id="captured-words-list"></div>
     </div>
-    <div style="margin-top:12px;padding-top:10px;border-top:1px solid #e4e6ec;font-size:11px;line-height:1.85;color:#555962;">
-      <b>操作说明</b>：WASD 移动 ｜ Space 跳跃 ｜ C/Ctrl 下蹲掩体 ｜ <b>Shift 加速无敌冲刺</b> ｜ <b>F 检视左轮</b><br />
-      <b>左键</b>：纯实时开枪(杂兵爆头1枪/打身5枪、门窗2枪碎、核心丧尸仅击退不击杀) ｜ <b>右键</b>：真理眼镜拼词狙杀核心丧尸
+    <div style="margin-top:14px;padding-top:12px;border-top:1.5px solid #e4e6ec;font-size:14px;line-height:1.85;color:#334155;">
+      <b>操作说明</b>：WASD 移动 ｜ Space 跳跃 ｜ C/Ctrl 下蹲 ｜ <b>Shift 无敌冲刺</b> ｜ <b>F 检视左轮</b> ｜ <b>K 技能分叉树</b><br />
+      <b>左键</b>：实时开枪（杂兵爆头1枪/门窗2枪碎）｜ <b>右键</b>：真理眼镜（尸海模式需枪管血线满 50 杀开启）
     </div>
     <button class="set-close" id="settings-close">继续游戏 (TAB)</button>
   </div>
@@ -741,6 +744,6 @@
       }
     }
   </script>
-  <script type="module" src="./js/main.js?v=162"></script>
+  <script type="module" src="./js/main.js?v=163"></script>
 </body>
 </html>

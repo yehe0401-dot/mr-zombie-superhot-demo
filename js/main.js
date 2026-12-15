@@ -5,7 +5,7 @@ import { NoirAudio } from './audio.js?v=80';
 import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=136';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
-import { buildAct2Street } from './acts/act2_street.js?v=149';
+import { buildAct2Street } from './acts/act2_street.js?v=150';
 import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
@@ -866,7 +866,7 @@ function loadAct(actId, withCurtain = false) {
     if (currentAct.trainCountdownSec && currentAct.trainCountdownSec > 0) {
       trainCountdownRem = currentAct.trainCountdownSec;
       trainCountdownActive = true;
-      if (countdownBannerEl) countdownBannerEl.textContent = currentAct.trainCountdownBanner || '在列车启动之前消灭他们';
+      if (countdownBannerEl) countdownBannerEl.textContent = currentAct.trainCountdownBanner || '赶紧登上列车';
       countdownHud?.classList.add('show');
     } else {
       trainCountdownActive = false;
