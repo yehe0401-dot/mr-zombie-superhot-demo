@@ -270,6 +270,34 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
       }
     }
 
+    // Silent "Gaze / Salute" Prop Zombies (注目礼道具丧尸) lining BOTH sidewalks right outside the train windows!
+    if (cityAssets && cityAssets.hordeZombieGeo) {
+      const propZMat = matZombieBody || new THREE.MeshStandardMaterial({ color: 0x0b0e16, roughness: 0.28, metalness: 0.55, flatShading: true });
+      const propDummy = new THREE.Object3D();
+      const perSide = 16; // 2 dense rows x 8 along each 24m sidewalk = 32 watching prop zombies per chunk (192 total!)
+      const watchInst = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, propZMat, perSide * 2);
+      watchInst.castShadow = false;
+      watchInst.receiveShadow = true;
+      watchInst.frustumCulled = false;
+      let idx = 0;
+      for (const s of [-1, 1]) {
+        const faceInYaw = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5; // All facing straight inward toward the passing train!
+        for (let r = 0; r < 2; r++) {
+          for (let k = 0; k < 8; k++) {
+            const px = s * (6.25 + r * 1.15 + (srnd() - 0.5) * 0.32);
+            const pz = -10.8 + k * 3.05 + (r * 1.4) + (srnd() - 0.5) * 0.55;
+            propDummy.position.set(px, -0.36, pz);
+            propDummy.rotation.set(0.04, faceInYaw + (srnd() - 0.5) * 0.22, 0);
+            propDummy.scale.setScalar(0.94 + srnd() * 0.20);
+            propDummy.updateMatrix();
+            watchInst.setMatrixAt(idx++, propDummy.matrix);
+          }
+        }
+      }
+      watchInst.instanceMatrix.needsUpdate = true;
+      chunk.add(watchInst);
+    }
+
     // Highway overpass every 3rd chunk for dramatic high-speed parallax!
     if (i % 3 === 1) {
       addBox(chunk, 20.0, 0.55, 4.2, 0, 5.2, 9.0, stWallMat, false, false);
