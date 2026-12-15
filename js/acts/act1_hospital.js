@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createArchMaterials, addBox, addStairFlightZ, addHingedDoor, resolveBoxCollisions, makeDiegeticTextTexture } from '../arch_utils.js?v=77';
-import { DIFF_SELECTOR_WORDS, HORDE_SELECTOR_WORDS } from '../vocab.js?v=135';
+import { DIFF_SELECTOR_WORDS, HORDE_SELECTOR_WORDS } from '../vocab.js?v=136';
 
 // ==============================================================================
 // ACT 1: 圣犹大医院 (ST. JUDE HOSPITAL — REALISTIC MULTI-ROOM HOSPITAL ARCHITECTURE)

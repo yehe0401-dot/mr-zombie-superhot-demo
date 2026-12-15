@@ -196,6 +196,18 @@ export function buildCrystalWeakpointProp(wave, zombieRoot, makeCrystalMat) {
     arm.add(g);
     return { prop: g, mat, targets: [g] };
   }
+  if (id === 'horde_ocean') {
+    const chest = findBone(zombieRoot, 'Chest') || zombieRoot;
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), mat);
+    core.scale.set(1.0, 1.45, 0.55);
+    const waveRing1 = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.018, 6, 12), mat);
+    const waveRing2 = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.012, 6, 12), mat);
+    waveRing2.rotation.x = Math.PI * 0.35;
+    g.add(core, waveRing1, waveRing2);
+    g.position.set(0, 0.06, 0.16);
+    chest.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
 
   if (id === 'self') {
     // Radiant Sanctum-Gold Faceted Mirror-Diamond Crest on Chest (Opening Word: SELF)

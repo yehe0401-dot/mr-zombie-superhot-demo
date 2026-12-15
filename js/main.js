@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { NoirAudio } from './audio.js?v=80';
-import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=135';
+import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=136';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
-import { buildAct1Hospital } from './acts/act1_hospital.js?v=93';
+import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
 import { buildAct2Street } from './acts/act2_street.js?v=147';
 import { buildAct3Train } from './acts/act3_train.js?v=150';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
@@ -2073,10 +2073,10 @@ function updateCalloutGeometry() {
     const leftCol = visible.slice(0, split).sort((a, b) => a.sp.y - b.sp.y);
     const rightCol = visible.slice(split).sort((a, b) => a.sp.y - b.sp.y);
     const assignCol = (col, isLeft) => {
-      const slotsY = col.length === 1 ? [H * 0.42] : [H * 0.25, H * 0.62];
+      const slotsY = col.length === 1 ? [H * 0.42] : (col.length === 2 ? [H * 0.25, H * 0.62] : [H * 0.18, H * 0.45, H * 0.72]);
       const cardX = isLeft ? Math.max(28, W * 0.055) : Math.min(W - cardW - 28, W * 0.945 - cardW);
       col.forEach(({ it }, idx) => {
-        it.lockedSlot = { cardX, cy: slotsY[idx] || (H * 0.25 + idx * 140), isLeft };
+        it.lockedSlot = { cardX, cy: slotsY[idx] || (H * 0.18 + idx * 140), isLeft };
       });
     };
     assignCol(leftCol, true);
