@@ -189,7 +189,11 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
   const NUM_CHUNKS = 6;
   const TOTAL_LOOP = CHUNK_LEN * NUM_CHUNKS; // 144m
   const watchGroups = [];
+  const watchCoreMeshes = [];
+  const watchCoreGeo = new THREE.OctahedronGeometry(0.066, 0);
+  const watchCoreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.92, depthTest: false });
   const watchDummy = new THREE.Object3D();
+  const watchCoreDummy = new THREE.Object3D();
   for (let i = 0; i < NUM_CHUNKS; i++) {
     const chunk = new THREE.Group();
     const z0 = -60 + i * CHUNK_LEN;
@@ -281,6 +285,10 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
       watchInst.castShadow = false;
       watchInst.receiveShadow = true;
       watchInst.frustumCulled = false;
+      const watchCoreInst = new THREE.InstancedMesh(watchCoreGeo, watchCoreMat, perSide * 2);
+      watchCoreInst.renderOrder = 999;
+      watchCoreInst.frustumCulled = false;
+      watchCoreInst.visible = false; // Revealed inside Right-Click Truth-Glasses X-Ray Vision!
       const items = [];
       let idx = 0;
       for (const s of [-1, 1]) {
@@ -296,12 +304,20 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
             watchDummy.rotation.set(0.04, faceInYaw + jitter, 0);
             watchDummy.scale.setScalar(sc);
             watchDummy.updateMatrix();
-            watchInst.setMatrixAt(idx++, watchDummy.matrix);
+            watchInst.setMatrixAt(idx, watchDummy.matrix);
+            watchCoreDummy.position.set(px, -0.36 + 1.56 * sc, pz);
+            watchCoreDummy.rotation.set(0, faceInYaw + jitter, 0);
+            watchCoreDummy.scale.set(0.88, 1.12, 0.88);
+            watchCoreDummy.updateMatrix();
+            watchCoreInst.setMatrixAt(idx, watchCoreDummy.matrix);
+            idx++;
           }
         }
       }
       watchInst.instanceMatrix.needsUpdate = true;
-      chunk.add(watchInst);
+      watchCoreInst.instanceMatrix.needsUpdate = true;
+      chunk.add(watchInst, watchCoreInst);
+      watchCoreMeshes.push(watchCoreInst);
       watchGroups.push({ inst: watchInst, chunk, items });
     }
 
@@ -463,9 +479,10 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     encounters,
     hordeInstMesh,
     hordeCoreInstMesh,
+    extraCoreMeshes: watchCoreMeshes,
     hordeTransforms,
-    maxTrainClimbers: 10,
-    // Spawn on Car 1 facing the WIDE-OPEN REAR DECK where zombies hoist themselves up onto the moving train (max 10)!
+    maxTrainClimbers: 20,
+    // Spawn on Car 1 facing the WIDE-OPEN REAR DECK where zombies hoist themselves up onto the moving train (starts 3, +1/50 kills up to 20)!
     playerSpawn: { x: 0, z: 2.2, yaw: Math.PI },
     getFloorHeight,
     clampPosition,

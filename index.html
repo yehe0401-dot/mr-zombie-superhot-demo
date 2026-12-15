@@ -398,7 +398,7 @@
     }
     #upgrade-modal.show { display: flex; }
     .upg-wrap {
-      width: 560px; max-width: 92vw; background: #f8fafc; color: #111216;
+      width: 640px; max-width: 94vw; background: #f8fafc; color: #111216;
       padding: 24px 28px; border: 2px solid #111216; box-shadow: 0 24px 64px rgba(0,0,0,0.45);
     }
     .upg-tag { font-size: 11px; font-weight: 900; letter-spacing: 3px; color: #ff1022; }
@@ -450,7 +450,7 @@
       </div>
       <div class="stat">
         <div class="stat-k">FAITH</div>
-        <div class="stat-v" id="stat-hp">5</div>
+        <div class="stat-v" id="stat-hp">20/20</div>
       </div>
     </div>
   </div>
@@ -549,13 +549,23 @@
 
   <div id="upgrade-modal">
     <div class="upg-wrap">
-      <div class="upg-tag">尸海模式 · 每击杀 100 只技能觉醒</div>
-      <div class="upg-title" id="upg-title">选择一项武器 / 视界强化</div>
+      <div class="upg-tag">尸海模式 · 每击杀 100 只技能觉醒（每 50 杀自动回血 +1）</div>
+      <div class="upg-title" id="upg-title">选择一项生存 / 武器 / 子弹时间强化</div>
       <div class="upg-grid">
+        <button class="upg-btn" id="upg-maxhp">
+          <div class="upg-btn-k" id="upg-hp-lv">信仰血量 · 20 → 25</div>
+          <div class="upg-btn-t">生命上限强化 (+5)</div>
+          <div class="upg-btn-d" id="upg-hp-desc">最大血量永久 +5，并立即回复 5 点血量（每击杀 50 只还会自动回 1 点血）</div>
+        </button>
         <button class="upg-btn" id="upg-multishot">
           <div class="upg-btn-k" id="upg-ms-lv">子弹连射 · Lv.0 → Lv.1</div>
           <div class="upg-btn-t">多重晶体齐射</div>
           <div class="upg-btn-d" id="upg-ms-desc">每次左键开枪额外发射 +1 发晶体子弹，横扫尸潮（最高 6 连齐射）</div>
+        </button>
+        <button class="upg-btn" id="upg-dicttime">
+          <div class="upg-btn-k" id="upg-dt-lv">右键子弹时间 · 1.0s → 2.0s</div>
+          <div class="upg-btn-t">右键时停延长 (+1s)</div>
+          <div class="upg-btn-d" id="upg-dt-desc">尸海模式右键静止子弹时间 +1 秒（初始 1 秒，最高可升至 10 秒！）</div>
         </button>
         <button class="upg-btn" id="upg-dictsmite">
           <div class="upg-btn-k" id="upg-ds-lv">右键视界 · Lv.0 → Lv.1</div>
@@ -601,6 +611,6 @@
       }
     }
   </script>
-  <script type="module" src="./js/main.js?v=149"></script>
+  <script type="module" src="./js/main.js?v=150"></script>
 </body>
 </html>

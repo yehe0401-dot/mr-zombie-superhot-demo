@@ -6,7 +6,7 @@ import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, build
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=92';
 import { buildAct2Street } from './acts/act2_street.js?v=146';
-import { buildAct3Train } from './acts/act3_train.js?v=148';
+import { buildAct3Train } from './acts/act3_train.js?v=149';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
 // ==============================================================================
@@ -170,12 +170,22 @@ const tracker = new VocabTracker();
 
 let started = false;
 let mode = 'PLAY'; // PLAY | BULLET | DICT | SETTINGS | UPGRADE | TRANSITION | VICTORY | GAMEOVER
-let kills = 0, hp = 5;
-// 100-Kill Roguelite Skill Upgrades (Multi-Shot & Truth-Glasses Vision Smite!)
+let kills = 0, hp = 20, maxHp = 20;
+// 100-Kill Roguelite Skill Upgrades (HP +5, Multi-Shot, Horde RMB Bullet-Time 1s->10s, Truth-Glasses Vision Smite!) + 50-Kill Auto-Heal (+1 HP)
+let hpUpgradeLevel = 0; // each upgrade adds +5 maxHp & heals +5!
 let multiShotLevel = 0; // 0..5 -> fires (1 + multiShotLevel) bullets per left-click!
+let dictTimeLevel = 0;  // 0..9 -> Horde Mode RMB bullet-time 1.0s .. 10.0s!
 let dictSmiteLevel = 0; // 0..5 -> RMB randomly smites 20%..100% of all visible zombies in front!
+let nextHealKills = 50;
 let nextUpgradeKills = 100;
 let trainClimbTimer = 0;
+
+function isHordeModeActive() {
+  return !!(currentAct && (currentAct.id === 'act3_train' || (currentAct.isHordeUnsealed && currentAct.isHordeUnsealed())));
+}
+function getDictBulletTimeDuration() {
+  return isHordeModeActive() ? Math.min(10.0, 1.0 + dictTimeLevel * 1.0) : 5.0;
+}
 const upgradeModal = document.getElementById('upgrade-modal');
 let activeZombies = [];
 let deadEyeItems = [];
@@ -473,11 +483,25 @@ function initSettingsUI() {
 
   document.getElementById('settings-close')?.addEventListener('click', () => toggleSettings(false));
 
-  // 100-Kill Roguelite Upgrade Modal Buttons
+  // 100-Kill Roguelite Upgrade Modal Buttons (HP +5, Multi-Shot, Horde RMB Bullet-Time 1s->10s, Vision Smite)
+  document.getElementById('upg-maxhp')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hpUpgradeLevel++;
+    maxHp += 5;
+    hp = Math.min(maxHp, hp + 5);
+    if (statHp) statHp.textContent = `${hp}/${maxHp}`;
+    closeUpgradeModal(`生命上限强化（血量 ${hp}/${maxHp}）`);
+  });
   document.getElementById('upg-multishot')?.addEventListener('click', (e) => {
     e.stopPropagation();
     if (multiShotLevel < 5) multiShotLevel++;
     closeUpgradeModal(`多重晶体齐射 Lv.${multiShotLevel}（${1 + multiShotLevel} 连发）`);
+  });
+  document.getElementById('upg-dicttime')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (dictTimeLevel < 9) dictTimeLevel++;
+    const curSec = Math.min(10, 1 + dictTimeLevel);
+    closeUpgradeModal(`右键子弹时间延长（尸海模式 ${curSec}.0s）`);
   });
   document.getElementById('upg-dictsmite')?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -487,16 +511,34 @@ function initSettingsUI() {
 }
 
 function checkSkillUpgradeMilestone() {
+  // Every 50 kills -> automatically heal +1 HP (up to maxHp)!
+  let healed = 0;
+  while (kills >= nextHealKills) {
+    nextHealKills += 50;
+    if (hp < maxHp) {
+      hp = Math.min(maxHp, hp + 1);
+      healed++;
+    }
+  }
+  if (healed > 0) {
+    if (statHp) statHp.textContent = `${hp}/${maxHp}`;
+    flashWord(`每杀 50 只 · 血量 +${healed}（${hp}/${maxHp}）`, '#00d66b');
+  }
+
   if (kills < nextUpgradeKills) return;
-  if (multiShotLevel >= 5 && dictSmiteLevel >= 5) { nextUpgradeKills += 100; return; }
   if (mode === 'UPGRADE' || mode === 'VICTORY' || mode === 'GAMEOVER') return;
   nextUpgradeKills += 100;
   mode = 'UPGRADE';
   if (document.pointerLockElement) document.exitPointerLock();
+  const hpLv = document.getElementById('upg-hp-lv');
   const msLv = document.getElementById('upg-ms-lv');
+  const dtLv = document.getElementById('upg-dt-lv');
   const dsLv = document.getElementById('upg-ds-lv');
   const dsDesc = document.getElementById('upg-ds-desc');
+  if (hpLv) hpLv.textContent = `信仰血量 · ${maxHp} → ${maxHp + 5}`;
   if (msLv) msLv.textContent = multiShotLevel >= 5 ? '子弹连射 · 已满级 (6连发)' : `子弹连射 · Lv.${multiShotLevel} → Lv.${multiShotLevel + 1}`;
+  const curBt = Math.min(10, 1 + dictTimeLevel);
+  if (dtLv) dtLv.textContent = dictTimeLevel >= 9 ? '右键子弹时间 · 已满级 (10.0s)' : `右键子弹时间 · ${curBt}.0s → ${curBt + 1}.0s`;
   if (dsLv) dsLv.textContent = dictSmiteLevel >= 5 ? '右键视界 · 已满级 (100%全秒)' : `右键视界 · Lv.${dictSmiteLevel} → Lv.${dictSmiteLevel + 1}`;
   if (dsDesc) dsDesc.textContent = `按右键开镜瞬间随机秒杀面前可视丧尸 ${Math.min(100, (dictSmiteLevel + 1) * 20)}%（满级 Lv.5 眼前 100% 全秒！）`;
   upgradeModal?.classList.add('show');
@@ -649,7 +691,8 @@ function updateHud() {
     }
     if (statWave) statWave.textContent = `${Math.min(goal, tideKills)} / ${goal}`;
     if (statKills) statKills.textContent = String(kills);
-    if (statHp) statHp.textContent = String(hp);
+    if (statHp) statHp.textContent = `${hp}/${maxHp}`;
+    checkSkillUpgradeMilestone();
     return;
   }
   const totalEnc = currentAct.encounters.length;
@@ -660,7 +703,8 @@ function updateHud() {
     if (statCycleK) statCycleK.textContent = subTxt;
     if (statWave) statWave.textContent = `${Math.min(100, trainWordsCleared)} / 100`;
     if (statKills) statKills.textContent = String(kills);
-    if (statHp) statHp.textContent = String(hp);
+    if (statHp) statHp.textContent = `${hp}/${maxHp}`;
+    checkSkillUpgradeMilestone();
     return;
   }
   if (alive > 0 && currentEncounter) {
@@ -673,7 +717,7 @@ function updateHud() {
   if (statCycleK) statCycleK.textContent = subTxt;
   if (statWave) statWave.textContent = `${Math.min(totalEnc, clearedCount + (alive > 0 ? 1 : 0))} / ${totalEnc}`;
   if (statKills) statKills.textContent = String(kills);
-  if (statHp) statHp.textContent = String(hp);
+  if (statHp) statHp.textContent = `${hp}/${maxHp}`;
   checkSkillUpgradeMilestone();
 }
 
@@ -933,8 +977,8 @@ function checkEncounterCleared(killedZombie = null) {
 
   currentEncounter.cleared = true;
   if (currentAct.onEncounterCleared) currentAct.onEncounterCleared(currentEncounter);
-  hp = Math.min(5, hp + 1);
-  if (statHp) statHp.textContent = String(hp);
+  hp = Math.min(maxHp, hp + 1);
+  if (statHp) statHp.textContent = `${hp}/${maxHp}`;
 
   const allCleared = currentAct.encounters.every((e) => e.cleared);
   if (allCleared) {
@@ -1774,12 +1818,13 @@ function openDict(fromBullet = false) {
   dictFromBullet = fromBullet;
   dictTypedStr = '';
   mode = 'DICT';
-  // 5.0s Frozen Truth-Glasses Bullet-Time window where ALL 4 locked-slot words can be typed sequentially (4 -> 3 -> 2 -> 1)!
+  // Frozen Truth-Glasses Bullet-Time window: Horde Mode starts at 1.0s (upgradeable to 10.0s), normal mode 5.0s!
   if (!fromBullet) {
-    btDur = 5.0;
-    btRem = 5.0;
+    const dur = getDictBulletTimeDuration();
+    btDur = dur;
+    btRem = dur;
     if (btBar) btBar.style.width = '100%';
-    if (btSec) btSec.textContent = '5.0s';
+    if (btSec) btSec.textContent = `${dur.toFixed(1)}s`;
     btTimerStrip?.classList.add('show');
     audio.playBulletTimeEnter();
   }
@@ -2050,7 +2095,7 @@ window.addEventListener('mousedown', (e) => {
   if (!started || mode === 'SETTINGS' || mode === 'TRANSITION') return;
   if (e.target && e.target.closest && (e.target.closest('#settings-modal') || e.target.closest('#settlement-modal'))) return;
   audio.init();
-  if (mode === 'GAMEOVER') { loadAct(currentAct.id, false); hp = 5; updateHud(); return; }
+  if (mode === 'GAMEOVER') { loadAct(currentAct.id, false); hp = maxHp; updateHud(); return; }
   if (mode === 'VICTORY') return;
   if (mode === 'DICT') {
     if (e.button === 2) { exitDictOnly(); return; }
@@ -2256,7 +2301,7 @@ async function init() {
   });
 
   document.getElementById('settle-replay')?.addEventListener('click', () => {
-    kills = 0; hp = 5; tracker.reset();
+    kills = 0; maxHp = 20; hp = 20; hpUpgradeLevel = 0; multiShotLevel = 0; dictTimeLevel = 0; dictSmiteLevel = 0; nextHealKills = 50; nextUpgradeKills = 100; tracker.reset();
     loadAct('act1_hospital', false);
     const firstEnc = currentAct.checkEncounterTrigger(baseCamPos);
     if (firstEnc) spawnEncounter(firstEnc);
@@ -2568,7 +2613,7 @@ function animate() {
         baseCamPos.x += (dx / d) * push;
         baseCamPos.z += (dz / d) * push;
         if (iFrameTimer <= 0 && d < 0.72) {
-          hp--; if (statHp) statHp.textContent = String(hp);
+          hp--; if (statHp) statHp.textContent = `${hp}/${maxHp}`;
           iFrameTimer = 0.75;
           flashAmt = 0.75;
           audio.playMundaneShot();
@@ -2677,7 +2722,7 @@ function animate() {
         toTarget.divideScalar(tDist);
         z.root.position.addScaledVector(toTarget, z.speed * accelFactor * zDt);
       } else if (iFrameTimer <= 0 && mode === 'PLAY') {
-        hp--; if (statHp) statHp.textContent = String(hp);
+        hp--; if (statHp) statHp.textContent = `${hp}/${maxHp}`;
         flashAmt = 0.85; audio.playMundaneShot();
         z.root.position.addScaledVector(toP.divideScalar(dist), -1.8);
         triggerZombieStagger(z);
@@ -2948,6 +2993,11 @@ function animate() {
   }
   if (currentAct && currentAct.hordeCoreInstMesh) {
     currentAct.hordeCoreInstMesh.visible = inDict;
+  }
+  if (currentAct && currentAct.extraCoreMeshes) {
+    for (let i = 0; i < currentAct.extraCoreMeshes.length; i++) {
+      currentAct.extraCoreMeshes[i].visible = inDict;
+    }
   }
 
   flashAmt *= 0.80;
