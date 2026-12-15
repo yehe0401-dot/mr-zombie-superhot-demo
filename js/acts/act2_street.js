@@ -688,6 +688,8 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       return null;
     },
     getObjectivePos(pos) {
+      // Once the endless street horde is unsealed, guide the player straight to Union Station to board the moving train!
+      if (hordeUnsealed) return { x: 0.0, z: -46.8, label: '杀出尸海 · 冲向圣殿列车！' };
       // Guide to nearest still-sealed building door, then Station Dual-Core Boss, then Station Gate!
       let nearest = null, bestD = 999;
       for (const bd of breachDoors) {
@@ -703,7 +705,10 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     checkExitReached(pos) {
       return exitUnlocked && Math.abs(pos.x) < 4.5 && pos.z < -45.5;
     },
-    unsealHorde() { hordeUnsealed = true; },
+    unsealHorde() {
+      hordeUnsealed = true;
+      unlockExit(); // Unsealing the horde unlocks Union Station so you can blast a path straight onto the moving train!
+    },
     sealHorde() {
       hordeUnsealed = false;
       for (const ht of hordeTransforms) {

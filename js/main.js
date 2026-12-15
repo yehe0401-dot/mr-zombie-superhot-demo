@@ -5,8 +5,8 @@ import { NoirAudio } from './audio.js?v=80';
 import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=92';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=92';
-import { buildAct2Street } from './acts/act2_street.js?v=132';
-import { buildAct3Train } from './acts/act3_train.js?v=90';
+import { buildAct2Street } from './acts/act2_street.js?v=133';
+import { buildAct3Train } from './acts/act3_train.js?v=133';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
 // ==============================================================================
@@ -2124,7 +2124,7 @@ async function init() {
   const cityAssets = await preloadCityAssets();
   ACTS.act1_hospital   = buildAct1Hospital();
   ACTS.act2_street     = buildAct2Street(cityAssets, matZombieBody);
-  ACTS.act3_train      = buildAct3Train();
+  ACTS.act3_train      = buildAct3Train(cityAssets, matZombieBody);
   ACTS.bonus_cathedral = buildBonusCathedral();
 
   // Start cleanly at Act 1: St. Jude Hospital!
@@ -2404,16 +2404,38 @@ function animate() {
         if (d.doorColOwner) d.doorColOwner.broken = true;
         continue;
       }
+      // Building breach doors stay 100% SEALED SHUT until shot/broken (zombies inside NEVER leak out!)
+      if (d.dObj && d.dObj.breachPayload) {
+        if (d.doorColOwner) d.doorColOwner.broken = false;
+        continue;
+      }
       const near = baseCamPos.distanceTo(d.worldPos) < 2.1;
       d.targetAngle = near ? (d.openSign || 1) * 1.38 : 0;
       d.angle += (d.targetAngle - d.angle) * Math.min(1, rawDt * 8);
       d.pivot.rotation.y = d.angle;
-      // Closed doors physically block zombies; swinging a building door open ALSO releases its interior horde!
-      if (d.doorColOwner) {
-        const isOpen = (Math.abs(d.angle) > 0.72);
-        d.doorColOwner.broken = isOpen;
-        if (isOpen && d.dObj && d.dObj.breachPayload && !d.dObj.breachPayload.released) {
-          releaseBuildingSwarm(d.dObj.breachPayload);
+      if (d.doorColOwner) d.doorColOwner.broken = (Math.abs(d.angle) > 0.72);
+    }
+  }
+
+  // When the endless street horde is unsealed, living horde zombies physically block/push the player
+  // so you must genuinely blast a path through the crowd to reach Union Station & board the train!
+  if (started && mode === 'PLAY' && currentAct && currentAct.id === 'act2_street' && currentAct.isHordeUnsealed && currentAct.isHordeUnsealed() && currentAct.hordeTransforms) {
+    for (let i = 0; i < currentAct.hordeTransforms.length; i++) {
+      const ht = currentAct.hordeTransforms[i];
+      if (!ht.alive) continue;
+      const dx = baseCamPos.x - ht.x;
+      const dz = baseCamPos.z - ht.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 0.001 && d < 0.92) {
+        const push = (0.92 - d);
+        baseCamPos.x += (dx / d) * push;
+        baseCamPos.z += (dz / d) * push;
+        if (iFrameTimer <= 0 && d < 0.72) {
+          hp--; if (statHp) statHp.textContent = String(hp);
+          iFrameTimer = 0.75;
+          flashAmt = 0.75;
+          audio.playMundaneShot();
+          if (hp <= 0) { mode = 'GAMEOVER'; flashWord('被尸海吞没 · 点击重试', '#ff1022'); }
         }
       }
     }

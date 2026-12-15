@@ -10,7 +10,7 @@ import { createArchMaterials, addBox, addHingedDoor, resolveBoxCollisions } from
 // - 3-layer rushing 3D exterior night city / gantry / tree silhouettes track player Z
 // ==============================================================================
 
-export function buildAct3Train() {
+export function buildAct3Train(cityAssets = null, matZombieBody = null) {
   const M = createArchMaterials();
   const g = new THREE.Group();
   const doors = [];
@@ -111,7 +111,16 @@ export function buildAct3Train() {
     }
 
     if (c === 0) {
-      addHingedDoor(g, 0, 0, zStart - 0.15, 1.40, 2.18, Math.PI, -1, dimWall, dimTrim, doors, destructibles, colliders);
+      // WIDE-OPEN REAR DOORWAY at Z = +6.0 looking straight out onto the rushing railway tracks & chasing horde!
+      // Low rear safety threshold bar & glowing crimson rear warning lamps
+      addBox(g, 1.8, 0.14, 0.35, 0, 0.02, zStart + 0.15, dimTrim, false, true);
+      for (const s of [-1, 1]) {
+        const rearLamp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.14), M.lockRed);
+        rearLamp.position.set(s * 0.92, 2.15, zStart + 0.16);
+        g.add(rearLamp);
+      }
+      // Invisible waist-rail boundary at Z = +5.6 so player can lean right up to the open rear door without falling off!
+      colliders.push({ minX: -2.2, maxX: 2.2, minY: 0, maxY: 3.2, minZ: zStart - 0.15, maxZ: zStart + 0.35 });
     }
 
     carMeta.push({ index: c, zStart, zEnd, zMid, zOff, gateCollider, gateBar });
@@ -218,6 +227,48 @@ export function buildAct3Train() {
     }
   }
 
+  // RUSHING RAILWAY TRACKS + RELENTLESS CHASING ZOMBIE HORDE SPRINTING BEHIND THE OPEN REAR DOOR (Z = +6..+44)!
+  const trackMat = new THREE.MeshStandardMaterial({ color: 0x263042, roughness: 0.72, metalness: 0.35 });
+  const railMat  = new THREE.MeshStandardMaterial({ color: 0x8ea4c4, roughness: 0.35, metalness: 0.75 });
+  // Gravel track bed & gleaming twin steel rails stretching behind the moving train
+  addBox(g, 5.4, 0.20, 48.0, 0, -0.52, 29.0, trackMat, false, true);
+  addBox(g, 0.14, 0.14, 48.0, -0.95, -0.36, 29.0, railMat, false, false);
+  addBox(g, 0.14, 0.14, 48.0,  0.95, -0.36, 29.0, railMat, false, false);
+  const rushingSleepers = [];
+  for (let i = 0; i < 24; i++) {
+    const sl = addBox(g, 2.8, 0.10, 0.24, 0, -0.42, 6.5 + i * 1.8, dimTrim, false, false);
+    rushingSleepers.push(sl);
+  }
+
+  // 36 Relentless Chasing Zombies sprinting right behind the open rear door (100% shootable & endless!)
+  let hordeInstMesh = null;
+  const hordeTransforms = [];
+  const rearDummy = new THREE.Object3D();
+  if (cityAssets && cityAssets.hordeZombieGeo) {
+    const hMat = matZombieBody || new THREE.MeshStandardMaterial({ color: 0x0b0e16, roughness: 0.28, metalness: 0.55, flatShading: true });
+    for (let i = 0; i < 36; i++) {
+      const row = Math.floor(i / 4);
+      const col = i % 4;
+      const hx = ((col / 3) - 0.5) * 3.4 + (srnd() - 0.5) * 0.55;
+      const hz = 7.4 + row * 2.15 + (srnd() - 0.5) * 0.85;
+      hordeTransforms.push({
+        x: hx, y: -0.32, z: hz,
+        homeX: hx, homeZ: hz,
+        sc: 0.96 + srnd() * 0.20,
+        yaw: Math.PI + (srnd() - 0.5) * 0.25, // facing -Z (sprinting forward toward the open rear train door!)
+        phase: srnd() * Math.PI * 2,
+        speed: 1.8 + srnd() * 1.6,
+        alive: true,
+        hp: 3,
+        respawnTimer: 0
+      });
+    }
+    hordeInstMesh = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, hMat, hordeTransforms.length);
+    hordeInstMesh.castShadow = false;
+    hordeInstMesh.receiveShadow = true;
+    g.add(hordeInstMesh);
+  }
+
   function getCarIndexAtZ(z) {
     const idx = Math.floor((6.0 - z) / CAR_STEP);
     return Math.max(0, Math.min(NUM_CARS - 1, idx));
@@ -238,6 +289,13 @@ export function buildAct3Train() {
     for (const enc of encounters) {
       enc.triggered = false;
       enc.cleared = false;
+    }
+    for (const ht of hordeTransforms) {
+      ht.alive = true;
+      ht.hp = 3;
+      ht.x = ht.homeX;
+      ht.z = ht.homeZ;
+      ht.respawnTimer = 0;
     }
   }
 
@@ -267,7 +325,10 @@ export function buildAct3Train() {
     destructibles,
     colliders,
     encounters,
-    playerSpawn: { x: 0, z: 3.4, yaw: 0 },
+    hordeInstMesh,
+    hordeTransforms,
+    // Spawn facing the WIDE-OPEN REAR DOOR (yaw = PI) so you immediately see the speeding tracks & chasing zombies!
+    playerSpawn: { x: 0, z: 3.6, yaw: Math.PI },
     getFloorHeight,
     clampPosition,
     resetAct,
@@ -298,6 +359,46 @@ export function buildAct3Train() {
       for (const u of exteriorUnits) {
         u.obj.position.z += u.speed * dt;
         if (u.obj.position.z > u.maxZ) u.obj.position.z -= u.spanZ;
+      }
+      // Rush railway sleepers backward under the moving train!
+      for (const sl of rushingSleepers) {
+        sl.position.z += 28.0 * dt;
+        if (sl.position.z > 49.0) sl.position.z -= 43.2;
+      }
+      // Animate relentless chasing zombie pack sprinting furiously behind the open rear train door!
+      if (hordeInstMesh) {
+        for (let i = 0; i < hordeTransforms.length; i++) {
+          const ht = hordeTransforms[i];
+          if (!ht.alive) {
+            ht.respawnTimer += dt;
+            if (ht.respawnTimer >= 3.2) {
+              ht.alive = true;
+              ht.hp = 3;
+              ht.x = ht.homeX;
+              ht.z = 26.0 + Math.random() * 10.0;
+              ht.respawnTimer = 0;
+            } else {
+              rearDummy.position.set(0, -100, 0);
+              rearDummy.scale.setScalar(0.0001);
+              rearDummy.updateMatrix();
+              hordeInstMesh.setMatrixAt(i, rearDummy.matrix);
+              continue;
+            }
+          }
+          // Sprint furiously forward toward the open rear doorway (clamped right at Z = +7.0 surging against the moving train!)
+          if (ht.z > 7.1) {
+            ht.z = Math.max(7.1, ht.z - ht.speed * dt);
+          }
+          const sprint = simTime * 9.5 + ht.phase;
+          const bob = Math.abs(Math.sin(sprint)) * 0.14;
+          const latSway = Math.sin(sprint) * 0.09;
+          rearDummy.position.set(ht.x + latSway, ht.y + bob, ht.z + Math.sin(sprint * 0.5) * 0.25);
+          rearDummy.rotation.set(0.28 + Math.sin(sprint) * 0.08, Math.PI + Math.atan2(-ht.x, Math.max(2, ht.z - 5)) * 0.35, Math.cos(sprint) * 0.10);
+          rearDummy.scale.setScalar(ht.sc);
+          rearDummy.updateMatrix();
+          hordeInstMesh.setMatrixAt(i, rearDummy.matrix);
+        }
+        hordeInstMesh.instanceMatrix.needsUpdate = true;
       }
       return { swayRoll, swayBob: Math.sin(simTime * 2.9) * 0.007 };
     }
