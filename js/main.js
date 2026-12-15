@@ -1942,8 +1942,8 @@ window.addEventListener('keydown', (e) => {
     if (rollDir.lengthSq() < 0.01) rollDir.copy(fwd);
     rollDir.normalize();
   }
-  if (e.code === 'KeyE' && revolverInspectTimer <= 0 && handExtractTimer <= 0) {
-    // Revolver Inspect & Cylinder Spin (检视左轮 + 弹巢旋转一圈!)
+  if (e.code === 'KeyF' && revolverInspectTimer <= 0 && handExtractTimer <= 0) {
+    // Revolver Inspect (F-key 3.0s front-facing obsidian crystal admire!)
     revolverInspectTimer = REVOLVER_INSPECT_DUR;
     revolverInspectClickStep = 0;
     actionEnergy = Math.max(actionEnergy, 0.35);
@@ -1968,7 +1968,7 @@ async function init() {
   startBtn.disabled = true;
   startBtn.textContent = 'LOADING VERTICAL SLICE...';
 
-  const revGltf = await loadGLB('./assets/revolver_crystal.glb?v=5');
+  const revGltf = await loadGLB('./assets/revolver_crystal.glb?v=6');
   revGltf.scene.rotation.y = Math.PI * 0.5;
   revGltf.scene.traverse((o) => {
     if (o.isMesh) {
