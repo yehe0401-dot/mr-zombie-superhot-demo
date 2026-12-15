@@ -1977,7 +1977,7 @@ async function init() {
   startBtn.disabled = true;
   startBtn.textContent = 'LOADING VERTICAL SLICE...';
 
-  const revGltf = await loadGLB('./assets/revolver_crystal.glb?v=6');
+  const revGltf = await loadGLB('./assets/revolver_crystal.glb?v=7');
   revGltf.scene.rotation.y = Math.PI * 0.5;
   revGltf.scene.traverse((o) => {
     if (o.isMesh) {
