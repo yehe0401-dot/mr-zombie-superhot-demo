@@ -837,11 +837,11 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
           // World War Z 3D vertical climbing pyramid height driven by real local crowd pile-up density!
           let targetY = 0.02;
           let climbLean = 0.09;
-          if (movingNow && ht._localDensity > 4) {
-            const pileHeight = Math.min(4.6, (ht._localDensity - 4) * 0.24);
-            // Smooth pyramid curve: base zombies stay low, high-rank climbers scramble up to the crest!
+          if (movingNow && ht._localDensity > 6) {
+            const pileHeight = Math.min(3.6, (ht._localDensity - 6) * 0.22);
+            // Smooth pyramid curve: base zombies stay grounded, upper climbers scramble forward up the crest!
             targetY = 0.02 + pileHeight * (ht.pileRank * ht.pileRank);
-            climbLean = 0.14 + Math.min(0.75, targetY * 0.22);
+            climbLean = 0.12 + Math.min(0.42, targetY * 0.14);
           }
           ht.y += (targetY - ht.y) * Math.min(1, advDt * 3.8);
           const gait = hordeWallTime * (movingNow ? (3.2 + Math.min(2.8, ht.chaseTime * 0.8)) : 2.2) + ht.phase;
