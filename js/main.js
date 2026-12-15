@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { NoirAudio } from './audio.js?v=80';
-import { CAT_WEAR, CAT_ITEM, ALL_WORDS, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=92';
+import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=92';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=92';
 import { buildAct2Street } from './acts/act2_street.js?v=130';
@@ -653,6 +653,18 @@ function selectDifficultyAndLaunch(diffId, launchDelayMs = 340) {
   }, launchDelayMs);
 }
 
+const matRedHeadCore = makeCrystalMat(0xff1022);
+const headCoreGeo = new THREE.OctahedronGeometry(0.088, 0);
+function attachRedHeadCore(zMesh) {
+  if (!zMesh || zMesh.userData.hasRedHeadCore) return;
+  const head = findBone(zMesh, 'Head') || zMesh;
+  const core = new THREE.Mesh(headCoreGeo, matRedHeadCore);
+  core.scale.set(0.95, 1.15, 0.95);
+  core.position.set(0, 0.04, 0.02);
+  head.add(core);
+  zMesh.userData.hasRedHeadCore = true;
+}
+
 function spawnSingleUnit(xPos, zPos, isGrunt, wordsPerZ, usedFirstWords, forcedWord = null, headTagCfg = null) {
   if (!zombieCrystalTemplate) return;
   let defs = [];
@@ -700,6 +712,8 @@ function spawnSingleUnit(xPos, zPos, isGrunt, wordsPerZ, usedFirstWords, forcedW
     const info = buildCrystalWeakpointProp(def, mesh, makeCrystalMat);
     return { def, prop: info.prop, targets: info.targets, shattered: false };
   });
+  // Non-word grunt zombies display a glowing crimson crystal core right on their Head (1-shot headshot target!)
+  if (isGrunt) attachRedHeadCore(mesh);
 
   const yPos = currentAct.getFloorHeight(xPos, zPos, 0);
   root.position.set(xPos, yPos, zPos);
@@ -1807,9 +1821,10 @@ function fireInstantDictSnipe(entry) {
     triggerHandExtract(aimWorld, wp.def.color, wp.def);
     triggerZombieStagger(z);
     if (allCoresBroken) {
-      // Two-Stage Core Kill Rule: Shattering all cores strips armor -> now finish it with Left-Click gunfire (1-shot headshot / 5-shot body)!
+      // Two-Stage Core Kill Rule: Shattering all cores strips armor & exposes a glowing crimson Head Core -> 1-shot headshot!
       z.isGrunt = true;
       z.bodyHp = 5;
+      attachRedHeadCore(z.mesh);
       const push = z.root.position.clone().sub(camera.position).setY(0).normalize();
       applyKnockbackSafe(z, push, 1.4);
     }
