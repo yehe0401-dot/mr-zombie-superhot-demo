@@ -416,8 +416,10 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
           const sprint = simTime * 9.5 + ht.phase;
           const bob = Math.abs(Math.sin(sprint)) * 0.14;
           const latSway = Math.sin(sprint) * 0.09;
-          rearDummy.position.set(ht.x + latSway, ht.y + bob, ht.z + Math.sin(sprint * 0.5) * 0.25);
-          rearDummy.rotation.set(0.28 + Math.sin(sprint) * 0.08, Math.PI + Math.atan2(-ht.x, Math.max(2, ht.z - 5)) * 0.35, Math.cos(sprint) * 0.10);
+          // WWZ scramble pile right behind the open rear door (Z < 10.5) as zombies climb over each other!
+          const nearDoorClimb = ht.z < 10.5 ? Math.max(0, (10.5 - ht.z) / 3.4) * ((i % 3) * 0.55) : 0;
+          rearDummy.position.set(ht.x + latSway, ht.y + nearDoorClimb + bob, ht.z + Math.sin(sprint * 0.5) * 0.25);
+          rearDummy.rotation.set(0.28 + nearDoorClimb * 0.25 + Math.sin(sprint) * 0.08, Math.PI + Math.atan2(-ht.x, Math.max(2, ht.z - 5)) * 0.35, Math.cos(sprint) * 0.10);
           rearDummy.scale.setScalar(ht.sc);
           rearDummy.updateMatrix();
           hordeInstMesh.setMatrixAt(i, rearDummy.matrix);

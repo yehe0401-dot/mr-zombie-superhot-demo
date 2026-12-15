@@ -496,6 +496,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
           topSpeed: (1.5 + teardropFactor * 2.5) * (0.88 + hrnd() * 0.24),
           releaseDelay: rowNorm * 3.8 + latNorm * 1.4 + hrnd() * 0.6,
           chaseTime: 0,
+          pileRank: hrnd(), // 0..1 determines whether this zombie forms the base or climbs to the crest of the WWZ wave!
           sc: 0.90 + hrnd() * 0.26,
           yaw: faceYaw + (hrnd() - 0.5) * 0.85,
           phase: hrnd() * Math.PI * 2,
@@ -642,6 +643,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       ht.alive = true;
       ht.hp = 3;
       ht.x = ht.homeX;
+      ht.y = 0.02;
       ht.z = ht.homeZ;
       ht.chaseTime = 0;
       ht.respawnTimer = 0;
@@ -726,6 +728,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       hordeUnsealTime = 0;
       for (const ht of hordeTransforms) {
         ht.x = ht.homeX;
+        ht.y = 0.02;
         ht.z = ht.homeZ;
         ht.chaseTime = 0;
       }
@@ -785,14 +788,24 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
             ht.yaw += diff * Math.min(1, advDt * 2.2);
           }
         }
-        // O(N) Spatial-Hash Rigid Volume Separation (0.86m shoulder radius) + Building Wall Pushout
-        // so unsealed horde zombies NEVER clump into a single overlapping blob!
+        // O(N) Spatial-Hash World War Z 3D Climbing Wave + Rigid Volume Separation!
+        // When zombies pack densely together, upper-rank zombies physically CLIMB UP onto the backs of the crowd
+        // (forming a surging 2m-4.8m tall 3D pyramid wave!) while keeping 0.72m horizontal body separation!
         if (activeGrid) {
-          const MIN_SEP = 0.86;
+          const MIN_SEP = 0.72;
           for (const [key, bucket] of activeGrid) {
             const [gx, gz] = key.split(',').map(Number);
+            // Compute local 3x3 crowd density to drive 3D vertical World War Z wave crest height!
+            let localDensity = 0;
+            for (let ox = -1; ox <= 1; ox++) {
+              for (let oz = -1; oz <= 1; oz++) {
+                const nb = activeGrid.get(`${gx + ox},${gz + oz}`);
+                if (nb) localDensity += nb.length;
+              }
+            }
             for (let bIdx = 0; bIdx < bucket.length; bIdx++) {
               const a = bucket[bIdx];
+              a._localDensity = localDensity;
               for (let ox = -1; ox <= 1; ox++) {
                 for (let oz = -1; oz <= 1; oz++) {
                   const nb = activeGrid.get(`${gx + ox},${gz + oz}`);
@@ -800,12 +813,14 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
                   for (let nIdx = 0; nIdx < nb.length; nIdx++) {
                     const b = nb[nIdx];
                     if (a === b) continue;
+                    // Only push horizontally if they are on roughly the same vertical climbing layer!
+                    if (Math.abs(a.y - b.y) > 0.95) continue;
                     const sdx = a.x - b.x, sdz = a.z - b.z;
                     const sd = Math.hypot(sdx, sdz);
                     if (sd < MIN_SEP) {
                       const nx = sd > 0.001 ? (sdx / sd) : Math.cos(a.phase);
                       const nz = sd > 0.001 ? (sdz / sd) : Math.sin(a.phase);
-                      const push = (MIN_SEP - sd) * 0.42;
+                      const push = (MIN_SEP - sd) * 0.44;
                       a.x += nx * push; a.z += nz * push;
                       b.x -= nx * push; b.z -= nz * push;
                     }
@@ -819,11 +834,21 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
           const ht = hordeTransforms[i];
           if (!ht.alive) continue;
           const movingNow = hordeUnsealed && hordeUnsealTime >= ht.releaseDelay;
-          const gait = hordeWallTime * (movingNow ? (2.8 + Math.min(2.4, ht.chaseTime * 0.7)) : 2.2) + ht.phase;
-          const swayLat = Math.sin(gait) * (movingNow ? 0.09 : 0.05);
-          const bobY = Math.abs(Math.sin(gait)) * (movingNow ? 0.09 : 0.04);
+          // World War Z 3D vertical climbing pyramid height driven by real local crowd pile-up density!
+          let targetY = 0.02;
+          let climbLean = 0.09;
+          if (movingNow && ht._localDensity > 4) {
+            const pileHeight = Math.min(4.6, (ht._localDensity - 4) * 0.24);
+            // Smooth pyramid curve: base zombies stay low, high-rank climbers scramble up to the crest!
+            targetY = 0.02 + pileHeight * (ht.pileRank * ht.pileRank);
+            climbLean = 0.14 + Math.min(0.75, targetY * 0.22);
+          }
+          ht.y += (targetY - ht.y) * Math.min(1, advDt * 3.8);
+          const gait = hordeWallTime * (movingNow ? (3.2 + Math.min(2.8, ht.chaseTime * 0.8)) : 2.2) + ht.phase;
+          const swayLat = Math.sin(gait) * (movingNow ? 0.10 : 0.05);
+          const bobY = Math.abs(Math.sin(gait)) * (movingNow ? 0.11 : 0.04);
           dummy.position.set(ht.x + (-ht.dirZ) * swayLat, ht.y + bobY, ht.z + ht.dirX * swayLat);
-          dummy.rotation.set(0.09 + Math.sin(gait) * 0.05, ht.yaw, Math.cos(gait) * 0.07);
+          dummy.rotation.set(climbLean + Math.sin(gait) * 0.09, ht.yaw, Math.cos(gait) * (movingNow ? 0.14 : 0.07));
           dummy.scale.setScalar(ht.sc);
           dummy.updateMatrix();
           hordeInstMesh.setMatrixAt(i, dummy.matrix);
