@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { NoirAudio } from './audio.js?v=80';
-import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=134';
+import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=135';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
-import { buildAct1Hospital } from './acts/act1_hospital.js?v=92';
+import { buildAct1Hospital } from './acts/act1_hospital.js?v=93';
 import { buildAct2Street } from './acts/act2_street.js?v=146';
 import { buildAct3Train } from './acts/act3_train.js?v=149';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
@@ -744,6 +744,25 @@ function selectDifficultyAndLaunch(diffId, launchDelayMs = 340) {
     loadAct('act2_street', false);
     const firstEnc = currentAct && currentAct.checkEncounterTrigger(baseCamPos);
     if (firstEnc) spawnEncounter(firstEnc);
+  }, launchDelayMs);
+}
+
+function launchHordeModeDirectly(launchDelayMs = 720) {
+  setDifficulty('diff0');
+  if (currentEncounter) currentEncounter.cleared = true;
+  for (const other of activeZombies) {
+    other.dying = true;
+    scene.remove(other.root);
+  }
+  activeZombies = [];
+  exitDictOnly();
+  flashWord('尸海模式 · 全面爆发！', '#ff1022');
+  setTimeout(() => {
+    loadAct('act2_street', false);
+    const firstEnc = currentAct && currentAct.checkEncounterTrigger(baseCamPos);
+    if (firstEnc) spawnEncounter(firstEnc);
+    if (currentAct && currentAct.unsealHorde) currentAct.unsealHorde();
+    updateHud();
   }, launchDelayMs);
 }
 
@@ -1843,7 +1862,8 @@ function openDict(fromBullet = false) {
     }
   }
   list.sort((a, b) => a.dist - b.dist);
-  const nearest4 = list.slice(0, 4);
+  const maxDictSlots = list.some((e) => e.z && e.z.isSelector) ? 5 : 4;
+  const nearest4 = list.slice(0, maxDictSlots);
   const dCfg = getDiffCfg();
 
   for (const entry of nearest4) {
@@ -1950,6 +1970,20 @@ function fireInstantDictSnipe(entry) {
   }
   wp.shattered = true;
   if (currentAct && currentAct.id === 'act3_train') trainWordsCleared++;
+
+  // Act 1 Hospital Standalone Horde Mode Selector ("OCEAN · 海洋"):
+  if (z.isSelector && wp.def && wp.def.hordeChoice) {
+    z.dying = true;
+    kills++;
+    exitDictOnly();
+    audio.playPurificationShot(true);
+    spawnHolyBullet(muzzleWorld, aimWorld, wp.def.color, () => {
+      triggerFullShatter(z.root.position.clone(), wp.def.color);
+      triggerHandExtract(aimWorld, wp.def.color, null, true);
+      launchHordeModeDirectly(720);
+    });
+    return;
+  }
 
   // Act 1 Hospital 4-Core Difficulty Selector: typing ZERO / TWO / THREE / FOUR executes the full
   // obsidian-hand stab + clench + soul-tether extraction ritual, then smoothly launches that difficulty's stage!

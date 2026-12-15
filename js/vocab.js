@@ -30,6 +30,11 @@ export const DIFF_SELECTOR_WORDS = [
   { id: 'diff_four',  word: 'four',  phonetic: '/fɔː/',      cn: '难度：大学 · 无词盲拼/三核',    color: 0xff1022, hex: '#ff1022', slot: 'RARM',  bone: 'ForearmR', aimY: 0.96, diffChoice: 'college' }
 ];
 
+// Standalone Horde Mode ("尸海模式") Selector Zombie beside the Difficulty Selector in Room 204!
+export const HORDE_SELECTOR_WORDS = [
+  { id: 'horde_ocean', word: 'ocean', phonetic: '/ˈəʊʃn/', cn: '海洋 · 直接进入尸海模式', color: 0xff1022, hex: '#ff1022', slot: 'CHEST', bone: 'Chest', aimY: 1.44, hordeChoice: true }
+];
+
 // 7 Non-Overlapping Anatomical Slots (supports up to 7 simultaneous words on 1 zombie)
 export const SLOT_GROUPS = [
   [

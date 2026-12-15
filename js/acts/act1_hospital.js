@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createArchMaterials, addBox, addStairFlightZ, addHingedDoor, resolveBoxCollisions, makeDiegeticTextTexture } from '../arch_utils.js?v=77';
-import { DIFF_SELECTOR_WORDS } from '../vocab.js?v=92';
+import { DIFF_SELECTOR_WORDS, HORDE_SELECTOR_WORDS } from '../vocab.js?v=135';
 
 // ==============================================================================
 // ACT 1: 圣犹大医院 (ST. JUDE HOSPITAL — REALISTIC MULTI-ROOM HOSPITAL ARCHITECTURE)
@@ -77,7 +77,7 @@ export function buildAct1Hospital() {
   addBox(g, 1.70, 1.05, 0.24, 0, 6.08, 4.4, M.white, true, true);
   // SOLID Hinged Ward Door at (0, 3.2, 4.4) with diegetic stenciled instruction!
   const wardDoor = addHingedDoor(g, 0, 3.2, 4.4, 1.50, 2.35, 0, 1, M.door, trimDark, doors, destructibles, colliders);
-  const wardSignTex = makeDiegeticTextTexture('右键开镜 · 输入核心词选难度', 'ZERO / TWO / THREE / FOUR', '#111216', 'transparent', '#ff1022');
+  const wardSignTex = makeDiegeticTextTexture('右键开镜 · 选难度 / 尸海模式', 'ZERO·TWO·THREE·FOUR | OCEAN', '#111216', 'transparent', '#ff1022');
   const wardSignMat = new THREE.MeshBasicMaterial({ map: wardSignTex, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
   const wardSignMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.36, 0.56), wardSignMat);
   wardSignMesh.position.set(0.75, 1.48, 0.042); // mounted directly on the inward-facing door leaf!
@@ -206,13 +206,18 @@ export function buildAct1Hospital() {
   //   FOUR  -> 难度：大学（无词盲拼 · 三核）
   const encounters = [
     {
-      id: 0, name: '204病房 · 四核难度抉择', wordsPerZ: 4, triggered: false, cleared: false,
+      id: 0, name: '204病房 · 难度抉择 / 尸海入口', wordsPerZ: 4, triggered: false, cleared: false,
       isDifficultySelector: true,
       spawns: [
         {
-          x: 0.2, z: 5.4, isCore: true, isSelector: true,
+          x: -0.75, z: 5.4, isCore: true, isSelector: true,
           forcedWords: DIFF_SELECTOR_WORDS,
-          headTag: '右键选难度', headSub: 'ZERO / TWO / THREE / FOUR', headColor: '#ff1022'
+          headTag: '右键选难度', headSub: 'ZERO / TWO / THREE / FOUR', headColor: '#00d8ff'
+        },
+        {
+          x: 1.15, z: 5.4, isCore: true, isSelector: true,
+          forcedWords: HORDE_SELECTOR_WORDS,
+          headTag: '尸海模式', headSub: '右键输入 OCEAN 直接进入', headColor: '#ff1022'
         }
       ]
     }
