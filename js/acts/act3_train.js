@@ -300,28 +300,63 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     rushingSleepers.push(sl);
   }
 
-  // Cinematic Sidewalk-Chasing Background Zombies (left & right sidewalks ONLY — ZERO zombies on the rear tracks!):
-  // They start slow on the rushing sidewalks and visibly accelerate into a sprint trying to catch the moving train!
-  let sidewalkInstMesh = null;
-  const sidewalkActors = [];
-  const swDummy = new THREE.Object3D();
+  // 1) TOWERING WORLD WAR Z 3D CLIMBING TSUNAMI HORDE CHASING RIGHT BEHIND THE MOVING TRAIN (center Z = 9..34m!)
+  //    + 2) SIDEWALK ZOMBIES ON BOTH SIDES VEERING INWARD TO CONTINUOUSLY FEED THE CHASING WAVE!
+  let hordeInstMesh = null;
+  let hordeCoreInstMesh = null;
+  const hordeTransforms = [];
+  const rearDummy = new THREE.Object3D();
+  const rearCoreDummy = new THREE.Object3D();
   if (cityAssets && cityAssets.hordeZombieGeo) {
-    const swMat = matZombieBody || new THREE.MeshStandardMaterial({ color: 0x0b0e16, roughness: 0.28, metalness: 0.55, flatShading: true });
-    for (let i = 0; i < 44; i++) {
-      const side = (i % 2 === 0) ? -1 : 1;
-      const sx = side * (5.4 + srnd() * 3.0);
-      const sz = 8.0 + srnd() * 52.0;
-      sidewalkActors.push({
-        x: sx, y: -0.36, z: sz, side,
-        sc: 0.94 + srnd() * 0.22,
+    const hMat = matZombieBody || new THREE.MeshStandardMaterial({ color: 0x0b0e16, roughness: 0.28, metalness: 0.55, flatShading: true });
+    // 116 Center WWZ Towering Wave Zombies (pyramid crest rising up to 3.6m behind the open rear deck!)
+    for (let i = 0; i < 116; i++) {
+      const row = Math.floor(i / 8); // ~14 deep rows
+      const col = i % 8;
+      const latFrac = (col / 7) - 0.5;
+      const hx = latFrac * 6.4 + (srnd() - 0.5) * 0.9;
+      const hz = 9.2 + row * 1.55 + (srnd() - 0.5) * 0.9;
+      // Pyramid height envelope: tallest near front-center crest (Z = 10..20, |X| < 2.2), tapering to edges!
+      const centerFactor = Math.max(0, 1.0 - Math.abs(hx) / 3.8);
+      const crestFactor = Math.max(0, 1.0 - Math.abs(hz - 14.5) / 11.0);
+      const pileRank = srnd();
+      const targetH = -0.44 + (centerFactor * crestFactor * 3.8) * (pileRank * pileRank);
+      hordeTransforms.push({
+        kind: 'wave',
+        x: hx, y: targetH, z: hz,
+        homeX: hx, homeY: targetH, homeZ: hz,
+        sc: 0.94 + srnd() * 0.24,
+        yaw: Math.PI + (srnd() - 0.5) * 0.35,
         phase: srnd() * Math.PI * 2,
-        accel: 0.4 + srnd() * 0.8
+        pileRank,
+        alive: true, hp: 3, respawnTimer: 0
       });
     }
-    sidewalkInstMesh = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, swMat, sidewalkActors.length);
-    sidewalkInstMesh.castShadow = false;
-    sidewalkInstMesh.receiveShadow = true;
-    g.add(sidewalkInstMesh);
+    // 48 Sidewalk Joiners on BOTH sides (X = ±5.8..±9.0) who spot the train & sprint diagonally inward to join the horde!
+    for (let i = 0; i < 48; i++) {
+      const side = (i % 2 === 0) ? -1 : 1;
+      const sx = side * (5.6 + srnd() * 3.4);
+      const sz = 10.0 + srnd() * 44.0;
+      hordeTransforms.push({
+        kind: 'joiner',
+        side,
+        x: sx, y: -0.42, z: sz,
+        homeX: sx, homeY: -0.42, homeZ: sz,
+        sc: 0.94 + srnd() * 0.22,
+        yaw: Math.PI - side * 0.55,
+        phase: srnd() * Math.PI * 2,
+        joinSpeed: 1.8 + srnd() * 2.2,
+        alive: true, hp: 2, respawnTimer: 0
+      });
+    }
+    hordeInstMesh = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, hMat, hordeTransforms.length);
+    hordeInstMesh.castShadow = false;
+    hordeInstMesh.receiveShadow = true;
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.92, depthTest: false });
+    hordeCoreInstMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.068, 0), coreMat, hordeTransforms.length);
+    hordeCoreInstMesh.renderOrder = 999;
+    hordeCoreInstMesh.visible = false;
+    g.add(hordeInstMesh, hordeCoreInstMesh);
   }
 
   function getCarIndexAtZ(z) {
@@ -375,6 +410,9 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     destructibles,
     colliders,
     encounters,
+    hordeInstMesh,
+    hordeCoreInstMesh,
+    hordeTransforms,
     maxTrainClimbers: 10,
     // Spawn on Car 1 facing the WIDE-OPEN REAR DECK where zombies hoist themselves up onto the moving train (max 10)!
     playerSpawn: { x: 0, z: 2.2, yaw: Math.PI },
@@ -418,24 +456,60 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
         sl.position.z += 28.0 * trainDt;
         if (sl.position.z > 49.0) sl.position.z -= 43.2;
       }
-      // Animate cinematic sidewalk zombies: start slow along the passing sidewalks, then accelerate chasing the train!
-      if (sidewalkInstMesh) {
-        for (let i = 0; i < sidewalkActors.length; i++) {
-          const sa = sidewalkActors[i];
-          // Farther back -> faster sprint acceleration; loops seamlessly from front/mid sidewalk!
-          const chaseProgress = Math.max(0, Math.min(1, (sa.z - 8.0) / 48.0));
-          const driftBackSpeed = (16.5 - chaseProgress * 9.5) * sa.accel;
-          sa.z += driftBackSpeed * trainDt;
-          if (sa.z > 62.0) sa.z -= 54.0;
-          const gait = trainRunTime * (3.5 + chaseProgress * 6.5) + sa.phase;
-          const bob = Math.abs(Math.sin(gait)) * (0.04 + chaseProgress * 0.08);
-          swDummy.position.set(sa.x, sa.y + bob, sa.z);
-          swDummy.rotation.set(0.10 + chaseProgress * 0.24, Math.PI - sa.side * 0.28, Math.cos(gait) * 0.08);
-          swDummy.scale.setScalar(sa.sc);
-          swDummy.updateMatrix();
-          sidewalkInstMesh.setMatrixAt(i, swDummy.matrix);
+      // Animate Towering WWZ Chasing Wave + Sidewalk Zombies continuously veering inward to join the horde!
+      if (hordeInstMesh) {
+        for (let i = 0; i < hordeTransforms.length; i++) {
+          const ht = hordeTransforms[i];
+          if (!ht.alive) {
+            ht.respawnTimer += trainDt;
+            if (ht.respawnTimer >= 2.6) {
+              ht.alive = true;
+              ht.hp = ht.kind === 'wave' ? 3 : 2;
+              ht.x = ht.homeX; ht.y = ht.homeY; ht.z = ht.homeZ;
+              ht.respawnTimer = 0;
+            } else {
+              rearDummy.position.set(0, -100, 0);
+              rearDummy.scale.setScalar(0.0001);
+              rearDummy.updateMatrix();
+              hordeInstMesh.setMatrixAt(i, rearDummy.matrix);
+              if (hordeCoreInstMesh) hordeCoreInstMesh.setMatrixAt(i, rearDummy.matrix);
+              continue;
+            }
+          }
+          if (ht.kind === 'joiner') {
+            // Sidewalk zombies spot the moving train & veer diagonally inward to continuously feed the center wave!
+            ht.x -= ht.side * ht.joinSpeed * trainDt;
+            ht.z -= (ht.joinSpeed * 0.85) * trainDt;
+            if (Math.abs(ht.x) < 1.6 || ht.z < 10.5) {
+              // Seamlessly recycle onto the outer sidewalk ahead so a fresh stream keeps joining!
+              ht.x = ht.side * (6.2 + (i % 4) * 0.75);
+              ht.z = 34.0 + (i % 7) * 3.4;
+            }
+            const gait = trainRunTime * 8.5 + ht.phase;
+            const bob = Math.abs(Math.sin(gait)) * 0.11;
+            rearDummy.position.set(ht.x, ht.y + bob, ht.z);
+            rearDummy.rotation.set(0.26 + Math.sin(gait) * 0.08, Math.PI - ht.side * 0.62, Math.cos(gait) * 0.09);
+          } else {
+            // Center WWZ towering climbing tsunami surging relentlessly behind the open rear deck!
+            const sprint = trainRunTime * 7.8 + ht.phase;
+            const surgeZ = Math.sin(trainRunTime * 1.4 + ht.phase) * 0.65;
+            const bob = Math.abs(Math.sin(sprint)) * 0.12;
+            const latSway = Math.sin(sprint) * 0.10;
+            rearDummy.position.set(ht.x + latSway, ht.y + bob, ht.z + surgeZ);
+            rearDummy.rotation.set(0.24 + Math.min(0.42, (ht.y + 0.44) * 0.14) + Math.sin(sprint) * 0.07, ht.yaw, Math.cos(sprint) * 0.11);
+          }
+          rearDummy.scale.setScalar(ht.sc);
+          rearDummy.updateMatrix();
+          hordeInstMesh.setMatrixAt(i, rearDummy.matrix);
+          if (hordeCoreInstMesh) {
+            rearCoreDummy.position.set(rearDummy.position.x, rearDummy.position.y + 1.56 * ht.sc, rearDummy.position.z);
+            rearCoreDummy.scale.set(0.88, 1.12, 0.88);
+            rearCoreDummy.updateMatrix();
+            hordeCoreInstMesh.setMatrixAt(i, rearCoreDummy.matrix);
+          }
         }
-        sidewalkInstMesh.instanceMatrix.needsUpdate = true;
+        hordeInstMesh.instanceMatrix.needsUpdate = true;
+        if (hordeCoreInstMesh) hordeCoreInstMesh.instanceMatrix.needsUpdate = true;
       }
       return { swayRoll, swayBob: Math.sin(trainRunTime * 3.1) * 0.007 };
     }

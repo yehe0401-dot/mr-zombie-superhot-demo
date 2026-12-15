@@ -6,7 +6,7 @@ import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, build
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=92';
 import { buildAct2Street } from './acts/act2_street.js?v=141';
-import { buildAct3Train } from './acts/act3_train.js?v=142';
+import { buildAct3Train } from './acts/act3_train.js?v=144';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
 // ==============================================================================
@@ -2461,10 +2461,11 @@ function animate() {
       if (czObj) {
         czObj.isTrainClimber = true;
         czObj.alerted = true;
-        czObj.climbProgress = 0.0; // rises smoothly from y = -0.65 -> 0.0 over the rear deck edge!
-        czObj.root.position.y = -0.65;
+        czObj.climbProgress = 0.0; // leaps DOWN from the towering WWZ wave crest (y=+2.6, z=+7.8) straight into the open rear deck!
+        czObj.dropStartX = cx;
+        czObj.root.position.set(cx, 2.6, 7.8);
       }
-      trainClimbTimer = 1.35;
+      trainClimbTimer = 1.15;
       updateHud();
     }
   }
@@ -2647,10 +2648,12 @@ function animate() {
     const toTarget = new THREE.Vector3(targetX - z.root.position.x, 0, targetZ - z.root.position.z);
     const tDist = toTarget.length();
     if (z.isTrainClimber && z.climbProgress < 1.0) {
-      // Visually hoist up onto the rear train deck from y = -0.65 -> 0.0 before rushing down the aisle!
-      z.climbProgress = Math.min(1.0, z.climbProgress + dt * 1.15);
-      z.root.position.y = -0.65 * (1.0 - z.climbProgress);
-      z.root.position.z = 5.35 - z.climbProgress * 0.75;
+      // Parabolic leap tumbling DOWN from the towering WWZ wave crest straight onto the rear train deck!
+      z.climbProgress = Math.min(1.0, z.climbProgress + dt * 1.45);
+      const t = z.climbProgress;
+      const arcY = (1 - t) * (1 - t) * 2.5 + 2 * (1 - t) * t * 3.1; // drops smoothly from wave crest -> 0.0 floor!
+      z.root.position.y = Math.max(0.0, arcY);
+      z.root.position.z = 7.8 - t * 3.2; // arcs from z=7.8 -> z=4.6 inside the rear deck!
       z.root.rotation.y = Math.atan2(toP.x, toP.z);
       continue;
     }
