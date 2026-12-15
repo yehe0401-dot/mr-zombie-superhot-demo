@@ -654,14 +654,21 @@ function selectDifficultyAndLaunch(diffId, launchDelayMs = 340) {
 }
 
 const matRedHeadCore = makeCrystalMat(0xff1022);
-const headCoreGeo = new THREE.OctahedronGeometry(0.088, 0);
+matRedHeadCore.depthTest = false;
+matRedHeadCore.transparent = true;
+matRedHeadCore.opacity = 0.92;
+const headCoreGeo = new THREE.OctahedronGeometry(0.064, 0);
+const redHeadCores = [];
 function attachRedHeadCore(zMesh) {
   if (!zMesh || zMesh.userData.hasRedHeadCore) return;
   const head = findBone(zMesh, 'Head') || zMesh;
   const core = new THREE.Mesh(headCoreGeo, matRedHeadCore);
-  core.scale.set(0.95, 1.15, 0.95);
-  core.position.set(0, 0.04, 0.02);
+  core.scale.set(0.88, 1.08, 0.88);
+  core.position.set(0, 0.02, -0.01); // Hidden deep inside the skull — revealed ONLY in Right-Click Truth-Glasses!
+  core.renderOrder = 999;
+  core.visible = (mode === 'DICT');
   head.add(core);
+  redHeadCores.push(core);
   zMesh.userData.hasRedHeadCore = true;
 }
 
@@ -2785,6 +2792,13 @@ function animate() {
       wt.orb.scale.setScalar(1.1 - t * 0.55);
       wt.orbMat.opacity = Math.min(1, (1 - t) * 1.4);
     }
+  }
+
+  // Reveal hidden brain-cores ONLY inside Right-Click Truth-Glasses X-Ray Vision!
+  for (let i = redHeadCores.length - 1; i >= 0; i--) {
+    const c = redHeadCores[i];
+    if (!c.parent) { redHeadCores.splice(i, 1); continue; }
+    c.visible = inDict;
   }
 
   flashAmt *= 0.80;
