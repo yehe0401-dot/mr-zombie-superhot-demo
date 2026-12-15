@@ -255,16 +255,23 @@ for (let i = 0; i < 6; i++) {
 weaponRig.add(muzzleFlashGroup);
 
 // ==============================================================================
-// FIRST-PERSON SCULPTED OBSIDIAN CRYSTAL HANDS (Blender 5.3 GLBs: hand_crystal_left/right.glb!)
+// FIRST-PERSON SCULPTED OBSIDIAN CRYSTAL LEFT HAND + FLOATING OBSIDIAN CORE!
 // ==============================================================================
-const matLeftHand = matObsidian.clone();
 const leftHandRig = new THREE.Group();
 const LEFT_HAND_REST = new THREE.Vector3(-0.26, -0.20, -0.44);
 leftHandRig.position.copy(LEFT_HAND_REST);
 camera.add(leftHandRig);
 
+// Sleek floating faceted obsidian crystal core hovering ABOVE the left hand (stays pure obsidian at rest,
+// shifts to the extracted word/soul color ONLY when a core is absorbed into it — hand itself stays pure obsidian!)
+const matFloatingCore = matObsidian.clone();
+const floatingCoreMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.024, 0), matFloatingCore);
+floatingCoreMesh.scale.set(0.88, 1.32, 0.88);
+floatingCoreMesh.position.set(0.018, 0.072, -0.055);
+leftHandRig.add(floatingCoreMesh);
+
 const leftPalmAnchor = new THREE.Object3D();
-leftPalmAnchor.position.set(0.008, 0.01, -0.05);
+leftPalmAnchor.position.set(0.018, 0.072, -0.055);
 leftHandRig.add(leftPalmAnchor);
 
 const leftFingers = [];
@@ -319,10 +326,11 @@ function triggerHandExtract(originWorld, hexColor = 0xff1022, wordDef = null, sk
     col = 0xff1022;
   }
 
-  // Trigger Left Obsidian Hand Stab -> Clench animation & infuse the obsidian crystal with the extracted core color!
+  // Trigger Left Obsidian Hand Stab -> Clench & shift ONLY the floating obsidian core to the extracted color!
   handExtractTimer = HAND_EXTRACT_DUR;
-  matLeftHand.emissive.setHex(col);
-  matLeftHand.emissiveIntensity = 1.15;
+  matFloatingCore.color.setHex(col);
+  matFloatingCore.emissive.setHex(col);
+  matFloatingCore.emissiveIntensity = 1.45;
 
   // Spawn glowing extraction tether line + zipping crystal word-orb from zombie -> player's clenching left hand!
   const linePts = [originWorld.clone(), originWorld.clone(), originWorld.clone()];
@@ -1996,7 +2004,7 @@ async function init() {
       }
     });
   };
-  applyObsidianCrystal(lhGltf.scene, matLeftHand);
+  applyObsidianCrystal(lhGltf.scene, matObsidian);
   // Counteract Blender's Z-up -> glTF Y-up 90deg export rotation so forearm runs +Z (back) -> fingertips -Z (forward)!
   lhGltf.scene.rotation.x = Math.PI * 0.5;
   lhGltf.scene.scale.setScalar(1.08);
@@ -2587,10 +2595,11 @@ function animate() {
       );
       leftHandRig.rotation.set((1 - t) * -0.24, (1 - t) * 0.10, (1 - t) * 0.30);
       clenchAmt = 0.14 + (1 - t) * 0.86;
-      matLeftHand.emissiveIntensity = (1 - t) * 1.15;
+      matFloatingCore.emissiveIntensity = (1 - t) * 1.45;
+      if (t > 0.85) matFloatingCore.color.setHex(0x1b2432);
     }
   } else if (inspectLeftHandBlend > 0.001) {
-    // Left obsidian crystal hand sweeps across to flick & spin the revolver cylinder during E-inspect!
+    // Left obsidian crystal hand sweeps across during inspect
     leftHandRig.position.set(
       LEFT_HAND_REST.x + inspectLeftHandBlend * 0.22,
       LEFT_HAND_REST.y + inspectLeftHandBlend * 0.08,
@@ -2598,13 +2607,19 @@ function animate() {
     );
     leftHandRig.rotation.set(0.06 + inspectLeftHandBlend * 0.22, 0.12 - inspectLeftHandBlend * 0.48, 0.08 - inspectLeftHandBlend * 0.25);
     clenchAmt = 0.14 + inspectLeftHandBlend * 0.35;
-    matLeftHand.emissiveIntensity = 0;
+    matFloatingCore.emissiveIntensity = 0;
+    matFloatingCore.color.setHex(0x1b2432);
   } else {
     const idleBob = Math.sin(now * 0.0022) * 0.008;
     leftHandRig.position.set(LEFT_HAND_REST.x, LEFT_HAND_REST.y + idleBob, LEFT_HAND_REST.z);
     leftHandRig.rotation.set(0.06, 0.12, 0.08);
-    matLeftHand.emissiveIntensity = 0;
+    matFloatingCore.emissiveIntensity = 0;
+    matFloatingCore.color.setHex(0x1b2432);
   }
+  // Gentle levitation & slow spin of the floating obsidian crystal core above left hand!
+  floatingCoreMesh.rotation.y += rawDt * (handExtractTimer > 0 ? 7.5 : 1.4);
+  floatingCoreMesh.rotation.x = Math.sin(now * 0.002) * 0.22;
+  floatingCoreMesh.position.y = 0.072 + Math.sin(now * 0.0035) * 0.006;
   for (let i = 0; i < leftFingers.length; i++) {
     const f = leftFingers[i];
     f.basePivot.rotation.x = (f.baseRotX || 0) - clenchAmt * 1.25;
