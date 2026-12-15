@@ -1754,8 +1754,14 @@ function fireInstantDictSnipe(entry) {
     updateHud();
   });
 
-  // Immediately exit Truth-Glasses after sniping 1 word -> press Right-Click again to inspect the next core!
-  exitDictOnly();
+  // Stay inside this 3.0s Truth-Glasses window with the remaining (3 -> 2 -> 1) cards frozen in their exact slots!
+  // NEVER refill new words during the same window; press Right-Click again after exiting for the next batch!
+  if (deadEyeItems.length > 0 && btRem > 0.05) {
+    updateDictTypingVisuals();
+    updateCalloutGeometry();
+  } else {
+    exitDictOnly();
+  }
 }
 
 function exitDictOnly() {
@@ -1777,7 +1783,6 @@ function updateCalloutGeometry() {
   const W = window.innerWidth, H = window.innerHeight;
   const cardW = 220;
 
-  // Project all active items (max 4 nearest) and split cleanly into Left & Right columns by screen X!
   const visible = [];
   for (const it of deadEyeItems) {
     const wp = (it.kind === 'zombie' && !it.z.dying) ? getWeakpointWorldPos(it.z, it.wp) : it.worldPos;
@@ -1791,36 +1796,41 @@ function updateCalloutGeometry() {
   }
   if (visible.length === 0) return;
 
-  // Sort by screen X -> left half goes to Left Column, right half goes to Right Column (prevents crossing lines!)
-  visible.sort((a, b) => a.sp.x - b.sp.x);
-  const split = Math.ceil(visible.length / 2);
-  const leftCol = visible.slice(0, split).sort((a, b) => a.sp.y - b.sp.y);
-  const rightCol = visible.slice(split).sort((a, b) => a.sp.y - b.sp.y);
+  // Assign fixed screen slots ONCE when Truth-Glasses opens, so shattering 1 of 4 leaves the remaining 3
+  // rock-steady in their exact original slots (ZERO jumping or reshuffling)!
+  const needsInit = visible.some(({ it }) => it.lockedSlot === undefined);
+  if (needsInit) {
+    visible.sort((a, b) => a.sp.x - b.sp.x);
+    const split = Math.ceil(visible.length / 2);
+    const leftCol = visible.slice(0, split).sort((a, b) => a.sp.y - b.sp.y);
+    const rightCol = visible.slice(split).sort((a, b) => a.sp.y - b.sp.y);
+    const assignCol = (col, isLeft) => {
+      const slotsY = col.length === 1 ? [H * 0.42] : [H * 0.25, H * 0.62];
+      const cardX = isLeft ? Math.max(28, W * 0.055) : Math.min(W - cardW - 28, W * 0.945 - cardW);
+      col.forEach(({ it }, idx) => {
+        it.lockedSlot = { cardX, cy: slotsY[idx] || (H * 0.25 + idx * 140), isLeft };
+      });
+    };
+    assignCol(leftCol, true);
+    assignCol(rightCol, false);
+  }
 
-  const placeCol = (col, isLeft) => {
-    const slotsY = col.length === 1 ? [H * 0.42] : [H * 0.25, H * 0.62];
-    const cardX = isLeft ? Math.max(28, W * 0.055) : Math.min(W - cardW - 28, W * 0.945 - cardW);
-    col.forEach(({ it, sp }, idx) => {
-      const cy = slotsY[idx] || (H * 0.25 + idx * 140);
-      it.cardEl.style.left = `${cardX}px`;
-      it.cardEl.style.top = `${cy}px`;
-      it.cardEl.style.textAlign = isLeft ? 'left' : 'right';
-      it.ringEl.setAttribute('cx', sp.x);
-      it.ringEl.setAttribute('cy', sp.y);
+  for (const { it, sp } of visible) {
+    const { cardX, cy, isLeft } = it.lockedSlot;
+    it.cardEl.style.left = `${cardX}px`;
+    it.cardEl.style.top = `${cy}px`;
+    it.cardEl.style.textAlign = isLeft ? 'left' : 'right';
+    it.ringEl.setAttribute('cx', sp.x);
+    it.ringEl.setAttribute('cy', sp.y);
 
-      // Crisp 2-segment architectural elbow leader line from outer rim (r=16px) -> card underline!
-      const lineY = cy + 54;
-      const nearCardX = isLeft ? cardX + cardW : cardX;
-      const farCardX  = isLeft ? cardX : cardX + cardW;
-      const elbowX = isLeft ? Math.min(sp.x - 24, nearCardX + 26) : Math.max(sp.x + 24, nearCardX - 26);
-      const dx = elbowX - sp.x, dy = lineY - sp.y, dist = Math.hypot(dx, dy) || 1;
-      const rx = sp.x + (dx / dist) * 16, ry = sp.y + (dy / dist) * 16;
-      it.lineEl.setAttribute('points', `${rx},${ry} ${elbowX},${lineY} ${farCardX},${lineY}`);
-    });
-  };
-
-  placeCol(leftCol, true);
-  placeCol(rightCol, false);
+    const lineY = cy + 54;
+    const nearCardX = isLeft ? cardX + cardW : cardX;
+    const farCardX  = isLeft ? cardX : cardX + cardW;
+    const elbowX = isLeft ? Math.min(sp.x - 24, nearCardX + 26) : Math.max(sp.x + 24, nearCardX - 26);
+    const dx = elbowX - sp.x, dy = lineY - sp.y, dist = Math.hypot(dx, dy) || 1;
+    const rx = sp.x + (dx / dist) * 16, ry = sp.y + (dy / dist) * 16;
+    it.lineEl.setAttribute('points', `${rx},${ry} ${elbowX},${lineY} ${farCardX},${lineY}`);
+  }
 }
 
 // ==============================================================================
