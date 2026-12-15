@@ -584,51 +584,76 @@ function initSettingsUI() {
 
   document.getElementById('settings-close')?.addEventListener('click', () => toggleSettings(false));
 
-  // Interactive Branching Skill Tree Modal Buttons (click node OR press 1/2/3/4!)
-  const pickUpgrade = (choiceIdx) => {
-    if (mode !== 'UPGRADE' || performance.now() - upgradeOpenTime < 220) return;
-    if (skillPoints <= 0) return;
-    let appliedTxt = '';
-    if (choiceIdx === 1) {
-      hpUpgradeLevel++;
-      maxHp += 5;
-      hp = Math.min(maxHp, hp + 5);
-      skillPoints--;
-      if (statHp) statHp.textContent = `${hp}/${maxHp}`;
-      appliedTxt = `生命上限强化（血量 ${hp}/${maxHp}）`;
-    } else if (choiceIdx === 2) {
-      if (multiShotLevel >= 5) return;
-      multiShotLevel++;
-      skillPoints--;
-      appliedTxt = `多重晶体齐射 Lv.${multiShotLevel}（${1 + multiShotLevel} 连发）`;
-    } else if (choiceIdx === 3) {
-      if (dictTimeLevel >= 9) return;
-      dictTimeLevel++;
-      skillPoints--;
-      const curSec = Math.min(10, 1 + dictTimeLevel);
-      appliedTxt = `右键子弹时间延长（尸海模式 ${curSec}.0s）`;
-    } else if (choiceIdx === 4) {
-      if (dictSmiteLevel >= 30) return;
-      dictSmiteLevel++;
-      skillPoints--;
-      appliedTxt = `视界抹杀 Lv.${dictSmiteLevel}（右键秒杀 ${dictSmiteLevel}%）`;
+  // Staged Point-Allocation Panel: use − / + to preview adjustments across branches, then click 「确认分配」 to commit!
+  const stagedPts = { hp: 0, multi: 0, bt: 0, smite: 0 };
+  const getStagedTotal = () => stagedPts.hp + stagedPts.multi + stagedPts.bt + stagedPts.smite;
+  const resetStaged = () => { stagedPts.hp = 0; stagedPts.multi = 0; stagedPts.bt = 0; stagedPts.smite = 0; };
+  window._resetStagedPts = resetStaged;
+
+  const adjustStaged = (key, delta) => {
+    if (mode !== 'UPGRADE') return;
+    const avail = skillPoints - getStagedTotal();
+    if (delta > 0) {
+      if (avail <= 0) return;
+      if (key === 'multi' && multiShotLevel + stagedPts.multi >= 5) return;
+      if (key === 'bt' && dictTimeLevel + stagedPts.bt >= 9) return;
+      if (key === 'smite' && dictSmiteLevel + stagedPts.smite >= 30) return;
+      stagedPts[key]++;
+    } else if (delta < 0) {
+      if (stagedPts[key] <= 0) return;
+      stagedPts[key]--;
     }
-    if (!appliedTxt) return;
+    audio.playTypeTick();
+    renderSkillTreeUI();
+  };
+
+  const commitStaged = () => {
+    const total = getStagedTotal();
+    if (mode !== 'UPGRADE' || total <= 0 || total > skillPoints) return;
+    if (stagedPts.hp > 0) {
+      hpUpgradeLevel += stagedPts.hp;
+      maxHp += stagedPts.hp * 5;
+      hp = Math.min(maxHp, hp + stagedPts.hp * 5);
+      if (statHp) statHp.textContent = `${hp}/${maxHp}`;
+    }
+    multiShotLevel = Math.min(5, multiShotLevel + stagedPts.multi);
+    dictTimeLevel = Math.min(9, dictTimeLevel + stagedPts.bt);
+    dictSmiteLevel = Math.min(30, dictSmiteLevel + stagedPts.smite);
+    skillPoints -= total;
+    resetStaged();
     audio.playPurificationShot(true);
     renderSkillTreeUI();
   };
-  window._pickUpgradeChoice = pickUpgrade;
-  document.getElementById('upg-maxhp')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(1); });
-  document.getElementById('upg-multishot')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(2); });
-  document.getElementById('upg-dicttime')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(3); });
-  document.getElementById('upg-dictsmite')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(4); });
+
+  window._stagedPts = stagedPts;
+  window._getStagedTotal = getStagedTotal;
+  window._pickUpgradeChoice = (idx) => {
+    const keysMap = { 1: 'hp', 2: 'multi', 3: 'bt', 4: 'smite' };
+    if (keysMap[idx]) adjustStaged(keysMap[idx], +1);
+  };
+
+  document.getElementById('upg-hp-minus')?.addEventListener('click', (e) => { e.stopPropagation(); adjustStaged('hp', -1); });
+  document.getElementById('upg-hp-plus')?.addEventListener('click',  (e) => { e.stopPropagation(); adjustStaged('hp', +1); });
+  document.getElementById('upg-ms-minus')?.addEventListener('click', (e) => { e.stopPropagation(); adjustStaged('multi', -1); });
+  document.getElementById('upg-ms-plus')?.addEventListener('click',  (e) => { e.stopPropagation(); adjustStaged('multi', +1); });
+  document.getElementById('upg-dt-minus')?.addEventListener('click', (e) => { e.stopPropagation(); adjustStaged('bt', -1); });
+  document.getElementById('upg-dt-plus')?.addEventListener('click',  (e) => { e.stopPropagation(); adjustStaged('bt', +1); });
+  document.getElementById('upg-ds-minus')?.addEventListener('click', (e) => { e.stopPropagation(); adjustStaged('smite', -1); });
+  document.getElementById('upg-ds-plus')?.addEventListener('click',  (e) => { e.stopPropagation(); adjustStaged('smite', +1); });
+  document.getElementById('upg-reset')?.addEventListener('click',    (e) => { e.stopPropagation(); resetStaged(); renderSkillTreeUI(); });
+  document.getElementById('upg-confirm')?.addEventListener('click',  (e) => { e.stopPropagation(); commitStaged(); });
   document.getElementById('upg-continue')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    closeUpgradeModal('技能分叉树已保存');
+    resetStaged();
+    closeUpgradeModal();
   });
 }
 
 function renderSkillTreeUI() {
+  const st = window._stagedPts || { hp: 0, multi: 0, bt: 0, smite: 0 };
+  const totalStaged = (window._getStagedTotal ? window._getStagedTotal() : 0);
+  const avail = Math.max(0, skillPoints - totalStaged);
+
   if (statSp) statSp.textContent = String(skillPoints);
   const spK = document.getElementById('stat-sp-k');
   if (spK) {
@@ -636,57 +661,69 @@ function renderSkillTreeUI() {
     spK.style.color = skillPoints > 0 ? '#ff1022' : '';
   }
   const spVal = document.getElementById('upg-sp-val');
-  if (spVal) spVal.textContent = String(skillPoints);
+  if (spVal) spVal.textContent = String(avail);
 
-  const hpBtn = document.getElementById('upg-maxhp');
-  const msBtn = document.getElementById('upg-multishot');
-  const dtBtn = document.getElementById('upg-dicttime');
-  const dsBtn = document.getElementById('upg-dictsmite');
-  const hpLv = document.getElementById('upg-hp-lv');
-  const msLv = document.getElementById('upg-ms-lv');
-  const dtLv = document.getElementById('upg-dt-lv');
-  const dsLv = document.getElementById('upg-ds-lv');
+  const hpNextLv = hpUpgradeLevel + st.hp;
+  const msNextLv = multiShotLevel + st.multi;
+  const dtNextLv = dictTimeLevel + st.bt;
+  const dsNextLv = dictSmiteLevel + st.smite;
+
+  const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  const setDis = (id, d) => { const el = document.getElementById(id); if (el) el.disabled = d; };
+
+  setTxt('upg-hp-lv', st.hp > 0 ? `Lv.${hpUpgradeLevel}→${hpNextLv} · ${maxHp}→${maxHp + st.hp * 5} HP` : `Lv.${hpUpgradeLevel} · ${maxHp} HP`);
+  setTxt('upg-ms-lv', st.multi > 0 ? `Lv.${multiShotLevel}→${msNextLv} / 5 · ${1 + msNextLv}连发` : (multiShotLevel >= 5 ? 'Lv.5 / 5 · 已满级 (6连发)' : `Lv.${multiShotLevel} / 5 · ${1 + multiShotLevel}连发`));
+  setTxt('upg-dt-lv', st.bt > 0 ? `Lv.${dictTimeLevel}→${dtNextLv} / 9 · ${1 + dtNextLv}s` : (dictTimeLevel >= 9 ? 'Lv.9 / 9 · 已满级 (10s)' : `Lv.${dictTimeLevel} / 9 · ${1 + dictTimeLevel}s`));
+  setTxt('upg-ds-lv', st.smite > 0 ? `Lv.${dictSmiteLevel}→${dsNextLv} / 30 · ${dsNextLv}%` : (dictSmiteLevel >= 30 ? 'Lv.30 / 30 · 已满级 (30%)' : `Lv.${dictSmiteLevel} / 30 · ${dictSmiteLevel}%`));
+
+  setTxt('upg-hp-stage', st.hp > 0 ? `+${st.hp}` : '0');
+  setTxt('upg-ms-stage', st.multi > 0 ? `+${st.multi}` : '0');
+  setTxt('upg-dt-stage', st.bt > 0 ? `+${st.bt}` : '0');
+  setTxt('upg-ds-stage', st.smite > 0 ? `+${st.smite}` : '0');
+
+  setDis('upg-hp-minus', st.hp <= 0);
+  setDis('upg-hp-plus',  avail <= 0);
+  setDis('upg-ms-minus', st.multi <= 0);
+  setDis('upg-ms-plus',  avail <= 0 || msNextLv >= 5);
+  setDis('upg-dt-minus', st.bt <= 0);
+  setDis('upg-dt-plus',  avail <= 0 || dtNextLv >= 9);
+  setDis('upg-ds-minus', st.smite <= 0);
+  setDis('upg-ds-plus',  avail <= 0 || dsNextLv >= 30);
+
   const hpBar = document.getElementById('upg-hp-bar');
   const msBar = document.getElementById('upg-ms-bar');
   const dtBar = document.getElementById('upg-dt-bar');
   const dsBar = document.getElementById('upg-ds-bar');
-  const contBtn = document.getElementById('upg-continue');
+  if (hpBar) hpBar.style.width = `${Math.min(100, hpNextLv * 10)}%`;
+  if (msBar) msBar.style.width = `${(msNextLv / 5) * 100}%`;
+  if (dtBar) dtBar.style.width = `${(dtNextLv / 9) * 100}%`;
+  if (dsBar) dsBar.style.width = `${(dsNextLv / 30) * 100}%`;
 
-  if (hpLv) hpLv.textContent = `[1] Lv.${hpUpgradeLevel} · ${maxHp}→${maxHp + 5} HP`;
-  if (msLv) msLv.textContent = multiShotLevel >= 5 ? '[2] Lv.5 / 5 · 已满级 (6连发)' : `[2] Lv.${multiShotLevel} / 5 · ${1 + multiShotLevel}→${2 + multiShotLevel}连发`;
-  const curBt = Math.min(10, 1 + dictTimeLevel);
-  if (dtLv) dtLv.textContent = dictTimeLevel >= 9 ? '[3] Lv.9 / 9 · 已满级 (10s)' : `[3] Lv.${dictTimeLevel} / 9 · ${curBt}s→${curBt + 1}s`;
-  if (dsLv) dsLv.textContent = dictSmiteLevel >= 30 ? '[4] Lv.30 / 30 · 已满级 (30%)' : `[4] Lv.${dictSmiteLevel} / 30 · ${dictSmiteLevel}%→${dictSmiteLevel + 1}%`;
+  const setCard = (id, hasLv, isStaged) => {
+    const el = document.getElementById(id);
+    el?.classList.toggle('has-lv', hasLv);
+    el?.classList.toggle('staged', isStaged);
+  };
+  setCard('upg-maxhp', hpUpgradeLevel > 0, st.hp > 0);
+  setCard('upg-multishot', multiShotLevel > 0, st.multi > 0);
+  setCard('upg-dicttime', dictTimeLevel > 0, st.bt > 0);
+  setCard('upg-dictsmite', dictSmiteLevel > 0, st.smite > 0);
 
-  if (hpBar) hpBar.style.width = `${Math.min(100, hpUpgradeLevel * 10)}%`;
-  if (msBar) msBar.style.width = `${(multiShotLevel / 5) * 100}%`;
-  if (dtBar) dtBar.style.width = `${(dictTimeLevel / 9) * 100}%`;
-  if (dsBar) dsBar.style.width = `${(dictSmiteLevel / 30) * 100}%`;
+  document.getElementById('tl-l1')?.classList.toggle('lit', hpNextLv > 0);
+  document.getElementById('tl-l2')?.classList.toggle('lit', msNextLv > 0);
+  document.getElementById('tl-r1')?.classList.toggle('lit', dtNextLv > 0);
+  document.getElementById('tl-r2')?.classList.toggle('lit', dsNextLv > 0);
+  document.getElementById('trunk-left')?.classList.toggle('lit', hpNextLv > 0 || msNextLv > 0);
+  document.getElementById('trunk-right')?.classList.toggle('lit', dtNextLv > 0 || dsNextLv > 0);
 
-  hpBtn?.classList.toggle('has-lv', hpUpgradeLevel > 0);
-  msBtn?.classList.toggle('has-lv', multiShotLevel > 0);
-  dtBtn?.classList.toggle('has-lv', dictTimeLevel > 0);
-  dsBtn?.classList.toggle('has-lv', dictSmiteLevel > 0);
-  if (hpBtn) hpBtn.disabled = (skillPoints <= 0);
-  if (msBtn) msBtn.disabled = (skillPoints <= 0 || multiShotLevel >= 5);
-  if (dtBtn) dtBtn.disabled = (skillPoints <= 0 || dictTimeLevel >= 9);
-  if (dsBtn) dsBtn.disabled = (skillPoints <= 0 || dictSmiteLevel >= 30);
-
-  document.getElementById('tl-l1')?.classList.toggle('lit', hpUpgradeLevel > 0);
-  document.getElementById('tl-l2')?.classList.toggle('lit', multiShotLevel > 0);
-  document.getElementById('tl-r1')?.classList.toggle('lit', dictTimeLevel > 0);
-  document.getElementById('tl-r2')?.classList.toggle('lit', dictSmiteLevel > 0);
-  document.getElementById('trunk-left')?.classList.toggle('lit', hpUpgradeLevel > 0 || multiShotLevel > 0);
-  document.getElementById('trunk-right')?.classList.toggle('lit', dictTimeLevel > 0 || dictSmiteLevel > 0);
-
-  if (contBtn) {
-    contBtn.disabled = false;
-    contBtn.textContent = skillPoints > 0 ? `暂存 ${skillPoints} 点 · 继续战斗 (K / ESC)` : '继续战斗 (K / ESC)';
-  }
+  setDis('upg-reset', totalStaged <= 0);
+  setDis('upg-confirm', totalStaged <= 0);
+  setTxt('upg-confirm', totalStaged > 0 ? `确认分配 (+${totalStaged})` : '确认分配 (+0)');
 }
 
 function openSkillTreeModal() {
   if (mode === 'UPGRADE' || mode === 'VICTORY' || mode === 'GAMEOVER') return;
+  if (window._resetStagedPts) window._resetStagedPts();
   restoreDestructibleMaterials();
   calloutLayer?.classList.remove('show');
   btTimerStrip?.classList.remove('show');
@@ -725,6 +762,7 @@ function checkSkillUpgradeMilestone() {
 }
 
 function closeUpgradeModal() {
+  if (window._resetStagedPts) window._resetStagedPts();
   upgradeModal?.classList.remove('show');
   mode = 'PLAY';
   if (started) requestLockSafe();

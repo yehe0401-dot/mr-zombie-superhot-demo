@@ -427,24 +427,44 @@
     .upg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 2px; }
     @media (max-width: 680px) { .upg-grid { grid-template-columns: 1fr 1fr; } }
     .upg-btn {
-      text-align: left; padding: 13px 12px; background: #161d2e; color: #f1f5f9; border: 2px solid #334155;
-      cursor: pointer; transition: transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
-      display: flex; flex-direction: column; justify-content: space-between; min-height: 150px;
+      text-align: left; padding: 12px 11px; background: #161d2e; color: #f1f5f9; border: 2px solid #334155;
+      transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 172px;
     }
     .upg-btn.has-lv { border-color: #ff1022; background: #1e1826; }
-    .upg-btn:hover:not(:disabled) { background: #261420; border-color: #ff3b4e; transform: translateY(-3px); box-shadow: 0 10px 24px rgba(255,16,34,0.28); }
-    .upg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .upg-btn-k { font-size: 11px; font-weight: 900; letter-spacing: 0.8px; color: #ff4d5e; }
+    .upg-btn.staged { border-color: #00d66b; box-shadow: 0 0 16px rgba(0, 214, 107, 0.28); }
+    .upg-btn-k { font-size: 11px; font-weight: 900; letter-spacing: 0.6px; color: #ff4d5e; }
     .upg-btn-t { font-size: 15px; font-weight: 900; margin: 5px 0; color: #ffffff; }
-    .upg-btn-d { font-size: 11px; line-height: 1.5; color: #94a3b8; }
-    .upg-lv-bar { height: 5px; background: #0b0f19; margin-top: 10px; overflow: hidden; border: 1px solid #334155; }
-    .upg-lv-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff1022, #ff6b4a); transition: width 0.2s; }
-    .upg-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 11px; color: #94a3b8; }
-    #upg-continue {
-      padding: 8px 20px; background: #00c462; color: #07120c; border: none; font-weight: 900;
-      font-size: 12px; letter-spacing: 1.5px; cursor: pointer;
+    .upg-btn-d { font-size: 11px; line-height: 1.45; color: #94a3b8; }
+    .upg-stepper {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: 10px; padding-top: 8px; border-top: 1px solid #263147;
     }
-    #upg-continue:disabled { background: #283245; color: #64748b; cursor: not-allowed; }
+    .upg-step-btn {
+      width: 30px; height: 26px; background: #0f172a; color: #ffffff; border: 1.5px solid #475569;
+      font-size: 16px; font-weight: 900; line-height: 1; cursor: pointer;
+    }
+    .upg-step-btn:hover:not(:disabled) { background: #ff1022; border-color: #ff1022; }
+    .upg-step-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+    .upg-step-val { font-size: 12px; font-weight: 900; color: #00e676; letter-spacing: 0.5px; }
+    .upg-lv-bar { height: 5px; background: #0b0f19; margin-top: 8px; overflow: hidden; border: 1px solid #334155; }
+    .upg-lv-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff1022, #ff6b4a); transition: width 0.2s; }
+    .upg-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-size: 11px; color: #94a3b8; }
+    .upg-foot-btns { display: flex; gap: 8px; }
+    #upg-reset {
+      padding: 8px 14px; background: #1e293b; color: #cbd5e1; border: 1.5px solid #475569;
+      font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    #upg-reset:disabled { opacity: 0.35; cursor: not-allowed; }
+    #upg-confirm {
+      padding: 8px 18px; background: #ff1022; color: #ffffff; border: none;
+      font-weight: 900; font-size: 12px; letter-spacing: 1.2px; cursor: pointer;
+    }
+    #upg-confirm:disabled { background: #283245; color: #64748b; cursor: not-allowed; }
+    #upg-continue {
+      padding: 8px 16px; background: #00c462; color: #07120c; border: none; font-weight: 900;
+      font-size: 12px; letter-spacing: 1.2px; cursor: pointer;
+    }
     body.dim-scene #minimap-label { color: #e8eef7; background: rgba(14,18,28,0.82); }
   </style>
 </head>
@@ -589,7 +609,7 @@
       <div class="upg-head">
         <div>
           <div class="upg-tag">尸海技能分叉树 · 每击杀 50 只获得 +1 点数 &amp; 回血 +1</div>
-          <div class="upg-title" id="upg-title">点击分叉节点升级（或按 1 / 2 / 3 / 4）</div>
+          <div class="upg-title" id="upg-title">调节各分支点数后点击「确认分配」</div>
         </div>
         <div class="upg-sp-pill">可用点数 <b id="upg-sp-val">0</b> 点</div>
       </div>
@@ -610,43 +630,75 @@
           <path id="tl-r2" class="tree-line" d="M525,0 L525,22 L612,22 L612,46" />
         </svg>
         <div class="upg-grid">
-          <button class="upg-btn" id="upg-maxhp">
+          <div class="upg-btn" id="upg-maxhp">
             <div>
-              <div class="upg-btn-k" id="upg-hp-lv">[1] Lv.0 · 20→25 HP</div>
+              <div class="upg-btn-k" id="upg-hp-lv">Lv.0 · 20 HP</div>
               <div class="upg-btn-t">生命上限 (+5)</div>
               <div class="upg-btn-d" id="upg-hp-desc">最大血量 +5 并立即回复 5 点血（每杀 50 只自动回 1 血）</div>
             </div>
-            <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-hp-bar"></div></div>
-          </button>
-          <button class="upg-btn" id="upg-multishot">
             <div>
-              <div class="upg-btn-k" id="upg-ms-lv">[2] Lv.0 / 5</div>
+              <div class="upg-stepper">
+                <button class="upg-step-btn" id="upg-hp-minus" type="button">−</button>
+                <span class="upg-step-val" id="upg-hp-stage">+0</span>
+                <button class="upg-step-btn" id="upg-hp-plus" type="button">+</button>
+              </div>
+              <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-hp-bar"></div></div>
+            </div>
+          </div>
+          <div class="upg-btn" id="upg-multishot">
+            <div>
+              <div class="upg-btn-k" id="upg-ms-lv">Lv.0 / 5 · 1连发</div>
               <div class="upg-btn-t">多重晶体齐射</div>
               <div class="upg-btn-d" id="upg-ms-desc">每次左键额外发射 +1 发晶体子弹（最高 6 连齐射）</div>
             </div>
-            <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-ms-bar"></div></div>
-          </button>
-          <button class="upg-btn" id="upg-dicttime">
             <div>
-              <div class="upg-btn-k" id="upg-dt-lv">[3] Lv.0 / 9 · 1s→2s</div>
+              <div class="upg-stepper">
+                <button class="upg-step-btn" id="upg-ms-minus" type="button">−</button>
+                <span class="upg-step-val" id="upg-ms-stage">+0</span>
+                <button class="upg-step-btn" id="upg-ms-plus" type="button">+</button>
+              </div>
+              <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-ms-bar"></div></div>
+            </div>
+          </div>
+          <div class="upg-btn" id="upg-dicttime">
+            <div>
+              <div class="upg-btn-k" id="upg-dt-lv">Lv.0 / 9 · 1s</div>
               <div class="upg-btn-t">右键时停 (+1s)</div>
               <div class="upg-btn-d" id="upg-dt-desc">尸海模式右键子弹时间 +1 秒（初始 1 秒，最高 10 秒）</div>
             </div>
-            <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-dt-bar"></div></div>
-          </button>
-          <button class="upg-btn" id="upg-dictsmite">
             <div>
-              <div class="upg-btn-k" id="upg-ds-lv">[4] Lv.0 / 30 · 0%→1%</div>
+              <div class="upg-stepper">
+                <button class="upg-step-btn" id="upg-dt-minus" type="button">−</button>
+                <span class="upg-step-val" id="upg-dt-stage">+0</span>
+                <button class="upg-step-btn" id="upg-dt-plus" type="button">+</button>
+              </div>
+              <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-dt-bar"></div></div>
+            </div>
+          </div>
+          <div class="upg-btn" id="upg-dictsmite">
+            <div>
+              <div class="upg-btn-k" id="upg-ds-lv">Lv.0 / 30 · 0%</div>
               <div class="upg-btn-t">右键视界抹杀</div>
               <div class="upg-btn-d" id="upg-ds-desc">右键开镜瞬间随机秒杀可视丧尸，每级 +1%，最高 30%</div>
             </div>
-            <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-ds-bar"></div></div>
-          </button>
+            <div>
+              <div class="upg-stepper">
+                <button class="upg-step-btn" id="upg-ds-minus" type="button">−</button>
+                <span class="upg-step-val" id="upg-ds-stage">+0</span>
+                <button class="upg-step-btn" id="upg-ds-plus" type="button">+</button>
+              </div>
+              <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-ds-bar"></div></div>
+            </div>
+          </div>
         </div>
       </div>
       <div class="upg-foot">
-        <span>每击杀 50 只自动累积 +1 点数（不打断战斗），随时按 <b>K</b> 打开分叉树分配</span>
-        <button id="upg-continue">继续战斗 (K / ESC)</button>
+        <span>先用 <b>− / +</b> 调节各分支点数，点击 <b>确认分配</b> 后才正式生效</span>
+        <div class="upg-foot-btns">
+          <button id="upg-reset" type="button" disabled>重置</button>
+          <button id="upg-confirm" type="button" disabled>确认分配 (+0)</button>
+          <button id="upg-continue" type="button">继续战斗 (K)</button>
+        </div>
       </div>
     </div>
   </div>
@@ -686,6 +738,6 @@
       }
     }
   </script>
-  <script type="module" src="./js/main.js?v=160"></script>
+  <script type="module" src="./js/main.js?v=161"></script>
 </body>
 </html>
