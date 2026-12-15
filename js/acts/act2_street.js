@@ -508,25 +508,36 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     }
   }
 
-  // Build combined single-draw-call InstancedMesh for side-street looming hordes + LIVE dynamic 2F/3F window zombies!
+  // Build combined single-draw-call InstancedMesh for side-street looming hordes + companion X-Ray Crimson Brain Cores + LIVE 2F/3F window zombies!
   let hordeInstMesh = null;
+  let hordeCoreInstMesh = null;
   let winInstMesh = null;
   const dummy = new THREE.Object3D();
+  const coreDummy = new THREE.Object3D();
   if (cityAssets && cityAssets.hordeZombieGeo) {
     const hMat = matZombieBody || new THREE.MeshStandardMaterial({ color: 0x0b0e16, roughness: 0.28, metalness: 0.55, flatShading: true });
     if (hordeTransforms.length > 0) {
       hordeInstMesh = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, hMat, hordeTransforms.length);
       hordeInstMesh.castShadow = false;
       hordeInstMesh.receiveShadow = true;
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.92, depthTest: false });
+      hordeCoreInstMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.066, 0), coreMat, hordeTransforms.length);
+      hordeCoreInstMesh.renderOrder = 999;
+      hordeCoreInstMesh.visible = false; // Revealed ONLY inside Right-Click Truth-Glasses X-Ray Vision!
       hordeTransforms.forEach((ht, i) => {
         dummy.position.set(ht.x, ht.y, ht.z);
         dummy.rotation.set(0.06, ht.yaw, 0);
         dummy.scale.setScalar(ht.sc);
         dummy.updateMatrix();
         hordeInstMesh.setMatrixAt(i, dummy.matrix);
+        coreDummy.position.set(ht.x, ht.y + 1.56 * ht.sc, ht.z);
+        coreDummy.scale.set(0.88, 1.12, 0.88);
+        coreDummy.updateMatrix();
+        hordeCoreInstMesh.setMatrixAt(i, coreDummy.matrix);
       });
       hordeInstMesh.instanceMatrix.needsUpdate = true;
-      g.add(hordeInstMesh);
+      hordeCoreInstMesh.instanceMatrix.needsUpdate = true;
+      g.add(hordeInstMesh, hordeCoreInstMesh);
     }
     if (windowActors.length > 0) {
       winInstMesh = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, hMat, windowActors.length);
@@ -686,6 +697,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     winInstMesh,
     windowActors,
     hordeInstMesh,
+    hordeCoreInstMesh,
     hordeTransforms,
     playerSpawn: { x: 0.0, z: 46.5, yaw: 0.0 },
     getFloorHeight,
@@ -759,6 +771,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
               dummy.scale.setScalar(0.0001);
               dummy.updateMatrix();
               hordeInstMesh.setMatrixAt(i, dummy.matrix);
+              if (hordeCoreInstMesh) hordeCoreInstMesh.setMatrixAt(i, dummy.matrix);
               continue;
             }
           }
@@ -852,8 +865,16 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
           dummy.scale.setScalar(ht.sc);
           dummy.updateMatrix();
           hordeInstMesh.setMatrixAt(i, dummy.matrix);
+          if (hordeCoreInstMesh) {
+            coreDummy.position.set(ht.x + (-ht.dirZ) * swayLat, ht.y + bobY + 1.56 * ht.sc, ht.z + ht.dirX * swayLat);
+            coreDummy.rotation.set(0, ht.yaw, 0);
+            coreDummy.scale.set(0.88, 1.12, 0.88);
+            coreDummy.updateMatrix();
+            hordeCoreInstMesh.setMatrixAt(i, coreDummy.matrix);
+          }
         }
         hordeInstMesh.instanceMatrix.needsUpdate = true;
+        if (hordeCoreInstMesh) hordeCoreInstMesh.instanceMatrix.needsUpdate = true;
       }
       // 2F/3F upper-floor zombies stay evenly distributed across their floor interior (NOT clumped on glass!)
       // Frozen when player stands still (dt=0); gently turn & sway toward player when player moves!

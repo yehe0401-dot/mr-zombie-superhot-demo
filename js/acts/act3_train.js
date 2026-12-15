@@ -302,8 +302,10 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
 
   // 36 Relentless Chasing Zombies sprinting right behind the open rear door (100% shootable & endless!)
   let hordeInstMesh = null;
+  let hordeCoreInstMesh = null;
   const hordeTransforms = [];
   const rearDummy = new THREE.Object3D();
+  const rearCoreDummy = new THREE.Object3D();
   if (cityAssets && cityAssets.hordeZombieGeo) {
     const hMat = matZombieBody || new THREE.MeshStandardMaterial({ color: 0x0b0e16, roughness: 0.28, metalness: 0.55, flatShading: true });
     for (let i = 0; i < 36; i++) {
@@ -326,6 +328,10 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     hordeInstMesh = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, hMat, hordeTransforms.length);
     hordeInstMesh.castShadow = false;
     hordeInstMesh.receiveShadow = true;
+    const rearCoreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.92, depthTest: false });
+    hordeCoreInstMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.066, 0), rearCoreMat, hordeTransforms.length);
+    hordeCoreInstMesh.renderOrder = 999;
+    hordeCoreInstMesh.visible = false;
     // Initialize matrices immediately so chasing zombies are 100% visible on Frame 1!
     hordeTransforms.forEach((ht, i) => {
       rearDummy.position.set(ht.x, ht.y, ht.z);
@@ -333,9 +339,14 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
       rearDummy.scale.setScalar(ht.sc);
       rearDummy.updateMatrix();
       hordeInstMesh.setMatrixAt(i, rearDummy.matrix);
+      rearCoreDummy.position.set(ht.x, ht.y + 1.56 * ht.sc, ht.z);
+      rearCoreDummy.scale.set(0.88, 1.12, 0.88);
+      rearCoreDummy.updateMatrix();
+      hordeCoreInstMesh.setMatrixAt(i, rearCoreDummy.matrix);
     });
     hordeInstMesh.instanceMatrix.needsUpdate = true;
-    g.add(hordeInstMesh);
+    hordeCoreInstMesh.instanceMatrix.needsUpdate = true;
+    g.add(hordeInstMesh, hordeCoreInstMesh);
   }
 
   function getCarIndexAtZ(z) {
@@ -397,6 +408,7 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     colliders,
     encounters,
     hordeInstMesh,
+    hordeCoreInstMesh,
     hordeTransforms,
     // Spawn facing the WIDE-OPEN REAR DOOR (yaw = PI) so you immediately see the speeding tracks & chasing zombies!
     playerSpawn: { x: 0, z: 3.6, yaw: Math.PI },
@@ -457,6 +469,7 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
               rearDummy.scale.setScalar(0.0001);
               rearDummy.updateMatrix();
               hordeInstMesh.setMatrixAt(i, rearDummy.matrix);
+              if (hordeCoreInstMesh) hordeCoreInstMesh.setMatrixAt(i, rearDummy.matrix);
               continue;
             }
           }
@@ -505,8 +518,15 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
           rearDummy.scale.setScalar(ht.sc);
           rearDummy.updateMatrix();
           hordeInstMesh.setMatrixAt(i, rearDummy.matrix);
+          if (hordeCoreInstMesh) {
+            rearCoreDummy.position.set(ht.x + latSway, ht.y + bob + 1.56 * ht.sc, ht.z + Math.sin(sprint * 0.5) * 0.18);
+            rearCoreDummy.scale.set(0.88, 1.12, 0.88);
+            rearCoreDummy.updateMatrix();
+            hordeCoreInstMesh.setMatrixAt(i, rearCoreDummy.matrix);
+          }
         }
         hordeInstMesh.instanceMatrix.needsUpdate = true;
+        if (hordeCoreInstMesh) hordeCoreInstMesh.instanceMatrix.needsUpdate = true;
       }
       return { swayRoll, swayBob: Math.sin(trainRunTime * 3.1) * 0.007 };
     }
