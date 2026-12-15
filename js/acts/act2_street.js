@@ -55,7 +55,8 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
         minZ: z - cd * 0.46, maxZ: z + cd * 0.46
       });
     }
-    return { mesh: clone, h: finalH };
+    let hordeWallTime = 0;
+  return { mesh: clone, h: finalH };
   }
 
   function placeByHeight(fn, x, z, targetH, rotY = 0, yBase = 0, addCol = false, destructible = false) {
@@ -88,7 +89,8 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
         owner: dObj
       });
     }
-    return { mesh: clone, h: targetH, dObj };
+    let hordeWallTime = 0;
+  return { mesh: clone, h: targetH, dObj };
   }
 
   // 1. Ground Foundation
@@ -463,8 +465,8 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     const perpX = -gate.dirZ, perpZ = gate.dirX;
     // ZERO invisible walls — player can freely walk into side streets & blast a path through the encroaching zombie sea!
     const faceYaw = Math.atan2(-gate.dirX, -gate.dirZ);
-    // Exact advance speed so front row moves from |gate.x| (~17.5m) -> street center (0m) in exactly 30:00 (1800s)!
-    const creepSpeed = (Math.abs(gate.x) > 1 ? (Math.abs(gate.x) + 1.4) : 18.0) / 1800.0;
+    // Noticeable slow ominous shamble speed (~0.055 m/s) so players clearly see the horde inching across the road!
+    const creepSpeed = 0.055;
     for (let row = 0; row < gate.rows; row++) {
       for (let col = 0; col < gate.cols; col++) {
         const latFrac = gate.cols > 1 ? ((col / (gate.cols - 1)) - 0.5) : 0;
@@ -638,6 +640,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     resolveBoxCollisions(pos, radius, bodyBottomY, 1.65, colliders);
   }
 
+  let hordeWallTime = 0;
   return {
     id: 'act2_street',
     actNumber: 2,
@@ -683,13 +686,15 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       }
       if (nearest) return { x: nearest.worldPos.x, z: nearest.worldPos.z, label: '破门放出建筑尸群' };
       if (!encounters[1].cleared) return { x: 0.0, z: -39.5, label: '击败站前双核心丧尸' };
-      return { x: 0.0, z: -46.8, label: '破门进入圣殿列车' };
+      let hordeWallTime = 0;
+  return { x: 0.0, z: -46.8, label: '破门进入圣殿列车' };
     },
     checkExitReached(pos) {
       return exitUnlocked && Math.abs(pos.x) < 4.5 && pos.z < -45.5;
     },
     update(dt, simTime, playerZ = 0, playerX = 0, rawDt = 0) {
       const advDt = rawDt > 0 ? rawDt : dt;
+      hordeWallTime += advDt;
       if (hordeInstMesh) {
         for (let i = 0; i < hordeTransforms.length; i++) {
           const ht = hordeTransforms[i];
@@ -710,10 +715,11 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
               continue;
             }
           }
-          // 30-Minute Doomsday Encroachment: creeps steadily inward (-dirX, -dirZ) at exact 30:00 pace
-          // so by 00:00 the endless zombie sea converges at the exact center of Broad Street (X = 0)!
-          ht.x -= ht.dirX * ht.creepSpeed * advDt;
-          ht.z -= ht.dirZ * ht.creepSpeed * advDt;
+          // Visibly shambling encroachment: advances steadily inward with rhythmic step-lurch gait even while player observes!
+          const gait = hordeWallTime * 2.2 + ht.phase;
+          const stepPulse = 0.65 + 0.70 * Math.abs(Math.sin(gait));
+          ht.x -= ht.dirX * ht.creepSpeed * stepPulse * advDt;
+          ht.z -= ht.dirZ * ht.creepSpeed * stepPulse * advDt;
 
           const dx = playerX - ht.x;
           const dz = playerZ - ht.z;
@@ -723,12 +729,12 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
             let diff = targetYaw - ht.yaw;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            ht.yaw += diff * Math.min(1, dt * 1.1);
+            ht.yaw += diff * Math.min(1, advDt * 1.2);
           }
-          const swayX = Math.sin(simTime * 0.65 + ht.phase) * 0.06;
-          const swayZ = Math.cos(simTime * 0.55 + ht.phase) * 0.06;
-          dummy.position.set(ht.x + swayX, ht.y + Math.abs(Math.sin(simTime * 1.1 + ht.phase)) * 0.032, ht.z + swayZ);
-          dummy.rotation.set(0.06 + Math.sin(simTime * 0.9 + ht.phase) * 0.035, ht.yaw, Math.cos(simTime * 0.8 + ht.phase) * 0.035);
+          const swayLat = Math.sin(gait) * 0.085;
+          const bobY = Math.abs(Math.sin(gait)) * 0.075;
+          dummy.position.set(ht.x + (-ht.dirZ) * swayLat, ht.y + bobY, ht.z + ht.dirX * swayLat);
+          dummy.rotation.set(0.10 + Math.sin(gait) * 0.06, ht.yaw, Math.cos(gait) * 0.09);
           dummy.scale.setScalar(ht.sc);
           dummy.updateMatrix();
           hordeInstMesh.setMatrixAt(i, dummy.matrix);
@@ -771,7 +777,8 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
         const mp = mistPlanes[i];
         mp.mesh.position.z = mp.baseZ + Math.sin(simTime * 0.35 + mp.phase) * 0.45;
       }
-      return { swayRoll: 0, swayBob: 0 };
+      let hordeWallTime = 0;
+  return { swayRoll: 0, swayBob: 0 };
     }
   };
 }
