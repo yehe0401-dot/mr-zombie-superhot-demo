@@ -57,6 +57,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     }
     let hordeWallTime = 0;
   let hordeUnsealed = false;
+  let hordeUnsealTime = 0;
   return { mesh: clone, h: finalH };
   }
 
@@ -92,6 +93,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     }
     let hordeWallTime = 0;
   let hordeUnsealed = false;
+  let hordeUnsealTime = 0;
   return { mesh: clone, h: targetH, dObj };
   }
 
@@ -483,11 +485,17 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
         const dep = Math.max(0.85, 0.95 + row * 0.96 + (hrnd() - 0.5) * 0.95);
         const bx = gate.x + perpX * lat + gate.dirX * dep;
         const bz = gate.z + perpZ * lat + gate.dirZ * dep;
+        // Teardrop wave profile: narrow fast spearhead near front-center, thick surging mid-body, slower tapering tail!
+        const latNorm = Math.min(1, Math.abs(lat) / Math.max(1, gate.latSpan * 0.5));
+        const rowNorm = row / Math.max(1, denseRows - 1);
+        const teardropFactor = Math.max(0.32, (1.0 - rowNorm * 0.55) * (1.0 - latNorm * 0.38));
         hordeTransforms.push({
           x: bx, y: 0.02, z: bz,
           homeX: bx, homeZ: bz,
           gateX: gate.x, gateZ: gate.z, dirX: gate.dirX, dirZ: gate.dirZ,
-          creepSpeed,
+          topSpeed: (1.5 + teardropFactor * 2.5) * (0.88 + hrnd() * 0.24),
+          releaseDelay: rowNorm * 3.8 + latNorm * 1.4 + hrnd() * 0.6,
+          chaseTime: 0,
           sc: 0.90 + hrnd() * 0.26,
           yaw: faceYaw + (hrnd() - 0.5) * 0.85,
           phase: hrnd() * Math.PI * 2,
@@ -635,6 +643,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       ht.hp = 3;
       ht.x = ht.homeX;
       ht.z = ht.homeZ;
+      ht.chaseTime = 0;
       ht.respawnTimer = 0;
     }
     for (const enc of encounters) {
@@ -653,6 +662,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
 
   let hordeWallTime = 0;
   let hordeUnsealed = false;
+  let hordeUnsealTime = 0;
   return {
     id: 'act2_street',
     actNumber: 2,
@@ -707,23 +717,29 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     },
     unsealHorde() {
       hordeUnsealed = true;
+      hordeUnsealTime = 0;
+      for (const ht of hordeTransforms) ht.chaseTime = 0;
       unlockExit(); // Unsealing the horde unlocks Union Station so you can blast a path straight onto the moving train!
     },
     sealHorde() {
       hordeUnsealed = false;
+      hordeUnsealTime = 0;
       for (const ht of hordeTransforms) {
         ht.x = ht.homeX;
         ht.z = ht.homeZ;
+        ht.chaseTime = 0;
       }
     },
     isHordeUnsealed: () => hordeUnsealed,
     update(dt, simTime, playerZ = 0, playerX = 0) {
       // Strictly obeys SUPERHOT timeScale (dt):
-      // - Before 30:00 hits 00:00: bound/anchored in place, turning & straining toward player ONLY when player moves!
-      // - Once 30:00 reaches 00:00 (hordeUnsealed = true): seal breaks and the entire sea surges straight at the player!
+      // - Sealed: anchored in place, turning & straining toward player ONLY when player moves!
+      // - Unsealed: Teardrop-profile wave with smooth 0.35x -> 1.0x acceleration + O(N) spatial-grid rigid body collision!
       const advDt = dt;
       hordeWallTime += advDt;
+      if (hordeUnsealed) hordeUnsealTime += advDt;
       if (hordeInstMesh) {
+        const activeGrid = hordeUnsealed ? new Map() : null;
         for (let i = 0; i < hordeTransforms.length; i++) {
           const ht = hordeTransforms[i];
           if (!ht.alive) {
@@ -733,6 +749,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
               ht.hp = 3;
               ht.x = ht.homeX;
               ht.z = ht.homeZ;
+              ht.chaseTime = 0;
               ht.respawnTimer = 0;
             } else {
               dummy.position.set(0, -100, 0);
@@ -742,14 +759,23 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
               continue;
             }
           }
-          const gait = hordeWallTime * (hordeUnsealed ? 5.2 : 2.2) + ht.phase;
           const dx = playerX - ht.x;
           const dz = playerZ - ht.z;
           const dist = Math.hypot(dx, dz);
-          if (hordeUnsealed && dist > 0.6) {
-            // 30:00 Seal Broken -> entire endless sea surges straight toward the player!
-            ht.x += (dx / dist) * 3.8 * advDt;
-            ht.z += (dz / dist) * 3.8 * advDt;
+          if (hordeUnsealed && hordeUnsealTime >= ht.releaseDelay && dist > 0.72) {
+            // Smooth acceleration curve (0.35x -> 1.0x over 3.8s) forming a dramatic teardrop wave!
+            ht.chaseTime += advDt;
+            const accel = 0.35 + 0.65 * Math.min(1.0, ht.chaseTime / 3.8);
+            const spd = ht.topSpeed * accel;
+            ht.x += (dx / dist) * spd * advDt;
+            ht.z += (dz / dist) * spd * advDt;
+          }
+          if (activeGrid && dist < 56.0) {
+            const gx = Math.floor(ht.x), gz = Math.floor(ht.z);
+            const key = `${gx},${gz}`;
+            let bucket = activeGrid.get(key);
+            if (!bucket) { bucket = []; activeGrid.set(key, bucket); }
+            bucket.push(ht);
           }
           if (dist < 48.0 && dist > 0.4) {
             const targetYaw = Math.atan2(dx, dz);
@@ -758,8 +784,44 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
             while (diff < -Math.PI) diff += Math.PI * 2;
             ht.yaw += diff * Math.min(1, advDt * 2.2);
           }
-          const swayLat = Math.sin(gait) * (hordeUnsealed ? 0.12 : 0.055);
-          const bobY = Math.abs(Math.sin(gait)) * (hordeUnsealed ? 0.11 : 0.045);
+        }
+        // O(N) Spatial-Hash Rigid Volume Separation (0.86m shoulder radius) + Building Wall Pushout
+        // so unsealed horde zombies NEVER clump into a single overlapping blob!
+        if (activeGrid) {
+          const MIN_SEP = 0.86;
+          for (const [key, bucket] of activeGrid) {
+            const [gx, gz] = key.split(',').map(Number);
+            for (let bIdx = 0; bIdx < bucket.length; bIdx++) {
+              const a = bucket[bIdx];
+              for (let ox = -1; ox <= 1; ox++) {
+                for (let oz = -1; oz <= 1; oz++) {
+                  const nb = activeGrid.get(`${gx + ox},${gz + oz}`);
+                  if (!nb) continue;
+                  for (let nIdx = 0; nIdx < nb.length; nIdx++) {
+                    const b = nb[nIdx];
+                    if (a === b) continue;
+                    const sdx = a.x - b.x, sdz = a.z - b.z;
+                    const sd = Math.hypot(sdx, sdz);
+                    if (sd < MIN_SEP) {
+                      const nx = sd > 0.001 ? (sdx / sd) : Math.cos(a.phase);
+                      const nz = sd > 0.001 ? (sdz / sd) : Math.sin(a.phase);
+                      const push = (MIN_SEP - sd) * 0.42;
+                      a.x += nx * push; a.z += nz * push;
+                      b.x -= nx * push; b.z -= nz * push;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        for (let i = 0; i < hordeTransforms.length; i++) {
+          const ht = hordeTransforms[i];
+          if (!ht.alive) continue;
+          const movingNow = hordeUnsealed && hordeUnsealTime >= ht.releaseDelay;
+          const gait = hordeWallTime * (movingNow ? (2.8 + Math.min(2.4, ht.chaseTime * 0.7)) : 2.2) + ht.phase;
+          const swayLat = Math.sin(gait) * (movingNow ? 0.09 : 0.05);
+          const bobY = Math.abs(Math.sin(gait)) * (movingNow ? 0.09 : 0.04);
           dummy.position.set(ht.x + (-ht.dirZ) * swayLat, ht.y + bobY, ht.z + ht.dirX * swayLat);
           dummy.rotation.set(0.09 + Math.sin(gait) * 0.05, ht.yaw, Math.cos(gait) * 0.07);
           dummy.scale.setScalar(ht.sc);

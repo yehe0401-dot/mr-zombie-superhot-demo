@@ -385,10 +385,34 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
               continue;
             }
           }
-          // Sprint furiously forward toward the open rear doorway (clamped right at Z = +7.0 surging against the moving train!)
+          // Sprint furiously forward toward the open rear doorway (clamped right at Z = +7.1)
           if (ht.z > 7.1) {
             ht.z = Math.max(7.1, ht.z - ht.speed * dt);
           }
+        }
+        // Rigid 0.85m shoulder volume separation on the rushing tracks so rear-chasing zombies NEVER overlap!
+        for (let i = 0; i < hordeTransforms.length; i++) {
+          const a = hordeTransforms[i];
+          if (!a.alive) continue;
+          for (let j = i + 1; j < hordeTransforms.length; j++) {
+            const b = hordeTransforms[j];
+            if (!b.alive) continue;
+            const sdx = a.x - b.x, sdz = a.z - b.z;
+            const sd = Math.hypot(sdx, sdz);
+            if (sd < 0.85) {
+              const nx = sd > 0.001 ? (sdx / sd) : Math.cos(i);
+              const nz = sd > 0.001 ? (sdz / sd) : Math.sin(i);
+              const push = (0.85 - sd) * 0.5;
+              a.x = Math.max(-2.2, Math.min(2.2, a.x + nx * push));
+              b.x = Math.max(-2.2, Math.min(2.2, b.x - nx * push));
+              a.z = Math.max(7.1, a.z + nz * push);
+              b.z = Math.max(7.1, b.z - nz * push);
+            }
+          }
+        }
+        for (let i = 0; i < hordeTransforms.length; i++) {
+          const ht = hordeTransforms[i];
+          if (!ht.alive) continue;
           const sprint = simTime * 9.5 + ht.phase;
           const bob = Math.abs(Math.sin(sprint)) * 0.14;
           const latSway = Math.sin(sprint) * 0.09;

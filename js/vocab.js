@@ -24,7 +24,7 @@ export const SELF_WORD = {
 // 4-Core Single-Zombie Difficulty Selector Words for Act 1 Hospital Opening!
 // Right-click Truth-Glasses -> type ZERO / TWO / THREE / FOUR to instantly lock difficulty & launch!
 export const DIFF_SELECTOR_WORDS = [
-  { id: 'diff_zero',  word: 'zero',  phonetic: '/ˈzɪərəʊ/', cn: '难度：0 · 无核心(不可进车站)', color: 0x00d8ff, hex: '#00d8ff', slot: 'HEAD',  bone: 'Head',     aimY: 1.84, diffChoice: 'diff0' },
+  { id: 'diff_zero',  word: 'zero',  phonetic: '/ˈzɪərəʊ/', cn: '难度：0 · 纯枪战无核心',     color: 0x00d8ff, hex: '#00d8ff', slot: 'HEAD',  bone: 'Head',     aimY: 1.84, diffChoice: 'diff0' },
   { id: 'diff_two',   word: 'two',   phonetic: '/tuː/',      cn: '难度：小学 · 全词显示/单核',    color: 0x00d66b, hex: '#00d66b', slot: 'CHEST', bone: 'Chest',    aimY: 1.36, diffChoice: 'primary' },
   { id: 'diff_three', word: 'three', phonetic: '/θriː/',     cn: '难度：高中 · 半词提示/双核',    color: 0xffb000, hex: '#ffb000', slot: 'LARM',  bone: 'ForearmL', aimY: 1.28, diffChoice: 'highschool' },
   { id: 'diff_four',  word: 'four',  phonetic: '/fɔː/',      cn: '难度：大学 · 无词盲拼/三核',    color: 0xff1022, hex: '#ff1022', slot: 'RARM',  bone: 'ForearmR', aimY: 0.96, diffChoice: 'college' }

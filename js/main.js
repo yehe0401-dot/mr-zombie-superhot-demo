@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { NoirAudio } from './audio.js?v=80';
-import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=92';
+import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=134';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=92';
-import { buildAct2Street } from './acts/act2_street.js?v=133';
-import { buildAct3Train } from './acts/act3_train.js?v=133';
+import { buildAct2Street } from './acts/act2_street.js?v=134';
+import { buildAct3Train } from './acts/act3_train.js?v=134';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
 // ==============================================================================
@@ -365,10 +365,10 @@ const loadGLB = (url) => new Promise((res, rej) => loader.load(url, res, undefin
 // - highschool (难度：高中) : 2 cores/z, half word shown (street & train), can enter Train
 // - college    (难度：大学) : 3 cores/z, blind spelling / no word shown (street & train), can enter Train
 const DIFF_CONFIGS = {
-  diff0:      { id: 'diff0',      label: '难度：0',   coresPerZ: 0, wordDisplay: 'full', canEnterStation: false },
-  primary:    { id: 'primary',    label: '难度：小学', coresPerZ: 1, wordDisplay: 'full', canEnterStation: true  },
-  highschool: { id: 'highschool', label: '难度：高中', coresPerZ: 2, wordDisplay: 'half', canEnterStation: true  },
-  college:    { id: 'college',    label: '难度：大学', coresPerZ: 3, wordDisplay: 'none', canEnterStation: true  }
+  diff0:      { id: 'diff0',      label: '难度：0',   coresPerZ: 0, wordDisplay: 'full', canEnterStation: true },
+  primary:    { id: 'primary',    label: '难度：小学', coresPerZ: 1, wordDisplay: 'full', canEnterStation: true },
+  highschool: { id: 'highschool', label: '难度：高中', coresPerZ: 2, wordDisplay: 'half', canEnterStation: true },
+  college:    { id: 'college',    label: '难度：大学', coresPerZ: 3, wordDisplay: 'none', canEnterStation: true }
 };
 let difficulty = localStorage.getItem('mrz_diff') || 'primary';
 if (!DIFF_CONFIGS[difficulty]) difficulty = 'primary';
@@ -799,22 +799,18 @@ function spawnEncounter(enc) {
     const sp = enc.spawns[i];
     let isGrunt = (sp.isCore === false);
     let cores = enc.wordsPerZ || 1;
-    // Apply 4-tier difficulty rules dynamically for Act 2 Street (Pharmacy + Station Boss):
+    // Apply 4-tier difficulty rules dynamically for Act 2 Street & Act 3 Train:
     if (currentAct && currentAct.id === 'act2_street') {
       if (enc.isStationBoss) {
-        if (!dCfg.canEnterStation) {
-          // 难度：0 cannot enter Train Station — skip boss & display clear notice!
-          enc.cleared = true;
-          flashWord('难度：0 无法进入车站', '#ff1022');
-          updateHud();
-          return;
-        }
-        isGrunt = false;
-        cores = Math.max(2, dCfg.coresPerZ);
+        isGrunt = (dCfg.coresPerZ === 0);
+        cores = isGrunt ? 0 : Math.max(2, dCfg.coresPerZ);
       } else {
         isGrunt = (dCfg.coresPerZ === 0);
         cores = dCfg.coresPerZ;
       }
+    } else if (currentAct && currentAct.id === 'act3_train' && dCfg.coresPerZ === 0) {
+      isGrunt = true;
+      cores = 0;
     }
     const xPos = sp.isSelector ? sp.x : (sp.x + (Math.random() - 0.5) * 0.35);
     const zPos = sp.isSelector ? sp.z : (sp.z + (Math.random() - 0.5) * 0.35);
