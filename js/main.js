@@ -1672,8 +1672,7 @@ function openDict(fromBullet = false) {
     const cardEl = document.createElement('div');
     cardEl.className = 'co-card';
     const wordHtml = formatDictWordHtml(entry.def.word, 0, displayMode, hex);
-    const cleanCn = (entry.def.cn || '').replace(/^\[[^\]]+\]\s*/, '').trim();
-    cardEl.innerHTML = `<div class="co-word" style="color:${hex}">${wordHtml}</div><div class="co-meta">${cleanCn}</div>`;
+    cardEl.innerHTML = `<div class="co-word" style="color:${hex}">${wordHtml}</div><div class="co-meta">${entry.def.phonetic} &nbsp; ${entry.def.cn}</div>`;
     calloutCards.appendChild(cardEl);
     deadEyeItems.push({ ...entry, displayMode, cardEl, wordEl: cardEl.querySelector('.co-word'), ringEl, lineEl });
   }
