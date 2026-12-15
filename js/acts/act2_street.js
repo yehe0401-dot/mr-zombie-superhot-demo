@@ -444,12 +444,13 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     addMist(16, 9.0, gx, 3.4, gz, gry, false);
   }
 
-  // 8. REAL 3D INSTANCEDMESH LOOMING MIST HORDE SEALING SIDE STREETS + UPPER-FLOOR WINDOW ZOMBIE SILHOUETTES!
+  // 8. ENDLESS SHOOTABLE 3D INSTANCEDMESH LOOMING MIST HORDE SEALING ALL SIDE STREETS & SOUTH END!
   const exitGates = [
     { x: -16, z:  24, rotY:  Math.PI * 0.5, dirX: -1, dirZ: 0 },
     { x:  16, z:  24, rotY: -Math.PI * 0.5, dirX:  1, dirZ: 0 },
     { x: -16, z: -12, rotY:  Math.PI * 0.5, dirX: -1, dirZ: 0 },
-    { x:  16, z: -12, rotY: -Math.PI * 0.5, dirX:  1, dirZ: 0 }
+    { x:  16, z: -12, rotY: -Math.PI * 0.5, dirX:  1, dirZ: 0 },
+    { x:   0, z:  52, rotY:  Math.PI,       dirX:  0, dirZ: 1 }
   ];
   let hSeed = 5193;
   const hrnd = () => { hSeed = (hSeed * 16807) % 2147483647; return (hSeed - 1) / 2147483646; };
@@ -459,20 +460,29 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     for (const off of [-3.4, -1.1, 1.1, 3.4]) {
       placeByHeight(Math.abs(off) > 2.0 ? 'construction-fence.glb' : 'construction-barrier.glb', gate.x + perpX * off, gate.z + perpZ * off, Math.abs(off) > 2.0 ? 2.0 : 1.15, gate.rotY, 0.02);
     }
-    colliders.push({ minX: gate.x - 1.5, maxX: gate.x + 1.5, minY: 0, maxY: 3.5, minZ: gate.z - 6.0, maxZ: gate.z + 6.0 });
+    if (gate.dirX !== 0) {
+      colliders.push({ minX: gate.x - 1.5, maxX: gate.x + 1.5, minY: 0, maxY: 3.5, minZ: gate.z - 8.0, maxZ: gate.z + 8.0 });
+    } else {
+      colliders.push({ minX: gate.x - 9.0, maxX: gate.x + 9.0, minY: 0, maxY: 3.5, minZ: gate.z - 1.5, maxZ: gate.z + 1.5 });
+    }
     const faceYaw = Math.atan2(-gate.dirX, -gate.dirZ);
-    // 7 deep rows looming out of the thick side-street mist!
-    for (let row = 0; row < 7; row++) {
-      for (let col = 0; col < 9; col++) {
-        const lat = ((col / 8) - 0.5) * 10.4 + (hrnd() - 0.5) * 0.65;
-        const dep = 1.5 + row * 1.45 + (hrnd() - 0.5) * 0.5;
+    // 14 deep rows x 13 wide columns spanning the ENTIRE street width & stretching deep into the fog (endless feel!)
+    for (let row = 0; row < 14; row++) {
+      for (let col = 0; col < 13; col++) {
+        const lat = ((col / 12) - 0.5) * 15.2 + (hrnd() - 0.5) * 0.65;
+        const dep = 1.45 + row * 1.45 + (hrnd() - 0.5) * 0.48;
+        const bx = gate.x + perpX * lat + gate.dirX * dep;
+        const bz = gate.z + perpZ * lat + gate.dirZ * dep;
         hordeTransforms.push({
-          x: gate.x + perpX * lat + gate.dirX * dep,
-          y: 0.02,
-          z: gate.z + perpZ * lat + gate.dirZ * dep,
+          x: bx, y: 0.02, z: bz,
+          homeX: bx, homeZ: bz,
+          gateX: gate.x, gateZ: gate.z, dirX: gate.dirX, dirZ: gate.dirZ,
           sc: 0.94 + hrnd() * 0.22,
-          yaw: faceYaw + (hrnd() - 0.5) * 0.55,
-          phase: hrnd() * Math.PI * 2
+          yaw: faceYaw + (hrnd() - 0.5) * 0.45,
+          phase: hrnd() * Math.PI * 2,
+          alive: true,
+          hp: 3,
+          respawnTimer: 0
         });
       }
     }
@@ -607,6 +617,13 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       wa.alive = true;
       wa.hp = 5;
     }
+    for (const ht of hordeTransforms) {
+      ht.alive = true;
+      ht.hp = 3;
+      ht.x = ht.homeX;
+      ht.z = ht.homeZ;
+      ht.respawnTimer = 0;
+    }
     for (const enc of encounters) {
       enc.triggered = false;
       enc.cleared = false;
@@ -641,6 +658,8 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     encounters,
     winInstMesh,
     windowActors,
+    hordeInstMesh,
+    hordeTransforms,
     playerSpawn: { x: 0.0, z: 46.5, yaw: 0.0 },
     getFloorHeight,
     clampPosition,
@@ -673,8 +692,44 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       if (hordeInstMesh) {
         for (let i = 0; i < hordeTransforms.length; i++) {
           const ht = hordeTransforms[i];
-          dummy.position.set(ht.x, ht.y + Math.abs(Math.sin(simTime * 1.6 + ht.phase)) * 0.035, ht.z);
-          dummy.rotation.set(0.06 + Math.sin(simTime * 1.2 + ht.phase) * 0.04, ht.yaw, Math.cos(simTime * 1.0 + ht.phase) * 0.04);
+          if (!ht.alive) {
+            // Silently replenish from deep inside the mist after 8s so the side-street horde feels truly endless!
+            ht.respawnTimer += dt;
+            if (ht.respawnTimer >= 8.0) {
+              ht.alive = true;
+              ht.hp = 3;
+              ht.x = ht.homeX + ht.dirX * 4.5;
+              ht.z = ht.homeZ + ht.dirZ * 4.5;
+              ht.respawnTimer = 0;
+            } else {
+              dummy.position.set(0, -100, 0);
+              dummy.scale.setScalar(0.0001);
+              dummy.updateMatrix();
+              hordeInstMesh.setMatrixAt(i, dummy.matrix);
+              continue;
+            }
+          }
+          // Ultra-slow ominous creeping & turning toward player as player moves (clamped behind street barricade!)
+          const dx = playerX - ht.x;
+          const dz = playerZ - ht.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < 42.0 && dist > 0.5) {
+            const targetYaw = Math.atan2(dx, dz);
+            let diff = targetYaw - ht.yaw;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            ht.yaw += diff * Math.min(1, dt * 1.4);
+            // Very slow shuffle toward barricade (0.28 m/s) without ever crossing gate line
+            const nx = ht.x + (dx / dist) * 0.28 * dt;
+            const nz = ht.z + (dz / dist) * 0.28 * dt;
+            const depthPastGate = (nx - ht.gateX) * ht.dirX + (nz - ht.gateZ) * ht.dirZ;
+            if (depthPastGate > 1.35) {
+              ht.x = nx;
+              ht.z = nz;
+            }
+          }
+          dummy.position.set(ht.x, ht.y + Math.abs(Math.sin(simTime * 1.5 + ht.phase)) * 0.035, ht.z);
+          dummy.rotation.set(0.07 + Math.sin(simTime * 1.2 + ht.phase) * 0.03, ht.yaw, Math.cos(simTime * 1.0 + ht.phase) * 0.03);
           dummy.scale.setScalar(ht.sc);
           dummy.updateMatrix();
           hordeInstMesh.setMatrixAt(i, dummy.matrix);

@@ -5,7 +5,7 @@ import { NoirAudio } from './audio.js?v=80';
 import { CAT_WEAR, CAT_ITEM, ALL_WORDS, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=92';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=92';
-import { buildAct2Street } from './acts/act2_street.js?v=97';
+import { buildAct2Street } from './acts/act2_street.js?v=122';
 import { buildAct3Train } from './acts/act3_train.js?v=90';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
@@ -1563,6 +1563,41 @@ function fireTacticalSuppressionShot(overrideNdc = null) {
               triggerHandExtract(pt, 0xff1022, null);
             }
             else audio.playPurificationShot(false);
+            triggerFullShatter(pt, isHead ? 0xff1022 : 0x2a3345);
+            updateHud();
+          } else {
+            triggerHitmarker(false);
+            triggerWeakpointShatter(pt, 0x2a3345);
+          }
+        });
+        return;
+      }
+    }
+  }
+
+  // 2C. Check shootable endless side-street mist horde zombies (1-shot HEADSHOT / 3-shot body shatter!)
+  if (currentAct && currentAct.hordeInstMesh && currentAct.hordeTransforms) {
+    const hHits = raycaster.intersectObject(currentAct.hordeInstMesh, false);
+    if (hHits.length > 0 && hHits[0].instanceId !== undefined && hHits[0].distance < 70) {
+      const ht = currentAct.hordeTransforms[hHits[0].instanceId];
+      if (ht && ht.alive && (!worldHit || hHits[0].distance <= worldHit.point.distanceTo(camera.position) + 0.45)) {
+        const pt = hHits[0].point.clone();
+        const isHead = pt.y >= ht.y + 1.38;
+        smoothAim.copy(pt); weaponRig.lookAt(smoothAim);
+        spawnHolyBullet(muzzleWorld, pt, isHead ? 0xff1022 : 0x9aa6b8, () => {
+          if (!ht.alive) return;
+          ht.hp = isHead ? 0 : (ht.hp - 1);
+          if (ht.hp <= 0) {
+            ht.alive = false;
+            ht.respawnTimer = 0;
+            kills++;
+            triggerHitmarker(isHead);
+            if (isHead) {
+              audio.playHeadshotDing();
+              triggerHandExtract(pt, 0xff1022, null, difficulty === 'diff0');
+            } else {
+              audio.playPurificationShot(false);
+            }
             triggerFullShatter(pt, isHead ? 0xff1022 : 0x2a3345);
             updateHud();
           } else {
