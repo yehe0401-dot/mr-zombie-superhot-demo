@@ -620,11 +620,7 @@ function initSettingsUI() {
     if (!appliedTxt) return;
     audio.playPurificationShot(true);
     renderSkillTreeUI();
-    if (skillPoints <= 0) {
-      closeUpgradeModal(appliedTxt);
-    } else {
-      flashWord(`${appliedTxt} · 剩 ${skillPoints} 点`, '#00d66b');
-    }
+    flashWord(`${appliedTxt} · 剩 ${skillPoints} 点`, '#00d66b');
   };
   window._pickUpgradeChoice = pickUpgrade;
   document.getElementById('upg-maxhp')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(1); });
@@ -633,13 +629,17 @@ function initSettingsUI() {
   document.getElementById('upg-dictsmite')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(4); });
   document.getElementById('upg-continue')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (skillPoints > 0) return;
-    closeUpgradeModal('技能树已保存');
+    closeUpgradeModal('技能分叉树已保存');
   });
 }
 
 function renderSkillTreeUI() {
   if (statSp) statSp.textContent = String(skillPoints);
+  const spK = document.getElementById('stat-sp-k');
+  if (spK) {
+    spK.textContent = skillPoints > 0 ? `可加点 (+${skillPoints}) · 按 K` : '技能点 · 按 K';
+    spK.style.color = skillPoints > 0 ? '#ff1022' : '';
+  }
   const spVal = document.getElementById('upg-sp-val');
   if (spVal) spVal.textContent = String(skillPoints);
 
@@ -685,8 +685,8 @@ function renderSkillTreeUI() {
   document.getElementById('trunk-right')?.classList.toggle('lit', dictTimeLevel > 0 || dictSmiteLevel > 0);
 
   if (contBtn) {
-    contBtn.disabled = (skillPoints > 0);
-    contBtn.textContent = skillPoints > 0 ? `请先消耗点数（剩 ${skillPoints} 点）` : '继续战斗 (K)';
+    contBtn.disabled = false;
+    contBtn.textContent = skillPoints > 0 ? `暂存 ${skillPoints} 点 · 继续战斗 (K / ESC)` : '继续战斗 (K / ESC)';
   }
 }
 
@@ -716,7 +716,6 @@ function checkSkillUpgradeMilestone() {
   }
   if (healed > 0) {
     if (statHp) statHp.textContent = `${hp}/${maxHp}`;
-    flashWord(`每杀 50 只 · 血量 +${healed}（${hp}/${maxHp}）`, '#00d66b');
   }
 
   let gainedSp = 0;
@@ -725,12 +724,12 @@ function checkSkillUpgradeMilestone() {
     skillPoints++;
     gainedSp++;
   }
-  if (statSp) statSp.textContent = String(skillPoints);
-  if (gainedSp > 0) {
-    if (mode === 'UPGRADE') {
-      renderSkillTreeUI();
-    } else if (mode !== 'VICTORY' && mode !== 'GAMEOVER') {
-      openSkillTreeModal();
+  if (gainedSp > 0 || healed > 0) {
+    renderSkillTreeUI();
+    if (gainedSp > 0) {
+      flashWord(`技能点 +${gainedSp}（共 ${skillPoints} 点）· 按 K 分配`, '#00d66b');
+    } else if (healed > 0) {
+      flashWord(`每杀 50 只 · 血量 +${healed}（${hp}/${maxHp}）`, '#00d66b');
     }
   }
 }
@@ -2385,11 +2384,11 @@ window.addEventListener('keydown', (e) => {
     if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
       e.preventDefault();
       if (window._pickUpgradeChoice) window._pickUpgradeChoice(Number(e.key));
-    } else if ((e.code === 'KeyK' || e.code === 'Escape') && skillPoints <= 0) {
+    } else if (e.code === 'KeyK' || e.code === 'Escape') {
       e.preventDefault();
-      closeUpgradeModal('技能树已关闭');
+      closeUpgradeModal('技能分叉树已关闭');
     }
-    return; // Must spend all skill points before resuming!
+    return;
   }
   if (e.code === 'KeyK' && started && mode === 'PLAY') {
     e.preventDefault();

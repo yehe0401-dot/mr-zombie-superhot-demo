@@ -485,8 +485,8 @@
         <div class="stat-k">FAITH</div>
         <div class="stat-v" id="stat-hp">20/20</div>
       </div>
-      <div class="stat">
-        <div class="stat-k">SKILL PT (K)</div>
+      <div class="stat" id="stat-sp-box">
+        <div class="stat-k" id="stat-sp-k">技能点 · 按 K</div>
         <div class="stat-v red" id="stat-sp">0</div>
       </div>
     </div>
@@ -645,8 +645,8 @@
         </div>
       </div>
       <div class="upg-foot">
-        <span>随时按 <b>K</b> 键可打开技能分叉树查看当前加点</span>
-        <button id="upg-continue" disabled>请先消耗点数</button>
+        <span>每击杀 50 只自动累积 +1 点数（不打断战斗），随时按 <b>K</b> 打开分叉树分配</span>
+        <button id="upg-continue">继续战斗 (K / ESC)</button>
       </div>
     </div>
   </div>
@@ -686,6 +686,6 @@
       }
     }
   </script>
-  <script type="module" src="./js/main.js?v=158"></script>
+  <script type="module" src="./js/main.js?v=159"></script>
 </body>
 </html>
