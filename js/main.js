@@ -257,18 +257,14 @@ weaponRig.add(muzzleFlashGroup);
 // ==============================================================================
 // FIRST-PERSON SCULPTED OBSIDIAN CRYSTAL HANDS (Blender 5.3 GLBs: hand_crystal_left/right.glb!)
 // ==============================================================================
+const matLeftHand = matObsidian.clone();
 const leftHandRig = new THREE.Group();
 const LEFT_HAND_REST = new THREE.Vector3(-0.26, -0.20, -0.44);
 leftHandRig.position.copy(LEFT_HAND_REST);
 camera.add(leftHandRig);
 
-const leftPalmGlowMat = new THREE.MeshBasicMaterial({ color: 0x00d8ff, transparent: true, opacity: 0.25 });
-const leftPalmCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), leftPalmGlowMat);
-leftPalmCore.position.set(0.008, 0.016, -0.045);
-leftHandRig.add(leftPalmCore);
-
 const leftPalmAnchor = new THREE.Object3D();
-leftPalmAnchor.position.set(0.008, 0.02, -0.05);
+leftPalmAnchor.position.set(0.008, 0.01, -0.05);
 leftHandRig.add(leftPalmAnchor);
 
 const leftFingers = [];
@@ -323,10 +319,10 @@ function triggerHandExtract(originWorld, hexColor = 0xff1022, wordDef = null, sk
     col = 0xff1022;
   }
 
-  // Trigger Left Obsidian Hand Stab -> Clench animation!
+  // Trigger Left Obsidian Hand Stab -> Clench animation & infuse the obsidian crystal with the extracted core color!
   handExtractTimer = HAND_EXTRACT_DUR;
-  leftPalmGlowMat.color.setHex(col);
-  leftPalmGlowMat.opacity = 1.0;
+  matLeftHand.emissive.setHex(col);
+  matLeftHand.emissiveIntensity = 1.15;
 
   // Spawn glowing extraction tether line + zipping crystal word-orb from zombie -> player's clenching left hand!
   const linePts = [originWorld.clone(), originWorld.clone(), originWorld.clone()];
@@ -1993,17 +1989,17 @@ async function init() {
     loadGLB('./assets/hand_crystal_left.glb?v=1'),
     loadGLB('./assets/hand_crystal_right.glb?v=1')
   ]);
-  const applyObsidianCrystal = (rootObj) => {
+  const applyObsidianCrystal = (rootObj, matOverride = matObsidian) => {
     rootObj.traverse((o) => {
       if (o.isMesh) {
         o.geometry = o.geometry.toNonIndexed();
         o.geometry.computeVertexNormals();
-        o.material = matObsidian;
+        o.material = matOverride;
         o.castShadow = false;
       }
     });
   };
-  applyObsidianCrystal(lhGltf.scene);
+  applyObsidianCrystal(lhGltf.scene, matLeftHand);
   // Counteract Blender's Z-up -> glTF Y-up 90deg export rotation so forearm runs +Z (back) -> fingertips -Z (forward)!
   lhGltf.scene.rotation.x = Math.PI * 0.5;
   lhGltf.scene.scale.setScalar(1.08);
@@ -2599,7 +2595,7 @@ function animate() {
       );
       leftHandRig.rotation.set((1 - t) * -0.24, (1 - t) * 0.10, (1 - t) * 0.30);
       clenchAmt = 0.14 + (1 - t) * 0.86;
-      leftPalmGlowMat.opacity = 0.22 + (1 - t) * 0.78;
+      matLeftHand.emissiveIntensity = (1 - t) * 1.15;
     }
   } else if (inspectLeftHandBlend > 0.001) {
     // Left obsidian crystal hand sweeps across to flick & spin the revolver cylinder during E-inspect!
@@ -2610,12 +2606,12 @@ function animate() {
     );
     leftHandRig.rotation.set(0.06 + inspectLeftHandBlend * 0.22, 0.12 - inspectLeftHandBlend * 0.48, 0.08 - inspectLeftHandBlend * 0.25);
     clenchAmt = 0.14 + inspectLeftHandBlend * 0.35;
-    leftPalmGlowMat.opacity = 0.22;
+    matLeftHand.emissiveIntensity = 0;
   } else {
     const idleBob = Math.sin(now * 0.0022) * 0.008;
     leftHandRig.position.set(LEFT_HAND_REST.x, LEFT_HAND_REST.y + idleBob, LEFT_HAND_REST.z);
     leftHandRig.rotation.set(0.06, 0.12, 0.08);
-    leftPalmGlowMat.opacity = 0.22;
+    matLeftHand.emissiveIntensity = 0;
   }
   for (let i = 0; i < leftFingers.length; i++) {
     const f = leftFingers[i];
