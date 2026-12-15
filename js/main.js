@@ -5,7 +5,7 @@ import { NoirAudio } from './audio.js?v=80';
 import { CAT_WEAR, CAT_ITEM, ALL_WORDS, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=92';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=92';
-import { buildAct2Street } from './acts/act2_street.js?v=129';
+import { buildAct2Street } from './acts/act2_street.js?v=130';
 import { buildAct3Train } from './acts/act3_train.js?v=90';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
@@ -438,6 +438,33 @@ function initSettingsUI() {
       loadAct(btn.dataset.act, false);
     });
   });
+  document.getElementById('btn-unseal-horde')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const btn = e.currentTarget;
+    if (!currentAct || currentAct.id !== 'act2_street') {
+      if (mode === 'SETTINGS') toggleSettings(false);
+      loadAct('act2_street', false);
+      const firstEnc = currentAct && currentAct.checkEncounterTrigger(baseCamPos);
+      if (firstEnc) spawnEncounter(firstEnc);
+    } else if (mode === 'SETTINGS') {
+      toggleSettings(false);
+    }
+    if (currentAct && currentAct.unsealHorde) {
+      const nowUnsealed = currentAct.isHordeUnsealed && currentAct.isHordeUnsealed();
+      if (nowUnsealed && currentAct.sealHorde) {
+        currentAct.sealHorde();
+        btn.classList.remove('active');
+        btn.textContent = '立即解封尸海（跳过30分钟）';
+        flashWord('尸海已重新封印', '#00b8ff');
+      } else {
+        currentAct.unsealHorde();
+        btn.classList.add('active');
+        btn.textContent = '尸海已解封（点击重新封印）';
+        flashWord('尸海解封！', '#ff1022');
+      }
+    }
+  });
+
   document.getElementById('settings-close')?.addEventListener('click', () => toggleSettings(false));
 }
 initSettingsUI();

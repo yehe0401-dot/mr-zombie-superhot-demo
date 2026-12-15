@@ -697,6 +697,13 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       return exitUnlocked && Math.abs(pos.x) < 4.5 && pos.z < -45.5;
     },
     unsealHorde() { hordeUnsealed = true; },
+    sealHorde() {
+      hordeUnsealed = false;
+      for (const ht of hordeTransforms) {
+        ht.x = ht.homeX;
+        ht.z = ht.homeZ;
+      }
+    },
     isHordeUnsealed: () => hordeUnsealed,
     update(dt, simTime, playerZ = 0, playerX = 0) {
       // Strictly obeys SUPERHOT timeScale (dt):
