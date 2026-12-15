@@ -178,6 +178,7 @@ let dictTimeLevel = 0;  // 0..9 -> Horde Mode RMB bullet-time 1.0s .. 10.0s!
 let dictSmiteLevel = 0; // 0..5 -> RMB randomly smites 20%..100% of all visible zombies in front!
 let nextHealKills = 50;
 let nextUpgradeKills = 100;
+let upgradeOpenTime = 0;
 let trainClimbTimer = 0;
 
 function isHordeModeActive() {
@@ -279,12 +280,74 @@ const LEFT_HAND_REST = new THREE.Vector3(-0.26, -0.20, -0.44);
 leftHandRig.position.copy(LEFT_HAND_REST);
 camera.add(leftHandRig);
 
-// Sleek floating faceted obsidian crystal core hovering ABOVE the left hand (stays pure obsidian at rest,
-// shifts to the extracted word/soul color ONLY when a core is absorbed into it — hand itself stays pure obsidian!)
-const matFloatingCore = matObsidian.clone();
+// Sleek floating faceted obsidian crystal core hovering ABOVE the left hand:
+// Acts as a live 3D diegetic HP gauge — full HP = 100% glowing crimson red; taking damage drains
+// from top down revealing dark reflective obsidian; critical 1 HP leaves only a pulsing red tip at the bottom!
+const floatingCoreUniforms = {
+  uHpRatio: { value: 1.0 },
+  uTime: { value: 0.0 },
+  uExtractColor: { value: new THREE.Color(0xff1022) },
+  uExtractMix: { value: 0.0 }
+};
+const matFloatingCore = new THREE.ShaderMaterial({
+  uniforms: floatingCoreUniforms,
+  side: THREE.DoubleSide,
+  vertexShader: `
+    varying float vLocalY;
+    varying vec3 vViewNormal;
+    varying vec3 vViewPos;
+    void main() {
+      vLocalY = position.y;
+      vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+      vViewPos = -mvPos.xyz;
+      vViewNormal = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * mvPos;
+    }
+  `,
+  fragmentShader: `
+    uniform float uHpRatio;
+    uniform float uTime;
+    uniform vec3 uExtractColor;
+    uniform float uExtractMix;
+    varying float vLocalY;
+    varying vec3 vViewNormal;
+    varying vec3 vViewPos;
+    void main() {
+      // Faceted crystal normal from screen-space derivatives
+      vec3 fNorm = normalize(cross(dFdx(vViewPos), dFdy(vViewPos)));
+      vec3 vDir = normalize(vViewPos);
+      vec3 lDir = normalize(vec3(0.45, 0.80, 0.55));
+      float diff = max(dot(fNorm, lDir), 0.0);
+      float spec = pow(max(dot(reflect(-lDir, fNorm), vDir), 0.0), 22.0);
+      float fres = pow(1.0 - max(dot(fNorm, vDir), 0.0), 2.4);
+
+      // Normalized vertical height from bottom tip (0.0) to top tip (1.0)
+      float h = clamp((vLocalY + 0.024) / 0.048, 0.0, 1.0);
+      float fill = clamp(uHpRatio, 0.0, 1.0);
+      float isRed = 1.0 - smoothstep(fill - 0.022, fill + 0.022, h);
+
+      // Dark metallic obsidian (depleted upper half)
+      vec3 obsCol = vec3(0.055, 0.075, 0.115) * (0.45 + 0.75 * diff) + vec3(0.32, 0.42, 0.58) * (spec * 0.75 + fres * 0.42);
+      // Vivid crimson blood-crystal (remaining HP lower half)
+      float pulse = (fill <= 0.18 && fill > 0.0) ? (0.82 + 0.35 * sin(uTime * 8.5)) : (0.94 + 0.08 * sin(uTime * 3.0));
+      vec3 redCol = vec3(0.95, 0.06, 0.14) * (0.55 + 0.65 * diff) * pulse + vec3(1.0, 0.45, 0.50) * (spec * 0.85 + fres * 0.55);
+
+      vec3 col = mix(obsCol, redCol, isRed);
+      // Glowing meniscus waterline when partially damaged
+      if (fill > 0.02 && fill < 0.98) {
+        float rim = 1.0 - smoothstep(0.0, 0.055, abs(h - fill));
+        col += vec3(1.0, 0.35, 0.38) * rim * 0.65;
+      }
+      // Momentary soul-extraction color flash when absorbing a word core
+      vec3 extCol = uExtractColor * (0.75 + 0.55 * diff) + vec3(1.0) * spec * 0.75;
+      col = mix(col, extCol, clamp(uExtractMix, 0.0, 1.0));
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `
+});
 const floatingCoreMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.024, 0), matFloatingCore);
-floatingCoreMesh.scale.set(0.88, 1.32, 0.88);
-floatingCoreMesh.position.set(0.018, 0.072, -0.055);
+floatingCoreMesh.scale.set(0.95, 1.42, 0.95);
+floatingCoreMesh.position.set(0.018, 0.074, -0.055);
 leftHandRig.add(floatingCoreMesh);
 
 const leftPalmAnchor = new THREE.Object3D();
@@ -343,11 +406,10 @@ function triggerHandExtract(originWorld, hexColor = 0xff1022, wordDef = null, sk
     col = 0xff1022;
   }
 
-  // Trigger Left Obsidian Hand Stab -> Clench & shift ONLY the floating obsidian core to the extracted color!
+  // Trigger Left Obsidian Hand Stab -> Clench & flash floating HP crystal with extracted word color!
   handExtractTimer = HAND_EXTRACT_DUR;
-  matFloatingCore.color.setHex(col);
-  matFloatingCore.emissive.setHex(col);
-  matFloatingCore.emissiveIntensity = 1.45;
+  floatingCoreUniforms.uExtractColor.value.setHex(col);
+  floatingCoreUniforms.uExtractMix.value = 1.0;
 
   // Spawn glowing extraction tether line + zipping crystal word-orb from zombie -> player's clenching left hand!
   const linePts = [originWorld.clone(), originWorld.clone(), originWorld.clone()];
@@ -483,9 +545,10 @@ function initSettingsUI() {
 
   document.getElementById('settings-close')?.addEventListener('click', () => toggleSettings(false));
 
-  // 100-Kill Roguelite Upgrade Modal Buttons (HP +5, Multi-Shot, Horde RMB Bullet-Time 1s->10s, Vision Smite)
+  // 100-Kill Roguelite Upgrade Modal Buttons (requires deliberate click >= 380ms after opening so firing never skips it!)
   document.getElementById('upg-maxhp')?.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (mode !== 'UPGRADE' || performance.now() - upgradeOpenTime < 380) return;
     hpUpgradeLevel++;
     maxHp += 5;
     hp = Math.min(maxHp, hp + 5);
@@ -494,17 +557,20 @@ function initSettingsUI() {
   });
   document.getElementById('upg-multishot')?.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (mode !== 'UPGRADE' || performance.now() - upgradeOpenTime < 380) return;
     if (multiShotLevel < 5) multiShotLevel++;
     closeUpgradeModal(`多重晶体齐射 Lv.${multiShotLevel}（${1 + multiShotLevel} 连发）`);
   });
   document.getElementById('upg-dicttime')?.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (mode !== 'UPGRADE' || performance.now() - upgradeOpenTime < 380) return;
     if (dictTimeLevel < 9) dictTimeLevel++;
     const curSec = Math.min(10, 1 + dictTimeLevel);
     closeUpgradeModal(`右键子弹时间延长（尸海模式 ${curSec}.0s）`);
   });
   document.getElementById('upg-dictsmite')?.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (mode !== 'UPGRADE' || performance.now() - upgradeOpenTime < 380) return;
     if (dictSmiteLevel < 5) dictSmiteLevel++;
     closeUpgradeModal(`视界抹杀 Lv.${dictSmiteLevel}（右键秒杀 ${dictSmiteLevel * 20}%）`);
   });
@@ -528,7 +594,14 @@ function checkSkillUpgradeMilestone() {
   if (kills < nextUpgradeKills) return;
   if (mode === 'UPGRADE' || mode === 'VICTORY' || mode === 'GAMEOVER') return;
   nextUpgradeKills += 100;
+  // Cleanly close any active Truth-Glasses overlay before locking into mandatory UPGRADE choice!
+  restoreDestructibleMaterials();
+  calloutLayer?.classList.remove('show');
+  btTimerStrip?.classList.remove('show');
+  dictTypedStr = '';
+  dictFromBullet = false;
   mode = 'UPGRADE';
+  upgradeOpenTime = performance.now();
   if (document.pointerLockElement) document.exitPointerLock();
   const hpLv = document.getElementById('upg-hp-lv');
   const msLv = document.getElementById('upg-ms-lv');
@@ -1309,6 +1382,17 @@ function projectToScreen(worldPos) {
   };
 }
 
+// Zero-raycast ultra-fast camera cone check (for 1,200+ instanced horde & per-frame core visibility -> 60 FPS!)
+const _coneFwd = new THREE.Vector3();
+const _coneTo = new THREE.Vector3();
+function isInCameraConeFast(worldPos, maxDist = 36.0) {
+  _coneTo.copy(worldPos).sub(camera.position);
+  const distSq = _coneTo.lengthSq();
+  if (distSq > maxDist * maxDist || distSq < 0.04) return false;
+  camera.getWorldDirection(_coneFwd);
+  return _coneFwd.dot(_coneTo) > Math.sqrt(distSq) * 0.42;
+}
+
 function isInFrontOfCamera(worldPos, maxDist = 28.0, ignoreMeshes = null) {
   const toTarget = worldPos.clone().sub(camera.position);
   const dist = toTarget.length();
@@ -1890,8 +1974,8 @@ function openDict(fromBullet = false) {
   if (dictSmiteLevel > 0) {
     const smiteRatio = Math.min(1.0, dictSmiteLevel * 0.20);
     let smoteCount = 0;
-    // 1) Smite visible active rigged zombies in front of camera
-    const visActive = activeZombies.filter((z) => !z.dying && !z.isSelector && (!z.lockedBuilding || z.lockedBuilding.released) && isInFrontOfCamera(z.root.position.clone().setY(z.root.position.y + 1.35), 34));
+    // 1) Smite visible active rigged zombies in front of camera (fast cone check -> ZERO raycast lag!)
+    const visActive = activeZombies.filter((z) => !z.dying && !z.isSelector && (!z.lockedBuilding || z.lockedBuilding.released) && isInCameraConeFast(z.root.position.clone().setY(z.root.position.y + 1.35), 34));
     visActive.sort(() => Math.random() - 0.5);
     const activeCut = Math.ceil(visActive.length * smiteRatio);
     for (let i = 0; i < activeCut; i++) {
@@ -1902,16 +1986,17 @@ function openDict(fromBullet = false) {
       const zp = z.root.position.clone();
       scene.remove(z.root);
       activeZombies = activeZombies.filter((item) => item !== z);
-      triggerFullShatter(zp, 0xff1022);
+      if (i < 10) triggerFullShatter(zp, 0xff1022);
       checkEncounterCleared(z);
     }
-    // 2) Smite visible instanced street horde zombies in front of camera!
+    // 2) Smite visible instanced street/train horde zombies in front of camera (ZERO raycasts for 1,200+ zombies!)
     if (currentAct && currentAct.hordeTransforms) {
       const visHorde = [];
+      const _hp = new THREE.Vector3();
       for (const ht of currentAct.hordeTransforms) {
         if (!ht.alive) continue;
-        const p = new THREE.Vector3(ht.x, ht.y + 1.4, ht.z);
-        if (isInFrontOfCamera(p, 38)) visHorde.push({ ht, p });
+        _hp.set(ht.x, ht.y + 1.4, ht.z);
+        if (isInCameraConeFast(_hp, 38)) visHorde.push({ ht, p: _hp.clone() });
       }
       visHorde.sort(() => Math.random() - 0.5);
       const hordeCut = Math.ceil(visHorde.length * smiteRatio);
@@ -2033,6 +2118,7 @@ function fireInstantDictSnipe(entry) {
 }
 
 function exitDictOnly() {
+  if (mode === 'UPGRADE') return; // Never dismiss mandatory upgrade selection!
   restoreDestructibleMaterials();
   calloutLayer?.classList.remove('show');
   dictTypedStr = '';
@@ -2125,8 +2211,8 @@ window.addEventListener('mousemove', (e) => {
 
 window.addEventListener('mousedown', (e) => {
   if (e.button === 1) e.preventDefault();
-  if (!started || mode === 'SETTINGS' || mode === 'TRANSITION') return;
-  if (e.target && e.target.closest && (e.target.closest('#settings-modal') || e.target.closest('#settlement-modal'))) return;
+  if (!started || mode === 'SETTINGS' || mode === 'TRANSITION' || mode === 'UPGRADE') return;
+  if (e.target && e.target.closest && (e.target.closest('#settings-modal') || e.target.closest('#settlement-modal') || e.target.closest('#upgrade-modal'))) return;
   audio.init();
   if (mode === 'GAMEOVER') { loadAct(currentAct.id, false); hp = maxHp; updateHud(); return; }
   if (mode === 'VICTORY') return;
@@ -2149,6 +2235,7 @@ window.addEventListener('mousedown', (e) => {
 });
 
 window.addEventListener('keydown', (e) => {
+  if (mode === 'UPGRADE') return; // Must deliberately click an upgrade card before resuming!
   if (e.code === 'Tab') { e.preventDefault(); if (started && mode !== 'TRANSITION') toggleSettings(); return; }
   if (e.code === 'Escape') {
     if (mode === 'DICT') { exitDictOnly(); return; }
@@ -2942,8 +3029,7 @@ function animate() {
       );
       leftHandRig.rotation.set((1 - t) * -0.24, (1 - t) * 0.10, (1 - t) * 0.30);
       clenchAmt = 0.14 + (1 - t) * 0.86;
-      matFloatingCore.emissiveIntensity = (1 - t) * 1.45;
-      if (t > 0.85) matFloatingCore.color.setHex(0x1b2432);
+      floatingCoreUniforms.uExtractMix.value = Math.max(0, 1 - t);
     }
   } else if (inspectLeftHandBlend > 0.001) {
     // Left obsidian crystal hand sweeps across during inspect
@@ -2954,15 +3040,17 @@ function animate() {
     );
     leftHandRig.rotation.set(0.06 + inspectLeftHandBlend * 0.22, 0.12 - inspectLeftHandBlend * 0.48, 0.08 - inspectLeftHandBlend * 0.25);
     clenchAmt = 0.14 + inspectLeftHandBlend * 0.35;
-    matFloatingCore.emissiveIntensity = 0;
-    matFloatingCore.color.setHex(0x1b2432);
+    floatingCoreUniforms.uExtractMix.value = 0;
   } else {
     const idleBob = Math.sin(now * 0.0022) * 0.008;
     leftHandRig.position.set(LEFT_HAND_REST.x, LEFT_HAND_REST.y + idleBob, LEFT_HAND_REST.z);
     leftHandRig.rotation.set(0.06, 0.12, 0.08);
-    matFloatingCore.emissiveIntensity = 0;
-    matFloatingCore.color.setHex(0x1b2432);
+    floatingCoreUniforms.uExtractMix.value = 0;
   }
+  // Update Left-Hand Obsidian Crystal Live HP Gauge (full HP = 100% crimson, 1 HP = tiny crimson bottom tip, 0 = black!)
+  const hpFrac = hp <= 0 ? 0.0 : Math.max(0.11, Math.min(1.0, hp / Math.max(1, maxHp)));
+  floatingCoreUniforms.uHpRatio.value += (hpFrac - floatingCoreUniforms.uHpRatio.value) * Math.min(1, rawDt * 8.0);
+  floatingCoreUniforms.uTime.value = now * 0.001;
   // Gentle levitation & slow spin of the floating obsidian crystal core above left hand!
   floatingCoreMesh.rotation.y += rawDt * (handExtractTimer > 0 ? 7.5 : 1.4);
   floatingCoreMesh.rotation.x = Math.sin(now * 0.002) * 0.22;
@@ -3018,7 +3106,7 @@ function animate() {
     }
   }
 
-  // Reveal hidden brain-cores ONLY inside Truth-Glasses AND strictly inside camera view (depthTest:true blocks all walls!)
+  // Reveal hidden brain-cores ONLY inside Truth-Glasses AND strictly inside camera cone (ZERO raycasts -> 60 FPS; depthTest:true blocks all walls!)
   const _coreWorldPos = new THREE.Vector3();
   for (let i = redHeadCores.length - 1; i >= 0; i--) {
     const c = redHeadCores[i];
@@ -3027,7 +3115,7 @@ function animate() {
       c.visible = false;
     } else {
       c.getWorldPosition(_coreWorldPos);
-      c.visible = isInFrontOfCamera(_coreWorldPos, 34);
+      c.visible = isInCameraConeFast(_coreWorldPos, 34);
     }
   }
   if (currentAct && currentAct.hordeCoreInstMesh) {
