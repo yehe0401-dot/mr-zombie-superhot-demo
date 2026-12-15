@@ -501,9 +501,11 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
       return { x: 0, z: carMeta[c].zEnd - 2.0, label: `向前推进 · 第 ${c + 1}/10 节` };
     },
     update(dt, simTime, playerZ = 0, playerX = 0, rawDt = 0) {
-      // Train ALWAYS keeps moving forward continuously (even while standing at the rear door aiming!),
+      // Complete freeze during Right-Click Truth-Glasses / Upgrade / Settings (rawDt === 0 && dt === 0 -> ZERO lag!)
+      if (rawDt <= 0.0001 && dt <= 0.0001) return { swayRoll: 0, swayBob: 0 };
+      // During PLAY, train ALWAYS keeps moving forward continuously (even while standing at the rear door aiming!),
       // accelerating even faster when the player moves!
-      const trainDt = Math.max(dt, (rawDt || 0.016) * 0.48);
+      const trainDt = Math.max(dt, rawDt * 0.48);
       trainRunTime += trainDt;
       const swayRoll = Math.sin(trainRunTime * 1.65) * 0.007 + Math.sin(trainRunTime * 3.9) * 0.002;
       g.rotation.z = swayRoll;

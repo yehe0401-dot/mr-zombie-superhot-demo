@@ -5,8 +5,8 @@ import { NoirAudio } from './audio.js?v=80';
 import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=136';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
-import { buildAct2Street } from './acts/act2_street.js?v=147';
-import { buildAct3Train } from './acts/act3_train.js?v=150';
+import { buildAct2Street } from './acts/act2_street.js?v=148';
+import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
 // ==============================================================================
@@ -1225,6 +1225,18 @@ function spawnBulletHole(point, normal, ownerProp = null) {
 
 const shardSlabGeo = new THREE.BoxGeometry(0.24, 0.14, 0.08);
 const shardBarGeo  = new THREE.BoxGeometry(0.10, 0.42, 0.10);
+const shardMatCache = new Map();
+function getCachedShardMat(hexColor) {
+  let m = shardMatCache.get(hexColor);
+  if (!m) { m = makeCrystalMat(hexColor); shardMatCache.set(hexColor, m); }
+  return m;
+}
+function trimShards(maxCount = 72) {
+  while (shards.length > maxCount) {
+    const old = shards.shift();
+    if (old && old.mesh) scene.remove(old.mesh);
+  }
+}
 
 // Full-volume physical shatter for doors, glass, furniture & street props!
 // Samples the prop's real 3D bounding box BEFORE hiding it and bursts the entire volume into tumbling debris chunks.
@@ -1238,7 +1250,7 @@ function triggerPropVolumeShatter(dRef, impactPt) {
   const size = hasBox ? box.getSize(new THREE.Vector3()) : new THREE.Vector3(1.2, 1.5, 0.6);
   const center = hasBox ? box.getCenter(new THREE.Vector3()) : impactPt.clone();
   const vol = Math.min(24, Math.max(0.4, size.x * size.y * size.z));
-  const count = Math.min(54, Math.max(26, Math.round(24 + vol * 2.2)));
+  const count = Math.min(18, Math.max(10, Math.round(10 + vol * 0.8)));
 
   // Pick realistic debris material matching the shattered object (glass vs dark metal vs concrete/wood)
   const isGlass = dRef && (dRef.id === 'glass' || (dRef.id && dRef.id.includes('glass')));
@@ -1288,46 +1300,49 @@ function triggerPropVolumeShatter(dRef, impactPt) {
 }
 
 function triggerWeakpointShatter(origin, hexColor) {
-  const mat = makeCrystalMat(hexColor);
-  for (let i = 0; i < 24; i++) {
+  const mat = getCachedShardMat(hexColor);
+  for (let i = 0; i < 6; i++) {
     const m = new THREE.Mesh(triGeo, mat);
-    m.scale.setScalar(0.55 + Math.random() * 0.9);
+    m.scale.setScalar(0.55 + Math.random() * 0.85);
     m.position.copy(origin);
     scene.add(m);
     shards.push({
       mesh: m,
-      vel: new THREE.Vector3((Math.random() - 0.5) * 4.8, 1.0 + Math.random() * 3.0, (Math.random() - 0.5) * 4.8),
-      rot: new THREE.Vector3((Math.random() - 0.5) * 18, (Math.random() - 0.5) * 18, 0),
-      age: 0, life: 1.5 + Math.random() * 0.8, isPage: false
+      vel: new THREE.Vector3((Math.random() - 0.5) * 4.6, 1.0 + Math.random() * 2.8, (Math.random() - 0.5) * 4.6),
+      rot: new THREE.Vector3((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16, 0),
+      age: 0, life: 0.95 + Math.random() * 0.45, isPage: false
     });
   }
+  trimShards(72);
 }
 
 function triggerFullShatter(origin, hexColor) {
-  const accentMat = makeCrystalMat(hexColor);
-  for (let i = 0; i < 42; i++) {
-    const m = new THREE.Mesh(triGeo, i < 16 ? accentMat : matObsidian);
-    m.scale.setScalar(0.75 + Math.random() * 1.45);
-    m.position.copy(origin).add(new THREE.Vector3((Math.random() - 0.5) * 0.55, 0.5 + Math.random() * 1.15, (Math.random() - 0.5) * 0.4));
+  const accentMat = getCachedShardMat(hexColor);
+  // Crisp, lightweight shatter (6 crystal shards + 2 floating pages, capped at 72 global shards for locked 60 FPS in Horde Mode!)
+  for (let i = 0; i < 6; i++) {
+    const m = new THREE.Mesh(triGeo, i < 3 ? accentMat : matObsidian);
+    m.scale.setScalar(0.85 + Math.random() * 1.25);
+    m.position.copy(origin).add(new THREE.Vector3((Math.random() - 0.5) * 0.5, 0.6 + Math.random() * 1.05, (Math.random() - 0.5) * 0.4));
     scene.add(m);
     shards.push({
       mesh: m,
-      vel: new THREE.Vector3((Math.random() - 0.5) * 5.8, 1.4 + Math.random() * 4.2, (Math.random() - 0.5) * 5.8),
+      vel: new THREE.Vector3((Math.random() - 0.5) * 5.4, 1.3 + Math.random() * 3.8, (Math.random() - 0.5) * 5.4),
       rot: new THREE.Vector3((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 14, 0),
-      age: 0, life: 2.1 + Math.random() * 1.0, isPage: false
+      age: 0, life: 1.15 + Math.random() * 0.55, isPage: false
     });
   }
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 2; i++) {
     const p = new THREE.Mesh(pageGeo, pageMat);
-    p.position.copy(origin).add(new THREE.Vector3((Math.random() - 0.5) * 0.8, 0.8 + Math.random() * 0.9, (Math.random() - 0.5) * 0.6));
+    p.position.copy(origin).add(new THREE.Vector3((Math.random() - 0.5) * 0.7, 0.85 + Math.random() * 0.8, (Math.random() - 0.5) * 0.5));
     scene.add(p);
     shards.push({
       mesh: p,
-      vel: new THREE.Vector3((Math.random() - 0.5) * 1.8, 0.35 + Math.random() * 1.2, (Math.random() - 0.5) * 1.8),
+      vel: new THREE.Vector3((Math.random() - 0.5) * 1.6, 0.35 + Math.random() * 1.1, (Math.random() - 0.5) * 1.6),
       rot: new THREE.Vector3((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4, 0),
-      age: 0, life: 2.8 + Math.random() * 1.2, isPage: true
+      age: 0, life: 1.45 + Math.random() * 0.6, isPage: true
     });
   }
+  trimShards(72);
 }
 
 // ==============================================================================

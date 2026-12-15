@@ -55,10 +55,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
         minZ: z - cd * 0.46, maxZ: z + cd * 0.46
       });
     }
-    let hordeWallTime = 0;
-  let hordeUnsealed = false;
-  let hordeUnsealTime = 0;
-  return { mesh: clone, h: finalH };
+    return { mesh: clone, h: finalH };
   }
 
   function placeByHeight(fn, x, z, targetH, rotY = 0, yBase = 0, addCol = false, destructible = false) {
@@ -91,10 +88,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
         owner: dObj
       });
     }
-    let hordeWallTime = 0;
-  let hordeUnsealed = false;
-  let hordeUnsealTime = 0;
-  return { mesh: clone, h: targetH, dObj };
+    return { mesh: clone, h: targetH, dObj };
   }
 
   // 1. Ground Foundation
@@ -702,6 +696,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
   let hordeWallTime = 0;
   let hordeUnsealed = false;
   let hordeUnsealTime = 0;
+  let hordeDrawnOnce = false;
   return {
     id: 'act2_street',
     actNumber: 2,
@@ -773,10 +768,10 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     },
     isHordeUnsealed: () => hordeUnsealed,
     update(dt, simTime, playerZ = 0, playerX = 0) {
-      // Strictly obeys SUPERHOT timeScale (dt):
-      // - Sealed: anchored in place, turning & straining toward player ONLY when player moves!
-      // - Unsealed: Teardrop-profile wave with smooth 0.35x -> 1.0x acceleration + O(N) spatial-grid rigid body collision!
+      // Strictly obeys SUPERHOT timeScale (dt) & freezes 100% cleanly on Right-Click (ZERO CPU cost when paused!)
       const advDt = dt;
+      if (advDt <= 0.0001 && hordeDrawnOnce) return;
+      hordeDrawnOnce = true;
       hordeWallTime += advDt;
       if (hordeUnsealed) hordeUnsealTime += advDt;
       if (hordeInstMesh) {
