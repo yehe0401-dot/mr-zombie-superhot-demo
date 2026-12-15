@@ -5,7 +5,7 @@ import { NoirAudio } from './audio.js?v=80';
 import { CAT_WEAR, CAT_ITEM, ALL_WORDS, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=92';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=92';
-import { buildAct2Street } from './acts/act2_street.js?v=124';
+import { buildAct2Street } from './acts/act2_street.js?v=125';
 import { buildAct3Train } from './acts/act3_train.js?v=90';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 

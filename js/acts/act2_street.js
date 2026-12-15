@@ -461,12 +461,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
   const hordeTransforms = [];
   for (const gate of exitGates) {
     const perpX = -gate.dirZ, perpZ = gate.dirX;
-    // Invisible street-edge boundary so player stays on Broad Street (ZERO fences/barriers!)
-    if (gate.dirX !== 0 && gate.latSpan > 8) {
-      colliders.push({ minX: gate.x - 1.2, maxX: gate.x + 1.2, minY: 0, maxY: 3.5, minZ: gate.z - gate.latSpan * 0.52, maxZ: gate.z + gate.latSpan * 0.52 });
-    } else if (gate.dirZ !== 0) {
-      colliders.push({ minX: gate.x - gate.latSpan * 0.52, maxX: gate.x + gate.latSpan * 0.52, minY: 0, maxY: 3.5, minZ: gate.z - 1.2, maxZ: gate.z + 1.2 });
-    }
+    // ZERO invisible walls — player can freely walk into side streets & blast a path through the encroaching zombie sea!
     const faceYaw = Math.atan2(-gate.dirX, -gate.dirZ);
     // Exact advance speed so front row moves from |gate.x| (~17.5m) -> street center (0m) in exactly 30:00 (1800s)!
     const creepSpeed = (Math.abs(gate.x) > 1 ? (Math.abs(gate.x) + 1.4) : 18.0) / 1800.0;
