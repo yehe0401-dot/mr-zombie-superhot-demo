@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>丧尸先生 · SUPERHOT 极简黑曜石水晶版</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #f2f4f7; color: #111216;
+      font-family: "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    }
+    #gl-canvas { display: block; width: 100vw; height: 100vh; cursor: none; }
+
+    /* Ultra-clean Swiss Minimalist HUD (SUPERHOT aesthetic!) */
+    #hud-top {
+      position: fixed; top: 18px; right: 26px;
+      display: flex; justify-content: flex-end; align-items: flex-start;
+      pointer-events: none; z-index: 20;
+    }
+    .brand {
+      font-size: 11px; font-weight: 900; letter-spacing: 0.34em; color: #e01020;
+    }
+    .heading {
+      font-size: 22px; font-weight: 900; letter-spacing: 0.08em; color: #111216; margin-top: 2px;
+    }
+    .wave-sub {
+      font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: #555962; margin-top: 4px;
+    }
+    .level-tabs {
+      display: flex; gap: 6px; margin-top: 8px; pointer-events: auto;
+    }
+    .lvl-btn {
+      padding: 4px 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      border: 1.5px solid rgba(17,18,22,0.28); background: rgba(255,255,255,0.78);
+      color: #111216; cursor: pointer; transition: all 0.12s;
+    }
+    .lvl-btn:hover { border-color: #111216; background: #fff; }
+    .lvl-btn.active { background: #111216; color: #fff; border-color: #111216; }
+    .stats {
+      display: flex; gap: 22px; align-items: center; pointer-events: auto;
+    }
+    .stat { text-align: right; }
+    .stat-k { font-size: 10px; font-weight: 800; letter-spacing: 0.22em; color: #7a7e88; }
+    .stat-v { font-size: 26px; font-weight: 900; line-height: 1.05; color: #111216; }
+    .stat-v.red { color: #e01020; }
+
+    /* Compact Pro-FPS 4-Bar Crosshair (CS2 / Valorant style, customizable via Tab Settings!) */
+    #reticle {
+      position: fixed; left: 50%; top: 50%; width: 0; height: 0;
+      pointer-events: none; z-index: 15;
+      --ch-len: 6px; --ch-thick: 1.5px; --ch-gap: 3px; --ch-col: #111216;
+    }
+    #reticle i {
+      position: absolute; background: var(--ch-col);
+      transition: transform 0.08s ease-out, background 0.08s;
+      box-shadow: 0 0 2px rgba(255,255,255,0.65);
+    }
+    #reticle .ch-t { width: var(--ch-thick); height: var(--ch-len); left: calc(var(--ch-thick) * -0.5); bottom: var(--ch-gap); }
+    #reticle .ch-b { width: var(--ch-thick); height: var(--ch-len); left: calc(var(--ch-thick) * -0.5); top: var(--ch-gap); }
+    #reticle .ch-l { height: var(--ch-thick); width: var(--ch-len); top: calc(var(--ch-thick) * -0.5); right: var(--ch-gap); }
+    #reticle .ch-r { height: var(--ch-thick); width: var(--ch-len); top: calc(var(--ch-thick) * -0.5); left: var(--ch-gap); }
+    #reticle.locked i { background: var(--lock-col, #ff1022); box-shadow: 0 0 6px var(--lock-col, #ff1022); }
+    #reticle.locked .ch-t { transform: translateY(1.5px); }
+    #reticle.locked .ch-b { transform: translateY(-1.5px); }
+    #reticle.locked .ch-l { transform: translateX(1.5px); }
+    #reticle.locked .ch-r { transform: translateX(-1.5px); }
+    #lock-prompt {
+      position: fixed; left: 50%; top: calc(50% + 22px); transform: translateX(-50%);
+      font-size: 9px; font-weight: 900; letter-spacing: 0.22em; color: var(--lock-col, #ff1022);
+      pointer-events: none; z-index: 15; opacity: 0; transition: opacity 0.08s;
+      text-shadow: 0 1px 8px rgba(255,255,255,0.95);
+    }
+    #lock-prompt.show { opacity: 0.92; }
+
+    /* Tab Settings Overlay (Swiss Minimalist) */
+    #settings-modal {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 420px; max-width: 92vw; background: rgba(255,255,255,0.96);
+      border: 2px solid #111216; box-shadow: 0 24px 70px rgba(0,0,0,0.22);
+      padding: 24px 28px; display: none; z-index: 60; color: #111216;
+    }
+    #settings-modal.show { display: block; }
+    .set-k { font-size: 10px; font-weight: 900; letter-spacing: 0.28em; color: #e60c20; }
+    .set-h { font-size: 22px; font-weight: 900; letter-spacing: 0.08em; margin: 4px 0 18px; }
+    .set-row { display: flex; align-items: center; justify-content: space-between; margin: 12px 0; font-size: 13px; font-weight: 700; }
+    .set-row input[type="range"] { width: 170px; accent-color: #111216; cursor: pointer; }
+    .set-val { min-width: 44px; text-align: right; font-family: "Consolas", monospace; font-size: 12px; color: #444; }
+    .swatches { display: flex; gap: 8px; }
+    .swatch {
+      width: 22px; height: 22px; border: 2px solid rgba(17,18,22,0.25); cursor: pointer;
+    }
+    .swatch.active { border-color: #111216; transform: scale(1.15); }
+    .set-close {
+      margin-top: 20px; width: 100%; padding: 11px; border: none;
+      background: #111216; color: #fff; font-size: 13px; font-weight: 900;
+      letter-spacing: 0.18em; cursor: pointer;
+    }
+    .set-close:hover { background: #e60c20; }
+
+    /* M-Key Swiss Minimalist Town Map Overlay */
+    #map-modal {
+      position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.97); border: 2px solid #111216;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+      padding: 18px 22px; display: none; z-index: 62; color: #111216;
+    }
+    #map-modal.show { display: block; }
+    .map-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    .map-title { font-size: 16px; font-weight: 900; letter-spacing: 0.12em; }
+    .map-sub { font-size: 11px; font-weight: 700; color: #e60c20; letter-spacing: 0.12em; }
+    #town-map-canvas { display: block; border: 1px solid #d8dee8; background: #f4f6f9; }
+
+    /* SUPERHOT-Style Widescreen Letterbox & Giant Swiss Typography Typing */
+    #bar-top, #bar-bot {
+      position: fixed; left: 0; right: 0; height: 0; background: #0e0f12;
+      pointer-events: none; z-index: 30; transition: height 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #bar-top { top: 0; } #bar-bot { bottom: 0; }
+    body.in-bt #bar-top, body.in-bt #bar-bot { height: 42px; }
+
+    /* Multi-Pin Bullet-Imbuing Floating Input Boxes (Shared 5s Bullet Time) */
+    #pin-layer { position: fixed; inset: 0; pointer-events: none; z-index: 38; display: none; }
+    #pin-layer.show { display: block; }
+    #pin-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    #pin-cards { position: absolute; inset: 0; pointer-events: none; }
+    .pin-box {
+      position: fixed; pointer-events: auto; cursor: text;
+      transform: translateY(-50%);
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 10px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid rgba(17, 18, 22, 0.35);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      transition: border-color 0.1s, transform 0.1s, box-shadow 0.1s;
+    }
+    .pin-box.confirmed { border-color: #00b8ff; background: rgba(240, 250, 255, 0.96); }
+    .pin-box.confirmed .pin-idx { background: #00b8ff; }
+    .pin-box.active {
+      border-color: #111216;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.24);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .pin-idx {
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 11px; font-weight: 900; color: #fff; background: #111216;
+      width: 18px; height: 18px; line-height: 18px; text-align: center;
+    }
+    .pin-box.active .pin-idx { background: #e60c20; }
+    .pin-text {
+      font-family: "Helvetica Neue", "Arial Black", Impact, sans-serif;
+      font-size: 20px; font-weight: 900; letter-spacing: 0.12em;
+      color: #111216; text-transform: uppercase; min-width: 68px; min-height: 24px;
+    }
+    .pin-text.empty::after { content: "___"; color: rgba(17,18,22,0.22); }
+    .pin-box.active .pin-text::after {
+      content: "|"; color: #e60c20; animation: blinkCaret 0.7s step-end infinite;
+    }
+    .pin-box.active .pin-text.empty::after { content: "|"; color: #e60c20; }
+    @keyframes blinkCaret { 50% { opacity: 0; } }
+    #bt-timer-strip {
+      position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%);
+      display: none; align-items: center; gap: 12px; z-index: 44; pointer-events: none;
+      background: rgba(17, 18, 22, 0.84); padding: 7px 16px; border-left: 3px solid #ff1022;
+    }
+    #bt-timer-strip.show { display: flex; }
+    .bt-row {
+      display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px;
+    }
+    .bt-bar-bg { width: 240px; height: 4px; background: rgba(255, 255, 255, 0.22); }
+    #bt-bar { width: 100%; height: 100%; background: #ff1022; transition: width 0.05s linear; }
+    #bt-sec { font-size: 14px; font-weight: 900; letter-spacing: 0.12em; color: #ffffff; min-width: 44px; font-family: monospace; }
+    #bt-input { position: fixed; left: -9999px; opacity: 0; pointer-events: none; }
+
+    /* Giant SUPERHOT Impact Word Flash ("PURIFIED") */
+    #super-flash {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 112px; font-weight: 900; letter-spacing: 0.16em; color: #111216;
+      pointer-events: none; z-index: 45; opacity: 0; transition: opacity 0.12s;
+      text-transform: uppercase;
+    }
+    #super-flash.show { opacity: 0.92; }
+
+    /* Diegetic 3D Architectural Callouts (RMB Dead-Eye Multi-Lock — Zero modal box!) */
+    #callout-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 42; display: none;
+    }
+    #callout-layer.show { display: block; }
+    #callout-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    #callout-cards { position: absolute; inset: 0; pointer-events: none; }
+    .co-card {
+      position: fixed; pointer-events: none; transform: translateY(-100%);
+      padding-bottom: 8px; transition: opacity 0.14s, transform 0.14s;
+    }
+    .co-word {
+      font-family: "Helvetica Neue", "Arial Black", Impact, sans-serif;
+      font-size: 40px; font-weight: 900; letter-spacing: 0.12em; line-height: 1.0;
+      color: rgba(255, 255, 255, 0.34); text-transform: uppercase;
+      text-shadow: 0 0 20px rgba(0, 0, 0, 0.95);
+    }
+    .co-word .c-typed {
+      color: var(--accent, #ff1022);
+      text-shadow: 0 0 22px var(--accent, #ff1022);
+    }
+    .co-card.active .co-word { color: rgba(255, 255, 255, 0.62); }
+    .co-card.locked .co-word {
+      color: var(--accent, #ff1022);
+      text-shadow: 0 0 26px var(--accent, #ff1022);
+    }
+    .co-card.locked .co-meta { opacity: 0.65; }
+    .co-badge {
+      display: none; margin-left: 8px; font-size: 11px; font-weight: 900;
+      letter-spacing: 0.16em; color: #ffffff; background: var(--accent, #ff1022);
+      padding: 2px 6px; vertical-align: middle;
+    }
+    .co-card.locked .co-badge { display: inline-block; }
+    .co-meta {
+      margin-top: 5px; display: flex; align-items: baseline; gap: 10px;
+      font-size: 13px; font-weight: 700; color: #f0f4fa;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+    }
+    .co-ph { font-family: "Consolas", monospace; font-size: 12px; color: #9aa6ba; font-weight: 600; }
+    #deadeye-banner {
+      position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%);
+      font-size: 12px; font-weight: 800; letter-spacing: 0.20em;
+      color: rgba(255, 255, 255, 0.70); text-transform: uppercase;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.95);
+    }
+    /* Armed FPS Target Diamonds shown after lights turn back on! */
+    #armed-layer { position: fixed; inset: 0; pointer-events: none; z-index: 18; }
+    .armed-marker {
+      position: fixed; width: 36px; height: 36px; margin: -18px 0 0 -18px;
+      border: 2px solid var(--accent, #ff1022);
+      transform: rotate(45deg);
+      box-shadow: 0 0 16px var(--accent, #ff1022);
+      animation: armedPulse 0.6s ease-in-out infinite alternate;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .armed-marker span {
+      transform: rotate(-45deg);
+      font-family: "Arial Black", Impact, sans-serif;
+      font-size: 14px; font-weight: 900; color: #ffffff;
+      background: var(--accent, #ff1022);
+      width: 22px; height: 22px; line-height: 22px; text-align: center;
+    }
+    @keyframes armedPulse {
+      from { transform: rotate(45deg) scale(0.92); opacity: 0.78; }
+      to   { transform: rotate(45deg) scale(1.16); opacity: 1.0; }
+    }
+    /* Truth-Glasses Blackout Vision (RMB) */
+    body.in-vision #hud-top,
+    body.in-vision #hud-bottom,
+    body.in-vision #time-pill { opacity: 0.18; transition: opacity 0.15s; }
+    body.in-vision #reticle::before,
+    body.in-vision #reticle::after { background: rgba(255, 255, 255, 0.55); }
+
+    /* Bottom Strip */
+    #hud-bottom {
+      position: fixed; left: 26px; right: 26px; bottom: 18px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      pointer-events: none; z-index: 20; font-size: 12px; font-weight: 700; color: #444852;
+    }
+    .key {
+      display: inline-block; padding: 2px 7px; margin: 0 4px 0 12px;
+      background: #111216; color: #fff; font-size: 11px; font-weight: 800;
+    }
+    .key:first-child { margin-left: 0; }
+
+    /* Start Screen */
+    #start-screen {
+      position: fixed; inset: 0; background: rgba(244, 246, 249, 0.94);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 100; text-align: center; padding: 24px;
+    }
+    #start-screen.hidden { display: none; }
+    .s-tag { font-size: 12px; font-weight: 900; letter-spacing: 0.38em; color: #e60c20; }
+    .s-title { font-size: 62px; font-weight: 900; letter-spacing: 0.12em; color: #111216; margin: 10px 0 14px; }
+    .s-desc { max-width: 520px; font-size: 15px; line-height: 1.85; color: #444852; margin-bottom: 28px; }
+    #start-btn {
+      background: #111216; color: #fff; border: none; padding: 15px 44px;
+      font-size: 16px; font-weight: 900; letter-spacing: 0.22em; cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+    #start-btn:hover { background: #e60c20; transform: scale(1.03); }
+    #time-pill {
+      position: fixed; left: 50%; top: 22px; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 8px; pointer-events: none; z-index: 22;
+      font-size: 10px; font-weight: 900; letter-spacing: 0.24em; color: #111216;
+    }
+    .time-track { width: 88px; height: 3px; background: rgba(17,18,22,0.14); overflow: hidden; }
+    #time-fill { width: 8%; height: 100%; background: #00b8ff; transition: width 0.06s linear; }
+    body.dim-scene .stat-v, body.dim-scene .stat-val, body.dim-scene #time-label { color: #e8eef7; }
+    body.dim-scene .stat-v.red { color: #ff2a3a; }
+    body.dim-scene .stat-k { color: rgba(215, 226, 242, 0.58); }
+    body.dim-scene #reticle .ch-bar, body.dim-scene #reticle .ch-dot { background: #e8eef7; box-shadow: 0 0 3px rgba(0,0,0,0.85); }
+
+    /* Seamless Act Transition Curtain */
+    #act-transition {
+      position: fixed; inset: 0; z-index: 45;
+      background: #0d111a; color: #f4f6f9;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+    }
+    #act-transition.show { opacity: 1; pointer-events: auto; }
+    #act-trans-title { font-size: 36px; font-weight: 900; letter-spacing: 5px; }
+    #act-trans-sub { font-size: 13px; color: #9ab0cc; letter-spacing: 3px; margin-top: 12px; }
+
+    /* Full Demo Victory & Vocabulary Settlement Modal */
+    #settlement-modal {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(13, 17, 26, 0.88); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+    }
+    #settlement-modal.show { display: flex; }
+    .settle-card {
+      width: 520px; max-width: 92vw; background: #f8fafc; color: #111216;
+      padding: 28px 32px; border: 2px solid #111216; box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+    }
+    .settle-tag { font-size: 11px; letter-spacing: 3px; color: #00a855; font-weight: 800; }
+    .settle-title { font-size: 28px; font-weight: 900; margin: 6px 0 18px; letter-spacing: 2px; }
+    .settle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+    .settle-box { background: #edf1f7; padding: 10px 12px; border-left: 3px solid #111216; }
+    .settle-k { font-size: 10px; color: #647084; letter-spacing: 1px; }
+    .settle-v { font-size: 19px; font-weight: 900; margin-top: 2px; }
+    .settle-review-h { font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: #3a4252; margin-bottom: 8px; border-bottom: 1px solid #d7dfe9; padding-bottom: 5px; }
+    .miss-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #e2e7f0; font-size: 12px; }
+    .miss-w { font-weight: 900; min-width: 82px; letter-spacing: 1px; }
+    .miss-ph { color: #6c7789; font-family: monospace; min-width: 86px; }
+    .miss-cn { color: #1e2430; flex: 1; }
+    .miss-cnt { color: #ff1022; font-weight: 700; font-size: 11px; }
+    #settle-replay {
+      margin-top: 18px; width: 100%; padding: 12px; background: #111216; color: #ffffff;
+      border: none; font-size: 13px; font-weight: 800; letter-spacing: 3px; cursor: pointer;
+    }
+    #settle-replay:hover { background: #ff1022; }
+
+    /* Urgent 30:00 Train Departure Countdown HUD (Act 2 Street Horde) */
+    #train-countdown-hud {
+      position: fixed; top: 38px; left: 50%; transform: translateX(-50%);
+      z-index: 28; display: none; align-items: center; gap: 12px;
+      background: rgba(17, 18, 22, 0.88); color: #f8fafc;
+      padding: 6px 18px; border-left: 4px solid #ff1022;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22); pointer-events: none;
+    }
+    #train-countdown-hud.show { display: flex; }
+    #train-countdown-banner { font-size: 13px; font-weight: 800; letter-spacing: 2px; color: #ff3a48; }
+    #train-countdown-clock { font-size: 17px; font-weight: 900; font-family: monospace; letter-spacing: 2px; color: #ffffff; }
+
+    /* Top-Left Circular Guiding Radar Minimap */
+    #minimap-wrap {
+      position: fixed; top: 16px; left: 20px; z-index: 26;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      pointer-events: none;
+    }
+    #minimap-canvas { width: 112px; height: 112px; border-radius: 50%; box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
+    #minimap-label {
+      font-size: 10px; font-weight: 800; letter-spacing: 1.2px;
+      color: #111216; background: rgba(255,255,255,0.82); padding: 2px 8px;
+      border-left: 2.5px solid #00d66b;
+    }
+    /* Crisp AAA FPS Crosshair Hitmarker (white X on body hit, crimson snap X on headshot — zero center-screen text clutter!) */
+    #hitmarker {
+      position: fixed; left: 50%; top: 50%; width: 24px; height: 24px;
+      transform: translate(-50%, -50%) scale(0.75);
+      pointer-events: none; z-index: 32; opacity: 0;
+      transition: opacity 0.14s ease-out, transform 0.14s ease-out;
+    }
+    #hitmarker.show { opacity: 1; transform: translate(-50%, -50%) scale(1.0); }
+    #hitmarker.crit { transform: translate(-50%, -50%) scale(1.25); }
+    #hitmarker i {
+      position: absolute; width: 7px; height: 2px; background: #ffffff;
+      box-shadow: 0 0 3px rgba(0,0,0,0.85); left: 50%; top: 50%;
+    }
+    #hitmarker.crit i { background: #ff1a2c; height: 2.4px; width: 9px; box-shadow: 0 0 8px rgba(255,26,44,0.85); }
+    #hitmarker i:nth-child(1) { transform: translate(-115%, -115%) rotate(45deg); }
+    #hitmarker i:nth-child(2) { transform: translate(15%, -115%) rotate(-45deg); }
+    #hitmarker i:nth-child(3) { transform: translate(-115%, 15%) rotate(-45deg); }
+    #hitmarker i:nth-child(4) { transform: translate(15%, 15%) rotate(45deg); }
+
+    .cap-section { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e4e6ec; }
+    .cap-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; color: #111216; margin-bottom: 8px; }
+    #captured-words-list {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      max-height: 132px; overflow-y: auto; padding-right: 4px;
+    }
+    .cap-chip { background: #f1f5f9; padding: 5px 8px; border-left: 3px solid #00b8ff; }
+    .cap-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .cap-w { font-size: 12px; font-weight: 900; letter-spacing: 0.06em; }
+    .cap-cnt { font-size: 10px; font-weight: 800; color: #64748b; }
+    .cap-meta { font-size: 10px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    body.dim-scene #minimap-label { color: #e8eef7; background: rgba(14,18,28,0.82); }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+  <div id="reticle"><i class="ch-t"></i><i class="ch-b"></i><i class="ch-l"></i><i class="ch-r"></i></div>
+  <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+  <div id="bar-top"></div>
+  <div id="bar-bot"></div>
+  <div id="super-flash">PURIFIED</div>
+
+  <div id="time-pill">
+    <span id="time-label">TIME SLOW</span>
+    <div class="time-track"><div id="time-fill"></div></div>
+  </div>
+
+  <div id="minimap-wrap">
+    <canvas id="minimap-canvas" width="140" height="140"></canvas>
+    <div id="minimap-label">消灭门外2只丧尸</div>
+  </div>
+
+  <div id="train-countdown-hud">
+    <span id="train-countdown-banner">在列车启动之前消灭他们</span>
+    <span id="train-countdown-clock">30:00</span>
+  </div>
+
+  <div id="hud-top">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-k" id="stat-cycle-k">CYCLE 1 · 1词/只</div>
+        <div class="stat-v" id="stat-wave">1 / 7</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">PURIFIED</div>
+        <div class="stat-v red" id="stat-kills">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">FAITH</div>
+        <div class="stat-v" id="stat-hp">5</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pin-layer">
+    <svg id="pin-svg"></svg>
+    <div id="pin-cards"></div>
+  </div>
+  <div id="bt-timer-strip">
+    <div class="bt-bar-bg"><div id="bt-bar"></div></div>
+    <span id="bt-sec">5.0s</span>
+  </div>
+  <input id="bt-input" type="text" autocomplete="off" spellcheck="false" />
+
+  <div id="armed-layer"></div>
+  <div id="callout-layer">
+    <svg id="callout-svg"></svg>
+    <div id="callout-cards"></div>
+  </div>
+
+  <div id="settings-modal">
+    <div class="set-k">SETTINGS · TAB 开关设置</div>
+    <div class="set-h">操作与准心设置</div>
+    <div class="set-row">
+      <span>鼠标灵敏度</span>
+      <input id="set-sens" type="range" min="0.2" max="2.0" step="0.1" value="0.6" />
+      <span class="set-val" id="val-sens">0.6x</span>
+    </div>
+    <div class="set-row">
+      <span>准心大小</span>
+      <input id="set-ch-len" type="range" min="3" max="14" step="1" value="6" />
+      <span class="set-val" id="val-ch-len">6px</span>
+    </div>
+    <div class="set-row">
+      <span>准心粗细</span>
+      <input id="set-ch-thick" type="range" min="1" max="3" step="0.5" value="1.5" />
+      <span class="set-val" id="val-ch-thick">1.5px</span>
+    </div>
+    <div class="set-row">
+      <span>准心间隙</span>
+      <input id="set-ch-gap" type="range" min="0" max="8" step="1" value="3" />
+      <span class="set-val" id="val-ch-gap">3px</span>
+    </div>
+    <div class="set-row">
+      <span>准心颜色</span>
+      <div class="swatches" id="ch-swatches">
+        <div class="swatch active" data-col="#111216" style="background:#111216"></div>
+        <div class="swatch" data-col="#00b8ff" style="background:#00b8ff"></div>
+        <div class="swatch" data-col="#ff1022" style="background:#ff1022"></div>
+        <div class="swatch" data-col="#00d66b" style="background:#00d66b"></div>
+        <div class="swatch" data-col="#ffffff" style="background:#ffffff"></div>
+      </div>
+    </div>
+    <div class="set-row">
+      <span>当前难度</span>
+      <div class="level-tabs" style="margin-top:0;flex-wrap:wrap;justify-content:flex-end">
+        <button class="lvl-btn" data-diff="diff0">难度：0（无核心/禁车站）</button>
+        <button class="lvl-btn active" data-diff="primary">难度：小学（全词/单核）</button>
+        <button class="lvl-btn" data-diff="highschool">难度：高中（半词/双核）</button>
+        <button class="lvl-btn" data-diff="college">难度：大学（盲拼/三核）</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <span>切换章节</span>
+      <div class="level-tabs" style="margin-top:0;flex-wrap:wrap;justify-content:flex-end">
+        <button class="lvl-btn active" data-act="act1_hospital">一·医院</button>
+        <button class="lvl-btn" data-act="act2_street">二·暮色街区</button>
+        <button class="lvl-btn" data-act="act3_train">三·10节夜行列车</button>
+        <button class="lvl-btn" data-act="bonus_cathedral">奖励·圣堂</button>
+      </div>
+    </div>
+    <div class="cap-section">
+      <div class="cap-head">
+        <span>已获得单词 · 灵魂抽离词典</span>
+        <span id="captured-words-count" style="color:#ff1022">0 / 24 词</span>
+      </div>
+      <div id="captured-words-list"></div>
+    </div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid #e4e6ec;font-size:11px;line-height:1.85;color:#555962;">
+      <b>操作说明</b>：WASD 移动 ｜ Space 跳跃 ｜ C/Ctrl 下蹲掩体 ｜ <b>Shift 加速无敌冲刺</b> ｜ <b>E 检视左轮/转弹巢</b><br />
+      <b>左键</b>：纯实时开枪(杂兵爆头1枪/打身5枪、门窗2枪碎、核心丧尸仅击退不击杀) ｜ <b>右键</b>：真理眼镜拼词狙杀核心丧尸
+    </div>
+    <button class="set-close" id="settings-close">继续游戏 (TAB)</button>
+  </div>
+
+  <div id="act-transition">
+    <div id="act-trans-title">第二幕 · 暮色美式街区</div>
+    <div id="act-trans-sub">突破医院大门 · 穿越街区前往圣殿车站</div>
+  </div>
+
+  <div id="settlement-modal">
+    <div class="settle-card">
+      <div class="settle-tag">VERTICAL SLICE CLEARED · 三幕通关</div>
+      <div class="settle-title">圣殿夜行车净化完成</div>
+      <div class="settle-grid">
+        <div class="settle-box"><div class="settle-k">总净化数</div><div class="settle-v" id="settle-kills">0</div></div>
+        <div class="settle-box"><div class="settle-k">拼词准确率</div><div class="settle-v" id="settle-acc">100%</div></div>
+        <div class="settle-box"><div class="settle-k">最高齐射连击</div><div class="settle-v" id="settle-volley">0 连击</div></div>
+        <div class="settle-box"><div class="settle-k">通关耗时</div><div class="settle-v" id="settle-time">0:00</div></div>
+        <div class="settle-box" style="grid-column:span 2"><div class="settle-k">本局掌握实景词</div><div class="settle-v" id="settle-mastered">0 / 24 词</div></div>
+      </div>
+      <div class="settle-review-h">本局错词 / 复盘清单</div>
+      <div id="settle-missed-list"></div>
+      <button id="settle-replay">重新挑战三幕 Demo</button>
+    </div>
+  </div>
+
+  <div id="start-screen">
+    <div class="s-tag">MR. ZOMBIE · 3-ACT VERTICAL SLICE DEMO</div>
+    <div class="s-title">丧尸先生</div>
+    <div class="s-desc">
+      <strong>第一幕·圣犹大医院 → 第二幕·暮色美式街区 → 第三幕·10节夜行圣殿列车</strong><br />
+      100% 所见即所背（24 词独立 3D 水晶建模）：<b>左键</b>进入 5 秒子弹时间拼词净化弱点，<b>点按滚轮</b>实弹击退打断/轰门，<b>右键</b>真理眼镜查音标与释义。
+    </div>
+    <button id="start-btn">START · 开启三幕突围 Demo</button>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./js/main.js?v=107"></script>
+</body>
+</html>

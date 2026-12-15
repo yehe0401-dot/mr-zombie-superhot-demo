@@ -1,0 +1,3002 @@
+[
+  {
+    "word": "animal",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "ant",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "bat",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "bear",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "bee",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "bird",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "butterfly",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "cat",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "chicken",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "cow",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "crab",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "deer",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "dinosaur",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "dog",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "dolphin",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "duck",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "eagle",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "elephant",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "fish",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "fox",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "frog",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "giraffe",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "goat",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "goose",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "horse",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "jellyfish",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "kitten",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "lion",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "lobster",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "monkey",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "mouse",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "octopus",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "owl",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "oyster",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "panda",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "parrot",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "penguin",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "pet",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "pig",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "puppy",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "rabbit",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "seahorse",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "seal",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "shark",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "sheep",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "snail",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "snake",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "squid",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "squirrel",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "starfish",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "tiger",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "turtle",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "whale",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "wolf",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "zebra",
+    "topic": "动物与生物",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 动物与生物",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "apple",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "banana",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "bread",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "breakfast",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "cake",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "carrot",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "cheese",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "chocolate",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "coconut",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "cookie",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "corn",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "cucumber",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "dinner",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "egg",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "food",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "fruit",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "grape",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "honey",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "juice",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "lemon",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "lunch",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "mango",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "milk",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "mushroom",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "onion",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "orange",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "peach",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "pear",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "pineapple",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "pizza",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "potato",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "rice",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "sandwich",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "snack",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "soup",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "strawberry",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "sweet",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "tea",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "tomato",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "vegetable",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "watermelon",
+    "topic": "食物与饮料",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 食物与饮料",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "air",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "bamboo",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "bark",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "beach",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "branch",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "bush",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "cave",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "clay",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "coral",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "crystal",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "earth",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "fire",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "flower",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "forest",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "garden",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "gold",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "grass",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "ground",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "hill",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "hole",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "ice",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "island",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "lake",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "land",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "leaf",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "moon",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "mountain",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "ocean",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "palm",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "pebble",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "plant",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "pond",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "rain",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "reef",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "river",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "rock",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "root",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "rose",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "sand",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "sea",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "seed",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "shell",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "sky",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "snow",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "soil",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "space",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "star",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "stone",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "sun",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "sunflower",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "tree",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "water",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "waterfall",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "wave",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "weather",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "wind",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "wood",
+    "topic": "植物与自然",
+    "tag": "自然/植物",
+    "cn": "[自然/植物] 植物与自然",
+    "color": 54891,
+    "hex": "#00d66b",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "bed",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "bell",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "blanket",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "board",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "bottle",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "bowl",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "box",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "brush",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "cabinet",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "candle",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "carpet",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "chair",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "clock",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "cup",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "cupboard",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "curtain",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "desk",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "door",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "drawer",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "floor",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "fork",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "glass",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "kitchen",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "knife",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "lantern",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "mirror",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "pillow",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "plate",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "room",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "rope",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "rug",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "scissors",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "shelf",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "sink",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "sofa",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "spoon",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "table",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "vase",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "wall",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "window",
+    "topic": "家具与家居",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 家具与家居",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "area",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "barn",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "bedroom",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "bridge",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "castle",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "city",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "classroom",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "country",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "dock",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "farm",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "fence",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "gate",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "greenhouse",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "harbor",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "home",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "house",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "hut",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "lighthouse",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "museum",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "office",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "park",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "pier",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "place",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "restaurant",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "road",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "school",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "shop",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "station",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "store",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "street",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "tower",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "town",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "village",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "windmill",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "workshop",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "zoo",
+    "topic": "建筑与地点",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 建筑与地点",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "anchor",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "bag",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "bait",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "ball",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "barrel",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "bike",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "boat",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "book",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "bucket",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "bus",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "camera",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "car",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "card",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "chest",
+    "topic": "工具与交通",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 工具与交通",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "compass",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "computer",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "crayon",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "doll",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "drum",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "flashcard",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "gun",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "hammer",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "hook",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "kite",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "machine",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "map",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "model",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "net",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "newspaper",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "note",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "oar",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "paddle",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "paper",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "pen",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "pencil",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "phone",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "photo",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "picture",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "plane",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "robot",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "rod",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "ship",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "shovel",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "hat"
+  },
+  {
+    "word": "sign",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "stick",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "surfboard",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "teddy",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "telescope",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "tire",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "toy",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "train",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "truck",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "RARM",
+    "id": "bag"
+  },
+  {
+    "word": "video",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "WAIST",
+    "id": "belt"
+  },
+  {
+    "word": "wheel",
+    "topic": "工具与交通",
+    "tag": "器物/场景",
+    "cn": "[器物/场景] 工具与交通",
+    "color": 47359,
+    "hex": "#00b8ff",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "arm",
+    "topic": "服饰与身体",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 服饰与身体",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "LARM",
+    "id": "watch"
+  },
+  {
+    "word": "backpack",
+    "topic": "服饰与身体",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 服饰与身体",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "body",
+    "topic": "服饰与身体",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 服饰与身体",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "key"
+  },
+  {
+    "word": "bone",
+    "topic": "服饰与身体",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 服饰与身体",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "boot",
+    "topic": "服饰与身体",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 服饰与身体",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "clothes",
+    "topic": "服饰与身体",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 服饰与身体",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "CHEST",
+    "id": "heart"
+  },
+  {
+    "word": "coat",
+    "topic": "服饰与身体",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 服饰与身体",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "CHEST",
+    "id": "tie"
+  },
+  {
+    "word": "dress",
+    "topic": "服饰与身体",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 服饰与身体",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "ear",
+    "topic": "服饰与身体",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 服饰与身体",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "eye",
+    "topic": "服饰与身体",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 服饰与身体",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "face",
+    "topic": "服饰与身体",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 服饰与身体",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FACE",
+    "id": "eye"
+  },
+  {
+    "word": "finger",
+    "topic": "服饰与身体",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 服饰与身体",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "foot",
+    "topic": "服饰与身体",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 服饰与身体",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "FOOT",
+    "id": "shoe"
+  },
+  {
+    "word": "glove",
+    "topic": "服饰与身体",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 服饰与身体",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "LARM",
+    "id": "book"
+  },
+  {
+    "word": "hair",
+    "topic": "服饰与身体",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 服饰与身体",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "HEAD",
+    "id": "crown"
+  },
+  {
+    "word": "hand",
+    "topic": "服饰与身体",
+    "tag": "人体/生命",
+    "cn": "[人体/生命] 服饰与身体",
+    "color": 16715810,
+    "hex": "#ff1022",
+    "slot": "RARM",
+    "id": "hand"
+  },
+  {
+    "word": "hat",
+    "topic": "服饰与身体",
+    "tag": "服饰/饮食",
+    "cn": "[服饰/饮食] 服饰与身体",
+    "color": 16756736,
+    "hex": "#ffb000",
+    "slot": "HEAD",
+    "id": "hat"
+  }
+]

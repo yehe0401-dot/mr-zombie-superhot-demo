@@ -1,0 +1,2 @@
+@echo off
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$dir = Split-Path -Parent '%~f0'; $port = 4174; $busy = (Test-NetConnection -ComputerName 127.0.0.1 -Port $port -WarningAction SilentlyContinue).TcpTestSucceeded; if (-not $busy) { Start-Process -FilePath python -ArgumentList '-m','http.server',$port,'--bind','127.0.0.1','--directory',$dir -WindowStyle Minimized; Start-Sleep -Milliseconds 600 }; Start-Process ('http://127.0.0.1:' + $port)"
