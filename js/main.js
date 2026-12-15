@@ -1631,12 +1631,12 @@ function openDict(fromBullet = false) {
   dictFromBullet = fromBullet;
   dictTypedStr = '';
   mode = 'DICT';
-  // 3.0s Frozen Truth-Glasses Bullet-Time window where ALL 4 displayed words can be typed sequentially!
+  // 5.0s Frozen Truth-Glasses Bullet-Time window where ALL 4 locked-slot words can be typed sequentially (4 -> 3 -> 2 -> 1)!
   if (!fromBullet) {
-    btDur = 3.0;
-    btRem = 3.0;
+    btDur = 5.0;
+    btRem = 5.0;
     if (btBar) btBar.style.width = '100%';
-    if (btSec) btSec.textContent = '3.0s';
+    if (btSec) btSec.textContent = '5.0s';
     btTimerStrip?.classList.add('show');
     audio.playBulletTimeEnter();
   }
