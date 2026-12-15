@@ -1754,13 +1754,8 @@ function fireInstantDictSnipe(entry) {
     updateHud();
   });
 
-  // Stay in 10s Truth-Glasses if there are still remaining words among the 4 AND timer > 0!
-  if (deadEyeItems.length > 0 && btRem > 0.05) {
-    updateDictTypingVisuals();
-    updateCalloutGeometry();
-  } else {
-    exitDictOnly();
-  }
+  // Immediately exit Truth-Glasses after sniping 1 word -> press Right-Click again to inspect the next core!
+  exitDictOnly();
 }
 
 function exitDictOnly() {
