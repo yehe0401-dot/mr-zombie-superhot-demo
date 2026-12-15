@@ -39,12 +39,15 @@
     .lvl-btn:hover { border-color: #111216; background: #fff; }
     .lvl-btn.active { background: #111216; color: #fff; border-color: #111216; }
     .stats {
-      display: flex; gap: 22px; align-items: center; pointer-events: auto;
+      display: flex; gap: 26px; align-items: center; pointer-events: auto;
+      background: rgba(10, 14, 22, 0.80); padding: 10px 20px;
+      border-bottom: 2.5px solid #ff1022; backdrop-filter: blur(6px);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.35);
     }
     .stat { text-align: right; }
-    .stat-k { font-size: 10px; font-weight: 800; letter-spacing: 0.22em; color: #7a7e88; }
-    .stat-v { font-size: 26px; font-weight: 900; line-height: 1.05; color: #111216; }
-    .stat-v.red { color: #e01020; }
+    .stat-k { font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: #cbd5e1; }
+    .stat-v { font-size: 30px; font-weight: 900; line-height: 1.08; color: #ffffff; }
+    .stat-v.red { color: #ff2b3e; }
 
     /* Compact Pro-FPS 4-Bar Crosshair (CS2 / Valorant style, customizable via Tab Settings!) */
     #reticle {
@@ -351,14 +354,14 @@
     /* Top-Left Circular Guiding Radar Minimap */
     #minimap-wrap {
       position: fixed; top: 16px; left: 20px; z-index: 26;
-      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
       pointer-events: none;
     }
-    #minimap-canvas { width: 112px; height: 112px; border-radius: 50%; box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
+    #minimap-canvas { width: 152px; height: 152px; border-radius: 50%; box-shadow: 0 8px 26px rgba(0,0,0,0.38); }
     #minimap-label {
-      font-size: 10px; font-weight: 800; letter-spacing: 1.2px;
-      color: #111216; background: rgba(255,255,255,0.82); padding: 2px 8px;
-      border-left: 2.5px solid #00d66b;
+      font-size: 14px; font-weight: 900; letter-spacing: 1.2px;
+      color: #ffffff; background: rgba(10, 16, 24, 0.90); padding: 5px 12px;
+      border-left: 4px solid #00e676; box-shadow: 0 4px 16px rgba(0,0,0,0.32);
     }
     /* Crisp AAA FPS Crosshair Hitmarker (white X on body hit, crimson snap X on headshot — zero center-screen text clutter!) */
     #hitmarker {
@@ -482,7 +485,7 @@
   </div>
 
   <div id="minimap-wrap">
-    <canvas id="minimap-canvas" width="140" height="140"></canvas>
+    <canvas id="minimap-canvas" width="180" height="180"></canvas>
     <div id="minimap-label">消灭门外2只丧尸</div>
   </div>
 
@@ -738,6 +741,6 @@
       }
     }
   </script>
-  <script type="module" src="./js/main.js?v=161"></script>
+  <script type="module" src="./js/main.js?v=162"></script>
 </body>
 </html>

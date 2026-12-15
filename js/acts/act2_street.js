@@ -645,6 +645,45 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     }
   ];
 
+  // Illuminated Neon-Green Ground Guiding Chevron Arrows down Broad Street -> Union Station ("登上列车"!)
+  const groundArrowGroup = new THREE.Group();
+  const arrowCanvas = document.createElement('canvas');
+  arrowCanvas.width = 256; arrowCanvas.height = 256;
+  const actx = arrowCanvas.getContext('2d');
+  actx.clearRect(0, 0, 256, 256);
+  actx.shadowColor = '#00ff7f';
+  actx.shadowBlur = 22;
+  actx.fillStyle = 'rgba(0, 255, 127, 0.90)';
+  for (const dy of [0, 88]) {
+    actx.beginPath();
+    actx.moveTo(128, 22 + dy);
+    actx.lineTo(222, 108 + dy);
+    actx.lineTo(188, 108 + dy);
+    actx.lineTo(128, 54 + dy);
+    actx.lineTo(68, 108 + dy);
+    actx.lineTo(34, 108 + dy);
+    actx.closePath();
+    actx.fill();
+  }
+  const groundArrowTex = new THREE.CanvasTexture(arrowCanvas);
+  groundArrowTex.colorSpace = THREE.SRGBColorSpace;
+  const groundArrowMats = [];
+  const arrowGeo = new THREE.PlaneGeometry(3.0, 3.0);
+  for (let az = 36; az >= -36; az -= 8) {
+    const aMat = new THREE.MeshBasicMaterial({
+      map: groundArrowTex, transparent: true, opacity: 0.92,
+      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4
+    });
+    const am = new THREE.Mesh(arrowGeo, aMat);
+    am.rotation.x = -Math.PI * 0.5; // Flat on asphalt, pointing straight toward -Z (Union Station!)
+    am.position.set(0, 0.055, az);
+    am.raycast = () => {};
+    groundArrowGroup.add(am);
+    groundArrowMats.push(aMat);
+  }
+  groundArrowGroup.visible = false;
+  g.add(groundArrowGroup);
+
   let exitUnlocked = false;
   function unlockExit() {
     exitUnlocked = true;
@@ -652,12 +691,14 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     stationGate.dObj.lockedUntilBossDead = false;
     exitBar.material = M.openGrn;
     beacon.material.color.setHex(0x00d66b);
+    groundArrowGroup.visible = true;
   }
 
   function resetAct() {
     exitUnlocked = false;
     hordeUnsealed = false;
     hordeWallTime = 0;
+    groundArrowGroup.visible = false;
     exitOwner.broken = false;
     stationGate.dObj.lockedUntilBossDead = true;
     exitBar.material = M.lockRed;
@@ -734,7 +775,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     },
     getObjectivePos(pos) {
       // Once the endless street horde is unsealed, guide the player straight to Union Station to board the moving train!
-      if (hordeUnsealed) return { x: 0.0, z: -46.8, label: '杀出尸海 · 冲向圣殿列车！' };
+      if (hordeUnsealed) return { x: 0.0, z: -46.8, label: '顺着绿色箭头 · 登上圣殿列车！', isTrainTarget: true };
       // Guide to nearest still-sealed building door, then Station Dual-Core Boss, then Station Gate!
       let nearest = null, bestD = 999;
       for (const bd of breachDoors) {
@@ -745,7 +786,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       }
       if (nearest) return { x: nearest.worldPos.x, z: nearest.worldPos.z, label: '破门放出建筑尸群' };
       if (!encounters[1].cleared) return { x: 0.0, z: -39.5, label: '击败站前双核心丧尸' };
-      return { x: 0.0, z: -46.8, label: '破门进入圣殿列车' };
+      return { x: 0.0, z: -46.8, label: '顺着绿色箭头 · 登上圣殿列车！', isTrainTarget: true };
     },
     checkExitReached(pos) {
       return exitUnlocked && Math.abs(pos.x) < 4.5 && pos.z < -45.5;
@@ -768,6 +809,13 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     },
     isHordeUnsealed: () => hordeUnsealed,
     update(dt, simTime, playerZ = 0, playerX = 0) {
+      // Flowing neon-green ground chevron pulse pointing toward Union Station!
+      if (groundArrowGroup.visible) {
+        const pulseT = performance.now() * 0.0055;
+        for (let k = 0; k < groundArrowMats.length; k++) {
+          groundArrowMats[k].opacity = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(pulseT - k * 0.75));
+        }
+      }
       // Strictly obeys SUPERHOT timeScale (dt) & freezes 100% cleanly on Right-Click (ZERO CPU cost when paused!)
       const advDt = dt;
       if (advDt <= 0.0001 && hordeDrawnOnce) return;

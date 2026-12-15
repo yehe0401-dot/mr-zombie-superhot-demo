@@ -5,7 +5,7 @@ import { NoirAudio } from './audio.js?v=80';
 import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=136';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
-import { buildAct2Street } from './acts/act2_street.js?v=148';
+import { buildAct2Street } from './acts/act2_street.js?v=149';
 import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
@@ -961,6 +961,21 @@ function selectDifficultyAndLaunch(diffId, launchDelayMs = 340) {
     const firstEnc = currentAct && currentAct.checkEncounterTrigger(baseCamPos);
     if (firstEnc) spawnEncounter(firstEnc);
   }, launchDelayMs);
+}
+
+function returnToRoom204OnDeath() {
+  kills = 0; maxHp = 20; hp = 20;
+  hpUpgradeLevel = 0; multiShotLevel = 0; dictTimeLevel = 0; dictSmiteLevel = 0;
+  skillPoints = 0; nextHealKills = 50; nextUpgradeKills = 50; hordeDictCharge = 0;
+  if (window._resetStagedPts) window._resetStagedPts();
+  upgradeModal?.classList.remove('show');
+  exitDictOnly();
+  renderSkillTreeUI();
+  loadAct('act1_hospital', false);
+  const firstEnc = currentAct && currentAct.checkEncounterTrigger(baseCamPos);
+  if (firstEnc) spawnEncounter(firstEnc);
+  updateHud();
+  flashWord('信仰归零 · 返回 204 病房', '#ff1022');
 }
 
 function launchHordeModeDirectly(launchDelayMs = 720) {
@@ -2384,7 +2399,7 @@ window.addEventListener('mousedown', (e) => {
   if (!started || mode === 'SETTINGS' || mode === 'TRANSITION' || mode === 'UPGRADE') return;
   if (e.target && e.target.closest && (e.target.closest('#settings-modal') || e.target.closest('#settlement-modal') || e.target.closest('#upgrade-modal'))) return;
   audio.init();
-  if (mode === 'GAMEOVER') { loadAct(currentAct.id, false); hp = maxHp; updateHud(); return; }
+  if (mode === 'GAMEOVER') { returnToRoom204OnDeath(); return; }
   if (mode === 'VICTORY') return;
   if (mode === 'DICT') {
     if (e.button === 2) { exitDictOnly(); return; }
@@ -2682,22 +2697,41 @@ function drawCircularMinimap() {
       const op = toRadar(obj.x, obj.z);
       const vx = op.x - cx, vy = op.y - cy;
       const d = Math.hypot(vx, vy);
-      const clampedD = Math.min(d, R - 7);
+      const isTrainGoal = !!obj.isTrainTarget;
+      const clampedD = Math.min(d, R - (isTrainGoal ? 13 : 8));
       const tx = d > 1 ? cx + (vx / d) * clampedD : cx;
       const ty = d > 1 ? cy + (vy / d) * clampedD : cy;
 
-      // Dashed guide line from player center -> objective beacon
+      // Dashed guide line from player center -> objective beacon (bold neon-green for Train target!)
       ctx.save();
-      ctx.strokeStyle = 'rgba(0, 214, 107, 0.55)';
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = isTrainGoal ? 'rgba(0, 238, 118, 0.92)' : 'rgba(0, 214, 107, 0.62)';
+      ctx.lineWidth = isTrainGoal ? 3.2 : 1.8;
+      ctx.setLineDash(isTrainGoal ? [5, 4] : [3, 3]);
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, ty); ctx.stroke();
       ctx.restore();
 
-      // Bright Emerald Objective Beacon
-      ctx.beginPath(); ctx.arc(tx, ty, 5.2, 0, Math.PI * 2);
-      ctx.fillStyle = '#00d66b'; ctx.fill();
-      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+      if (isTrainGoal) {
+        // Heavy pulsing neon-green radar ping ring + large bright emerald Train Beacon + "列车" label!
+        const ping = ((performance.now() * 0.0016) % 1.0);
+        ctx.beginPath(); ctx.arc(tx, ty, 7 + ping * 14, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(0, 238, 118, ${(1 - ping) * 0.92})`;
+        ctx.lineWidth = 2.6; ctx.stroke();
+
+        ctx.beginPath(); ctx.arc(tx, ty, 9.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#00e676'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.stroke();
+
+        ctx.font = '900 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#051a0e';
+        ctx.fillText('车', tx, ty + 0.5);
+      } else {
+        // Bright Emerald Objective Beacon
+        ctx.beginPath(); ctx.arc(tx, ty, 6.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#00d66b'; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.8; ctx.stroke();
+      }
     }
   }
 
@@ -2921,7 +2955,7 @@ function animate() {
           iFrameTimer = 0.75;
           flashAmt = 0.75;
           audio.playMundaneShot();
-          if (hp <= 0) { mode = 'GAMEOVER'; flashWord('被尸海吞没 · 点击重试', '#ff1022'); }
+          if (hp <= 0) { returnToRoom204OnDeath(); break; }
         }
       }
     }
@@ -3030,7 +3064,7 @@ function animate() {
         flashAmt = 0.85; audio.playMundaneShot();
         z.root.position.addScaledVector(toP.divideScalar(dist), -1.8);
         triggerZombieStagger(z);
-        if (hp <= 0) { mode = 'GAMEOVER'; flashWord('信仰归零 · 点击重试', '#ff1022'); }
+        if (hp <= 0) { returnToRoom204OnDeath(); break; }
       }
     }
   }
