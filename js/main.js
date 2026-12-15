@@ -186,11 +186,7 @@ let hordeDictCharge = 0; // Horde Mode RMB charge: fills 0 -> 50 ONLY via normal
 
 function addHordeCharge(amount = 1) {
   if (!isHordeModeActive() || mode !== 'PLAY') return;
-  const wasReady = hordeDictCharge >= HORDE_DICT_CHARGE_MAX;
   hordeDictCharge = Math.min(HORDE_DICT_CHARGE_MAX, hordeDictCharge + amount);
-  if (!wasReady && hordeDictCharge >= HORDE_DICT_CHARGE_MAX) {
-    flashWord('枪管血线已满 · 右键就绪！', '#ff1022');
-  }
 }
 
 function isHordeModeActive() {
@@ -620,7 +616,6 @@ function initSettingsUI() {
     if (!appliedTxt) return;
     audio.playPurificationShot(true);
     renderSkillTreeUI();
-    flashWord(`${appliedTxt} · 剩 ${skillPoints} 点`, '#00d66b');
   };
   window._pickUpgradeChoice = pickUpgrade;
   document.getElementById('upg-maxhp')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(1); });
@@ -726,19 +721,12 @@ function checkSkillUpgradeMilestone() {
   }
   if (gainedSp > 0 || healed > 0) {
     renderSkillTreeUI();
-    if (gainedSp > 0) {
-      flashWord(`技能点 +${gainedSp}（共 ${skillPoints} 点）· 按 K 分配`, '#00d66b');
-    } else if (healed > 0) {
-      flashWord(`每杀 50 只 · 血量 +${healed}（${hp}/${maxHp}）`, '#00d66b');
-    }
   }
 }
 
-function closeUpgradeModal(toastTxt) {
+function closeUpgradeModal() {
   upgradeModal?.classList.remove('show');
   mode = 'PLAY';
-  audio.playPurificationShot(true);
-  flashWord(toastTxt, '#00d66b');
   if (started) requestLockSafe();
 }
 initSettingsUI();
@@ -2056,7 +2044,6 @@ function openDict(fromBullet = false) {
   // In Horde Mode, Right-Click requires a full 50-kill barrel bloodline charge (RMB kills do NOT refill charge!)
   if (!fromBullet && isHordeModeActive()) {
     if (hordeDictCharge < HORDE_DICT_CHARGE_MAX) {
-      flashWord(`枪管血线蓄能中 ${hordeDictCharge} / ${HORDE_DICT_CHARGE_MAX}`, '#ff5566');
       audio.playMissBuzz();
       return;
     }
