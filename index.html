@@ -390,6 +390,28 @@
     .cap-w { font-size: 12px; font-weight: 900; letter-spacing: 0.06em; }
     .cap-cnt { font-size: 10px; font-weight: 800; color: #64748b; }
     .cap-meta { font-size: 10px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    /* 100-Kill Roguelite Skill Upgrade Modal */
+    #upgrade-modal {
+      position: fixed; inset: 0; z-index: 55;
+      background: rgba(10, 14, 22, 0.82); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center;
+    }
+    #upgrade-modal.show { display: flex; }
+    .upg-wrap {
+      width: 560px; max-width: 92vw; background: #f8fafc; color: #111216;
+      padding: 24px 28px; border: 2px solid #111216; box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+    }
+    .upg-tag { font-size: 11px; font-weight: 900; letter-spacing: 3px; color: #ff1022; }
+    .upg-title { font-size: 24px; font-weight: 900; margin: 6px 0 16px; letter-spacing: 1.5px; }
+    .upg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .upg-btn {
+      text-align: left; padding: 16px; background: #edf2f8; border: 2px solid #111216;
+      cursor: pointer; transition: transform 0.12s, background 0.12s, border-color 0.12s;
+    }
+    .upg-btn:hover { background: #111216; color: #ffffff; border-color: #ff1022; transform: translateY(-2px); }
+    .upg-btn-k { font-size: 11px; font-weight: 900; letter-spacing: 1.5px; color: #ff1022; }
+    .upg-btn-t { font-size: 17px; font-weight: 900; margin: 6px 0; }
+    .upg-btn-d { font-size: 12px; line-height: 1.6; opacity: 0.85; }
     body.dim-scene #minimap-label { color: #e8eef7; background: rgba(14,18,28,0.82); }
   </style>
 </head>
@@ -525,6 +547,25 @@
     <div id="act-trans-sub">突破医院大门 · 穿越街区前往圣殿车站</div>
   </div>
 
+  <div id="upgrade-modal">
+    <div class="upg-wrap">
+      <div class="upg-tag">HORDE MILESTONE · 击杀 100 只技能觉醒</div>
+      <div class="upg-title" id="upg-title">选择一项武器 / 视界强化</div>
+      <div class="upg-grid">
+        <button class="upg-btn" id="upg-multishot">
+          <div class="upg-btn-k" id="upg-ms-lv">子弹连射 · Lv.0 → Lv.1</div>
+          <div class="upg-btn-t">多重晶体齐射</div>
+          <div class="upg-btn-d" id="upg-ms-desc">每次左键开枪额外发射 +1 发晶体子弹，横扫尸潮（最高 6 连齐射）</div>
+        </button>
+        <button class="upg-btn" id="upg-dictsmite">
+          <div class="upg-btn-k" id="upg-ds-lv">右键视界 · Lv.0 → Lv.1</div>
+          <div class="upg-btn-t">真理眼镜·视界抹杀</div>
+          <div class="upg-btn-d" id="upg-ds-desc">按右键开镜瞬间随机秒杀面前可视丧尸 20%（满级 Lv.5 眼前 100% 全秒！）</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="settlement-modal">
     <div class="settle-card">
       <div class="settle-tag">VERTICAL SLICE CLEARED · 三幕通关</div>
@@ -560,6 +601,6 @@
       }
     }
   </script>
-  <script type="module" src="./js/main.js?v=141"></script>
+  <script type="module" src="./js/main.js?v=142"></script>
 </body>
 </html>

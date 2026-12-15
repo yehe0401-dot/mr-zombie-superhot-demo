@@ -6,7 +6,7 @@ import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, build
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=92';
 import { buildAct2Street } from './acts/act2_street.js?v=141';
-import { buildAct3Train } from './acts/act3_train.js?v=141';
+import { buildAct3Train } from './acts/act3_train.js?v=142';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
 // ==============================================================================
@@ -169,8 +169,14 @@ const audio = new NoirAudio();
 const tracker = new VocabTracker();
 
 let started = false;
-let mode = 'PLAY'; // PLAY | BULLET | DICT | SETTINGS | TRANSITION | VICTORY | GAMEOVER
+let mode = 'PLAY'; // PLAY | BULLET | DICT | SETTINGS | UPGRADE | TRANSITION | VICTORY | GAMEOVER
 let kills = 0, hp = 5;
+// 100-Kill Roguelite Skill Upgrades (Multi-Shot & Truth-Glasses Vision Smite!)
+let multiShotLevel = 0; // 0..5 -> fires (1 + multiShotLevel) bullets per left-click!
+let dictSmiteLevel = 0; // 0..5 -> RMB randomly smites 20%..100% of all visible zombies in front!
+let nextUpgradeKills = 100;
+let trainClimbTimer = 0;
+const upgradeModal = document.getElementById('upgrade-modal');
 let activeZombies = [];
 let deadEyeItems = [];
 let dictFromBullet = false;
@@ -466,6 +472,42 @@ function initSettingsUI() {
   });
 
   document.getElementById('settings-close')?.addEventListener('click', () => toggleSettings(false));
+
+  // 100-Kill Roguelite Upgrade Modal Buttons
+  document.getElementById('upg-multishot')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (multiShotLevel < 5) multiShotLevel++;
+    closeUpgradeModal(`多重晶体齐射 Lv.${multiShotLevel}（${1 + multiShotLevel} 连发）`);
+  });
+  document.getElementById('upg-dictsmite')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (dictSmiteLevel < 5) dictSmiteLevel++;
+    closeUpgradeModal(`视界抹杀 Lv.${dictSmiteLevel}（右键秒杀 ${dictSmiteLevel * 20}%）`);
+  });
+}
+
+function checkSkillUpgradeMilestone() {
+  if (kills < nextUpgradeKills) return;
+  if (multiShotLevel >= 5 && dictSmiteLevel >= 5) { nextUpgradeKills += 100; return; }
+  if (mode === 'UPGRADE' || mode === 'VICTORY' || mode === 'GAMEOVER') return;
+  nextUpgradeKills += 100;
+  mode = 'UPGRADE';
+  if (document.pointerLockElement) document.exitPointerLock();
+  const msLv = document.getElementById('upg-ms-lv');
+  const dsLv = document.getElementById('upg-ds-lv');
+  const dsDesc = document.getElementById('upg-ds-desc');
+  if (msLv) msLv.textContent = multiShotLevel >= 5 ? '子弹连射 · 已满级 (6连发)' : `子弹连射 · Lv.${multiShotLevel} → Lv.${multiShotLevel + 1}`;
+  if (dsLv) dsLv.textContent = dictSmiteLevel >= 5 ? '右键视界 · 已满级 (100%全秒)' : `右键视界 · Lv.${dictSmiteLevel} → Lv.${dictSmiteLevel + 1}`;
+  if (dsDesc) dsDesc.textContent = `按右键开镜瞬间随机秒杀面前可视丧尸 ${Math.min(100, (dictSmiteLevel + 1) * 20)}%（满级 Lv.5 眼前 100% 全秒！）`;
+  upgradeModal?.classList.add('show');
+}
+
+function closeUpgradeModal(toastTxt) {
+  upgradeModal?.classList.remove('show');
+  mode = 'PLAY';
+  audio.playPurificationShot(true);
+  flashWord(toastTxt, '#00d66b');
+  if (started) requestLockSafe();
 }
 initSettingsUI();
 
@@ -1482,17 +1524,29 @@ function applyKnockbackSafe(z, pushDir, totalDist) {
   }
 }
 
-function fireTacticalSuppressionShot(overrideNdc = null) {
-  const ndc = overrideNdc || (pointerLocked ? new THREE.Vector2(0, 0) : mouseNdc);
+function fireTacticalSuppressionShot(overrideNdc = null, isExtraPellet = false) {
+  const baseNdc = overrideNdc || (pointerLocked ? new THREE.Vector2(0, 0) : mouseNdc);
+  // Multi-Shot Skill Upgrade: fan out extra simultaneous crystal pellets per left-click!
+  if (!isExtraPellet && multiShotLevel > 0) {
+    for (let p = 1; p <= multiShotLevel; p++) {
+      const ang = (p / (multiShotLevel + 1)) * Math.PI * 2;
+      const spread = 0.028 + (p % 2) * 0.018;
+      const pelletNdc = new THREE.Vector2(baseNdc.x + Math.cos(ang) * spread, baseNdc.y + Math.sin(ang) * spread * 0.85);
+      fireTacticalSuppressionShot(pelletNdc, true);
+    }
+  }
+  const ndc = baseNdc;
   revolverInspectTimer = 0; // Firing immediately cancels weapon inspect!
   raycaster.setFromCamera(ndc, camera);
-  recoil = 0.28; flashAmt = 0.34; actionEnergy = 0.92;
-  muzzleFlashRem = 0.075; muzzleFlashGroup.visible = true;
-  muzzleFlashGroup.rotation.z = Math.random() * Math.PI * 2;
-  muzzleLight.intensity = 4.4;
+  if (!isExtraPellet) {
+    recoil = 0.28; flashAmt = 0.34; actionEnergy = 0.92;
+    muzzleFlashRem = 0.075; muzzleFlashGroup.visible = true;
+    muzzleFlashGroup.rotation.z = Math.random() * Math.PI * 2;
+    muzzleLight.intensity = 4.4;
+    audio.playMundaneShot();
+  }
   const muzzleWorld = new THREE.Vector3();
   muzzleFlashGroup.getWorldPosition(muzzleWorld);
-  audio.playMundaneShot();
 
   // 1. Check closest destructible environment prop (door/glass/bed/lamp) -> 2-shot physical destruction!
   if (currentAct && currentAct.destructibles) {
@@ -1609,6 +1663,7 @@ function fireTacticalSuppressionShot(overrideNdc = null) {
             else audio.playPurificationShot(false);
             triggerFullShatter(pt, isHead ? 0xff1022 : 0x2a3345);
             updateHud();
+            checkSkillUpgradeMilestone();
           } else {
             triggerHitmarker(false);
             triggerWeakpointShatter(pt, 0x2a3345);
@@ -1644,6 +1699,7 @@ function fireTacticalSuppressionShot(overrideNdc = null) {
             }
             triggerFullShatter(pt, isHead ? 0xff1022 : 0x2a3345);
             updateHud();
+            checkSkillUpgradeMilestone();
           } else {
             triggerHitmarker(false);
             triggerWeakpointShatter(pt, 0x2a3345);
@@ -1757,6 +1813,52 @@ function openDict(fromBullet = false) {
   }
   calloutLayer?.classList.add('show');
   updateCalloutGeometry();
+
+  // Truth-Glasses Vision Smite Skill (Lv.1=20% .. Lv.5=100% FULL VISIBLE OBLITERATION on Right-Click!)
+  if (dictSmiteLevel > 0) {
+    const smiteRatio = Math.min(1.0, dictSmiteLevel * 0.20);
+    let smoteCount = 0;
+    // 1) Smite visible active rigged zombies in front of camera
+    const visActive = activeZombies.filter((z) => !z.dying && !z.isSelector && (!z.lockedBuilding || z.lockedBuilding.released) && isInFrontOfCamera(z.root.position.clone().setY(z.root.position.y + 1.35), 34));
+    visActive.sort(() => Math.random() - 0.5);
+    const activeCut = Math.ceil(visActive.length * smiteRatio);
+    for (let i = 0; i < activeCut; i++) {
+      const z = visActive[i];
+      z.dying = true;
+      kills++;
+      smoteCount++;
+      const zp = z.root.position.clone();
+      scene.remove(z.root);
+      activeZombies = activeZombies.filter((item) => item !== z);
+      triggerFullShatter(zp, 0xff1022);
+      checkEncounterCleared(z);
+    }
+    // 2) Smite visible instanced street horde zombies in front of camera!
+    if (currentAct && currentAct.hordeTransforms) {
+      const visHorde = [];
+      for (const ht of currentAct.hordeTransforms) {
+        if (!ht.alive) continue;
+        const p = new THREE.Vector3(ht.x, ht.y + 1.4, ht.z);
+        if (isInFrontOfCamera(p, 38)) visHorde.push({ ht, p });
+      }
+      visHorde.sort(() => Math.random() - 0.5);
+      const hordeCut = Math.ceil(visHorde.length * smiteRatio);
+      for (let i = 0; i < hordeCut; i++) {
+        const { ht, p } = visHorde[i];
+        ht.alive = false;
+        ht.respawnTimer = 0;
+        kills++;
+        smoteCount++;
+        if (i < 16) triggerFullShatter(p, 0xff1022); // cap shard bursts for 60fps when wiping 100+ at once!
+      }
+    }
+    if (smoteCount > 0) {
+      flashAmt = 0.85;
+      audio.playPurificationShot(true);
+      updateHud();
+      checkSkillUpgradeMilestone();
+    }
+  }
 }
 
 function updateDictTypingVisuals() {
@@ -2344,6 +2446,28 @@ function animate() {
     }
   }
 
+  // Act 3 Train: Continuous rear-deck climbing zombies (hoisting up onto the moving train, strictly capped at <= 10!)
+  if (started && mode === 'PLAY' && currentAct && currentAct.id === 'act3_train' && currentAct.maxTrainClimbers) {
+    trainClimbTimer -= dt;
+    const activeClimbers = activeZombies.filter((z) => !z.dying && z.isTrainClimber).length;
+    if (trainClimbTimer <= 0 && activeClimbers < currentAct.maxTrainClimbers) {
+      const cx = (Math.random() - 0.5) * 3.2;
+      const cz = 5.35;
+      const dCfg = getDiffCfg();
+      const isGrunt = (dCfg.coresPerZ === 0);
+      spawnSingleUnit(cx, cz, isGrunt, isGrunt ? 0 : Math.min(2, dCfg.coresPerZ), new Set());
+      const czObj = activeZombies[activeZombies.length - 1];
+      if (czObj) {
+        czObj.isTrainClimber = true;
+        czObj.alerted = true;
+        czObj.climbProgress = 0.0; // rises smoothly from y = -0.65 -> 0.0 over the rear deck edge!
+        czObj.root.position.y = -0.65;
+      }
+      trainClimbTimer = 1.35;
+      updateHud();
+    }
+  }
+
   // Paced wave streaming from inside breached 1F building rooms (max 14 active outdoor/released zombies, 0.65s stagger!)
   if (started && mode === 'PLAY' && currentAct && currentAct.id === 'act2_street' && breachQueue.length > 0) {
     breachSpawnTimer -= rawDt;
@@ -2521,6 +2645,14 @@ function animate() {
     }
     const toTarget = new THREE.Vector3(targetX - z.root.position.x, 0, targetZ - z.root.position.z);
     const tDist = toTarget.length();
+    if (z.isTrainClimber && z.climbProgress < 1.0) {
+      // Visually hoist up onto the rear train deck from y = -0.65 -> 0.0 before rushing down the aisle!
+      z.climbProgress = Math.min(1.0, z.climbProgress + dt * 1.15);
+      z.root.position.y = -0.65 * (1.0 - z.climbProgress);
+      z.root.position.z = 5.35 - z.climbProgress * 0.75;
+      z.root.rotation.y = Math.atan2(toP.x, toP.z);
+      continue;
+    }
     if (tDist > 0.05) {
       z.root.rotation.y = Math.atan2(toTarget.x, toTarget.z);
       if (z.exitWaypoint || dist > 1.15) {
