@@ -469,11 +469,18 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     const faceYaw = Math.atan2(-gate.dirX, -gate.dirZ);
     // Noticeable slow ominous shamble speed (~0.055 m/s) so players clearly see the horde inching across the road!
     const creepSpeed = 0.055;
-    for (let row = 0; row < gate.rows; row++) {
-      for (let col = 0; col < gate.cols; col++) {
-        const latFrac = gate.cols > 1 ? ((col / (gate.cols - 1)) - 0.5) : 0;
-        const lat = latFrac * gate.latSpan + (hrnd() - 0.5) * 0.55;
-        const dep = 1.2 + row * 1.42 + (hrnd() - 0.5) * 0.45;
+    // Organic dense apocalyptic crowd packing: tighter ~0.96m spacing, staggered odd/even rows,
+    // large organic jitter to completely break grid aisles, plus ~12% natural breathing micro-gaps!
+    const denseRows = Math.round(gate.rows * 1.35);
+    const denseCols = Math.round(gate.cols * 1.35);
+    for (let row = 0; row < denseRows; row++) {
+      for (let col = 0; col < denseCols; col++) {
+        // Skip ~12% randomly to form organic chaotic pockets & micro-gaps instead of a uniform party grid!
+        if (hrnd() < 0.12) continue;
+        const stagger = (row % 2 === 1) ? (0.5 / Math.max(1, denseCols)) : 0;
+        const latFrac = denseCols > 1 ? ((col / (denseCols - 1)) - 0.5 + stagger) : 0;
+        const lat = Math.max(-gate.latSpan * 0.52, Math.min(gate.latSpan * 0.52, latFrac * gate.latSpan + (hrnd() - 0.5) * 1.15));
+        const dep = Math.max(0.85, 0.95 + row * 0.96 + (hrnd() - 0.5) * 0.95);
         const bx = gate.x + perpX * lat + gate.dirX * dep;
         const bz = gate.z + perpZ * lat + gate.dirZ * dep;
         hordeTransforms.push({
@@ -481,8 +488,8 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
           homeX: bx, homeZ: bz,
           gateX: gate.x, gateZ: gate.z, dirX: gate.dirX, dirZ: gate.dirZ,
           creepSpeed,
-          sc: 0.94 + hrnd() * 0.22,
-          yaw: faceYaw + (hrnd() - 0.5) * 0.45,
+          sc: 0.90 + hrnd() * 0.26,
+          yaw: faceYaw + (hrnd() - 0.5) * 0.85,
           phase: hrnd() * Math.PI * 2,
           alive: true,
           hp: 3,
