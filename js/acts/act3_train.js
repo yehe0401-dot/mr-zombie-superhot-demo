@@ -190,8 +190,8 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
   const TOTAL_LOOP = CHUNK_LEN * NUM_CHUNKS; // 144m
   const watchGroups = [];
   const watchCoreMeshes = [];
-  const watchCoreGeo = new THREE.OctahedronGeometry(0.066, 0);
-  const watchCoreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.92, depthTest: false });
+  const watchCoreGeo = new THREE.OctahedronGeometry(0.072, 0);
+  const watchCoreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.94, depthTest: true });
   const watchDummy = new THREE.Object3D();
   const watchCoreDummy = new THREE.Object3D();
   for (let i = 0; i < NUM_CHUNKS; i++) {
@@ -286,9 +286,8 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
       watchInst.receiveShadow = true;
       watchInst.frustumCulled = false;
       const watchCoreInst = new THREE.InstancedMesh(watchCoreGeo, watchCoreMat, perSide * 2);
-      watchCoreInst.renderOrder = 999;
       watchCoreInst.frustumCulled = false;
-      watchCoreInst.visible = false; // Revealed inside Right-Click Truth-Glasses X-Ray Vision!
+      watchCoreInst.visible = false; // Revealed inside Right-Click Truth-Glasses (depthTest:true prevents bleeding through walls!)
       const items = [];
       let idx = 0;
       for (const s of [-1, 1]) {
@@ -318,7 +317,7 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
       watchCoreInst.instanceMatrix.needsUpdate = true;
       chunk.add(watchInst, watchCoreInst);
       watchCoreMeshes.push(watchCoreInst);
-      watchGroups.push({ inst: watchInst, chunk, items });
+      watchGroups.push({ inst: watchInst, coreInst: watchCoreInst, chunk, items });
     }
 
     // Highway overpass every 3rd chunk for dramatic high-speed parallax!
@@ -404,9 +403,8 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     hordeInstMesh.castShadow = false;
     hordeInstMesh.receiveShadow = true;
     hordeInstMesh.frustumCulled = false; // CRITICAL: never cull the chasing rear horde when (0,0,0) is behind camera!
-    const coreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.92, depthTest: false });
-    hordeCoreInstMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.068, 0), coreMat, hordeTransforms.length);
-    hordeCoreInstMesh.renderOrder = 999;
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.94, depthTest: true });
+    hordeCoreInstMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.072, 0), coreMat, hordeTransforms.length);
     hordeCoreInstMesh.frustumCulled = false;
     hordeCoreInstMesh.visible = false;
     // Immediately populate all instance matrices on build so Frame 1 on the train has ZERO missing zombies!
@@ -521,19 +519,35 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
       }
       // Every sidewalk "Gaze / Salute" prop zombie smoothly swivels to keep staring at the player as the train pulls away!
       for (let wg = 0; wg < watchGroups.length; wg++) {
-        const { inst, chunk, items } = watchGroups[wg];
+        const { inst, coreInst, chunk, items } = watchGroups[wg];
         const baseZ = exteriorGroup.position.z + chunk.position.z;
         for (let k = 0; k < items.length; k++) {
           const it = items[k];
           const wz = baseZ + it.pz;
-          const gazeYaw = Math.atan2(playerX - it.px, playerZ - wz) + it.jitter;
+          const cdx = playerX - it.px, cdz = playerZ - wz;
+          const cDist = Math.hypot(cdx, cdz);
+          const gazeYaw = Math.atan2(cdx, cdz) + it.jitter;
           watchDummy.position.set(it.px, -0.36, it.pz);
           watchDummy.rotation.set(0.05, gazeYaw, 0);
           watchDummy.scale.setScalar(it.sc);
           watchDummy.updateMatrix();
           inst.setMatrixAt(k, watchDummy.matrix);
+          if (coreInst) {
+            if (cDist > 0.2 && cDist < 36.0) {
+              const inv = 0.15 / cDist;
+              watchCoreDummy.position.set(it.px + cdx * inv, -0.36 + 1.56 * it.sc, it.pz + cdz * inv);
+              watchCoreDummy.rotation.set(0, gazeYaw, 0);
+              watchCoreDummy.scale.set(0.88, 1.12, 0.88);
+            } else {
+              watchCoreDummy.position.set(0, -100, 0);
+              watchCoreDummy.scale.setScalar(0.0001);
+            }
+            watchCoreDummy.updateMatrix();
+            coreInst.setMatrixAt(k, watchCoreDummy.matrix);
+          }
         }
         inst.instanceMatrix.needsUpdate = true;
+        if (coreInst) coreInst.instanceMatrix.needsUpdate = true;
       }
       // Rush railway sleepers backward continuously under the moving train!
       for (const sl of rushingSleepers) {
@@ -586,8 +600,16 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
           rearDummy.updateMatrix();
           hordeInstMesh.setMatrixAt(i, rearDummy.matrix);
           if (hordeCoreInstMesh) {
-            rearCoreDummy.position.set(rearDummy.position.x, rearDummy.position.y + 1.56 * ht.sc, rearDummy.position.z);
-            rearCoreDummy.scale.set(0.88, 1.12, 0.88);
+            const cdx = playerX - rearDummy.position.x, cdz = playerZ - rearDummy.position.z;
+            const cDist = Math.hypot(cdx, cdz);
+            if (cDist > 0.2 && cDist < 38.0) {
+              const inv = 0.15 / cDist;
+              rearCoreDummy.position.set(rearDummy.position.x + cdx * inv, rearDummy.position.y + 1.56 * ht.sc, rearDummy.position.z + cdz * inv);
+              rearCoreDummy.scale.set(0.88, 1.12, 0.88);
+            } else {
+              rearCoreDummy.position.set(0, -100, 0);
+              rearCoreDummy.scale.setScalar(0.0001);
+            }
             rearCoreDummy.updateMatrix();
             hordeCoreInstMesh.setMatrixAt(i, rearCoreDummy.matrix);
           }

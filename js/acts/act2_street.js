@@ -211,6 +211,30 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
   const breachDoors = [];
   const windowActors = []; // { x, y, z, minX, maxX, minZ, maxZ, yaw, phase, sc, speed }
   const buildingPreSpawns = []; // Live zombies already visible inside EVERY building's 1F panoramic glass storefront!
+  const hordeWallBoxes = [
+    // Corner Pharmacy solid footprint
+    { minX: shopX0 - 0.35, maxX: shopX1 + 0.35, minZ: shopZ0 - 0.35, maxZ: shopZ1 + 0.35 }
+  ];
+  for (const bd of buildingBreachDefs) {
+    hordeWallBoxes.push({
+      minX: bd.x - 5.5 - 0.35, maxX: bd.x + 5.5 + 0.35,
+      minZ: bd.z - 5.3 - 0.35, maxZ: bd.z + 5.3 + 0.35
+    });
+  }
+  function pushHordeOutOfWalls(ht) {
+    for (let w = 0; w < hordeWallBoxes.length; w++) {
+      const b = hordeWallBoxes[w];
+      if (ht.x > b.minX && ht.x < b.maxX && ht.z > b.minZ && ht.z < b.maxZ) {
+        const dL = ht.x - b.minX, dR = b.maxX - ht.x;
+        const dN = ht.z - b.minZ, dS = b.maxZ - ht.z;
+        const m = Math.min(dL, dR, dN, dS);
+        if (m === dL) ht.x = b.minX;
+        else if (m === dR) ht.x = b.maxX;
+        else if (m === dN) ht.z = b.minZ;
+        else ht.z = b.maxZ;
+      }
+    }
+  }
 
   for (const bd of buildingBreachDefs) {
     const bw = 11.0, bDepth = 10.6;
@@ -521,11 +545,10 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       hordeInstMesh.castShadow = false;
       hordeInstMesh.receiveShadow = true;
       hordeInstMesh.frustumCulled = false; // Prevent Three.js from culling the entire horde when (0,0,0) is behind camera!
-      const coreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.92, depthTest: false });
-      hordeCoreInstMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.066, 0), coreMat, hordeTransforms.length);
-      hordeCoreInstMesh.renderOrder = 999;
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.94, depthTest: true });
+      hordeCoreInstMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.072, 0), coreMat, hordeTransforms.length);
       hordeCoreInstMesh.frustumCulled = false;
-      hordeCoreInstMesh.visible = false; // Revealed ONLY inside Right-Click Truth-Glasses X-Ray Vision!
+      hordeCoreInstMesh.visible = false; // Revealed ONLY inside Right-Click Truth-Glasses (occluded properly by walls!)
       hordeTransforms.forEach((ht, i) => {
         dummy.position.set(ht.x, ht.y, ht.z);
         dummy.rotation.set(0.06, ht.yaw, 0);
@@ -850,6 +873,8 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
           const ht = hordeTransforms[i];
           if (!ht.alive) continue;
           const movingNow = hordeUnsealed && hordeUnsealTime >= ht.releaseDelay;
+          // Enforce solid building wall boundaries so surging horde flows around buildings and NEVER clips through walls!
+          if (movingNow) pushHordeOutOfWalls(ht);
           // World War Z 3D vertical climbing pyramid height driven by real local crowd pile-up density!
           let targetY = 0.02;
           let climbLean = 0.09;
@@ -863,15 +888,26 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
           const gait = hordeWallTime * (movingNow ? (3.2 + Math.min(2.8, ht.chaseTime * 0.8)) : 2.2) + ht.phase;
           const swayLat = Math.sin(gait) * (movingNow ? 0.10 : 0.05);
           const bobY = Math.abs(Math.sin(gait)) * (movingNow ? 0.11 : 0.04);
-          dummy.position.set(ht.x + (-ht.dirZ) * swayLat, ht.y + bobY, ht.z + ht.dirX * swayLat);
+          const px = ht.x + (-ht.dirZ) * swayLat;
+          const py = ht.y + bobY;
+          const pz = ht.z + ht.dirX * swayLat;
+          dummy.position.set(px, py, pz);
           dummy.rotation.set(climbLean + Math.sin(gait) * 0.09, ht.yaw, Math.cos(gait) * (movingNow ? 0.14 : 0.07));
           dummy.scale.setScalar(ht.sc);
           dummy.updateMatrix();
           hordeInstMesh.setMatrixAt(i, dummy.matrix);
           if (hordeCoreInstMesh) {
-            coreDummy.position.set(ht.x + (-ht.dirZ) * swayLat, ht.y + bobY + 1.56 * ht.sc, ht.z + ht.dirX * swayLat);
-            coreDummy.rotation.set(0, ht.yaw, 0);
-            coreDummy.scale.set(0.88, 1.12, 0.88);
+            const cdx = playerX - px, cdz = playerZ - pz;
+            const cDist = Math.hypot(cdx, cdz);
+            if (cDist > 0.2 && cDist < 36.0) {
+              const inv = 0.15 / cDist; // Offset 15cm toward camera so skull never blocks it, while depthTest:true blocks ALL walls!
+              coreDummy.position.set(px + cdx * inv, py + 1.56 * ht.sc, pz + cdz * inv);
+              coreDummy.rotation.set(0, ht.yaw, 0);
+              coreDummy.scale.set(0.88, 1.12, 0.88);
+            } else {
+              coreDummy.position.set(0, -100, 0);
+              coreDummy.scale.setScalar(0.0001);
+            }
             coreDummy.updateMatrix();
             hordeCoreInstMesh.setMatrixAt(i, coreDummy.matrix);
           }

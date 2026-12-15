@@ -5,8 +5,8 @@ import { NoirAudio } from './audio.js?v=80';
 import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=135';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=93';
-import { buildAct2Street } from './acts/act2_street.js?v=146';
-import { buildAct3Train } from './acts/act3_train.js?v=149';
+import { buildAct2Street } from './acts/act2_street.js?v=147';
+import { buildAct3Train } from './acts/act3_train.js?v=150';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
 
 // ==============================================================================
@@ -767,18 +767,17 @@ function launchHordeModeDirectly(launchDelayMs = 720) {
 }
 
 const matRedHeadCore = makeCrystalMat(0xff1022);
-matRedHeadCore.depthTest = false;
+matRedHeadCore.depthTest = true;
 matRedHeadCore.transparent = true;
-matRedHeadCore.opacity = 0.92;
-const headCoreGeo = new THREE.OctahedronGeometry(0.064, 0);
+matRedHeadCore.opacity = 0.94;
+const headCoreGeo = new THREE.OctahedronGeometry(0.068, 0);
 const redHeadCores = [];
 function attachRedHeadCore(zMesh) {
   if (!zMesh || zMesh.userData.hasRedHeadCore) return;
   const head = findBone(zMesh, 'Head') || zMesh;
   const core = new THREE.Mesh(headCoreGeo, matRedHeadCore);
   core.scale.set(0.88, 1.08, 0.88);
-  core.position.set(0, 0.02, -0.01); // Hidden deep inside the skull — revealed ONLY in Right-Click Truth-Glasses!
-  core.renderOrder = 999;
+  core.position.set(0, 0.02, 0.13); // Slightly forward on face so skull never hides it, while depthTest:true blocks ALL walls!
   core.visible = (mode === 'DICT');
   head.add(core);
   redHeadCores.push(core);
@@ -3019,11 +3018,17 @@ function animate() {
     }
   }
 
-  // Reveal hidden brain-cores (both individual zombies AND the 1,200+ instanced horde!) ONLY inside Truth-Glasses X-Ray Vision!
+  // Reveal hidden brain-cores ONLY inside Truth-Glasses AND strictly inside camera view (depthTest:true blocks all walls!)
+  const _coreWorldPos = new THREE.Vector3();
   for (let i = redHeadCores.length - 1; i >= 0; i--) {
     const c = redHeadCores[i];
     if (!c.parent) { redHeadCores.splice(i, 1); continue; }
-    c.visible = inDict;
+    if (!inDict) {
+      c.visible = false;
+    } else {
+      c.getWorldPosition(_coreWorldPos);
+      c.visible = isInFrontOfCamera(_coreWorldPos, 34);
+    }
   }
   if (currentAct && currentAct.hordeCoreInstMesh) {
     currentAct.hordeCoreInstMesh.visible = inDict;
