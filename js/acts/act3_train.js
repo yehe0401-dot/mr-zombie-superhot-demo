@@ -155,77 +155,94 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     cabinLights.push(pt);
   }
 
-  // 3-Layer Rushing 3D Exterior City Silhouettes anchored to player Z!
+  // 3-Layer Rushing 3D Exterior AMERICAN TOWN BUILDINGS (matching Act 2 Dusk Street!) anchored to player Z!
   const exteriorGroup = new THREE.Group();
   g.add(exteriorGroup);
   let sSeed = 7719;
   const srnd = () => { sSeed = (sSeed * 16807) % 2147483647; return (sSeed - 1) / 2147483646; };
 
-  for (let i = 0; i < 8; i++) {
-    const z0 = -56 + i * 12;
+  const townModels = (cityAssets && cityAssets.models) ? cityAssets.models : {};
+  const bldgKeys = ['building-a.glb', 'building-b.glb', 'building-c.glb', 'building-d.glb', 'building-e.glb', 'building-f.glb', 'building-g.glb', 'building-h.glb'];
+  const skyKeys = ['building-skyscraper-a.glb', 'building-skyscraper-b.glb', 'building-skyscraper-d.glb'];
+  const spawnTownProp = (fn, targetH) => {
+    const entry = townModels[fn];
+    if (!entry) return null;
+    const cl = entry.root.clone(true);
+    const sc = targetH / Math.max(0.1, entry.size.y);
+    cl.scale.setScalar(sc);
+    cl.position.set(-entry.center.x * sc, -entry.minY * sc, -entry.center.z * sc);
+    const wrap = new THREE.Group();
+    wrap.add(cl);
+    return wrap;
+  };
+
+  // Near Layer: Real American Streetlights & Catenary Poles rushing past right outside the train!
+  for (let i = 0; i < 10; i++) {
+    const z0 = -56 + i * 11.5;
     for (const s of [-1, 1]) {
+      const lamp = spawnTownProp('light-curved.glb', 5.6);
       const pole = new THREE.Group();
-      addBox(pole, 0.24, 9.0, 0.24, 0, 3.2, 0, silNear, false, false);
-      addBox(pole, 1.8, 0.14, 0.14, -s * 0.85, 5.2, 0, silNear, false, false);
-      if (i % 3 === 0) {
-        const sig = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.35, 0.18), winDimAmber);
-        sig.position.set(-s * 0.35, 2.4, 0);
-        pole.add(sig);
+      if (lamp) {
+        lamp.rotation.y = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+        pole.add(lamp);
+      } else {
+        addBox(pole, 0.24, 7.5, 0.24, 0, 3.2, 0, silNear, false, false);
       }
-      pole.position.set(s * 4.4, -0.5, z0);
+      pole.position.set(s * 4.8, -0.45, z0);
       exteriorGroup.add(pole);
-      exteriorUnits.push({ obj: pole, speed: 34.0, maxZ: 40, spanZ: 96 });
+      exteriorUnits.push({ obj: pole, speed: 30.0, maxZ: 46, spanZ: 115 });
     }
   }
 
+  // Mid Layer: Real Act-2 American Street Buildings & Trees rushing backward on both sides of the tracks!
   for (let i = 0; i < 14; i++) {
-    const z0 = -75 + i * 9.3;
+    const z0 = -76 + i * 10.5;
     for (const s of [-1, 1]) {
       const bGrp = new THREE.Group();
-      const bw = 3.8 + srnd() * 4.5, bd = 4.5 + srnd() * 4.5, bh = 6.5 + srnd() * 11.5;
-      addBox(bGrp, bw, bh, bd, 0, bh * 0.5 - 2.2, 0, silMid, false, false);
-      if (srnd() > 0.35) {
-        addBox(bGrp, bw * 0.55, 1.8 + srnd() * 1.8, bd * 0.55, (srnd() - 0.5) * 1.2, bh - 1.4, 0, silMid, false, false);
+      const fn = bldgKeys[Math.floor(srnd() * bldgKeys.length)];
+      const bh = 8.5 + srnd() * 7.5;
+      const bMesh = spawnTownProp(fn, bh);
+      if (bMesh) {
+        bMesh.rotation.y = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
+        bGrp.add(bMesh);
       } else {
-        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.8, 7), silMid);
-        tank.position.set(0, bh - 0.5, 0);
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.05, 0.8, 7), silMid);
-        roof.position.set(0, bh + 0.8, 0);
-        bGrp.add(tank, roof);
+        addBox(bGrp, 6.0, bh, 6.0, 0, bh * 0.5, 0, silMid, false, false);
       }
-      const faceX = -s * (bw * 0.5 + 0.04);
-      const floors = Math.min(5, Math.floor(bh / 2.6));
-      for (let fl = 0; fl < floors; fl++) {
-        if (srnd() > 0.42) {
-          const wDot = new THREE.Mesh(new THREE.PlaneGeometry(1.1 + srnd() * 1.2, 0.42), srnd() > 0.5 ? winDimWarm : winDimAmber);
-          wDot.position.set(faceX, 1.2 + fl * 2.3, (srnd() - 0.5) * (bd * 0.55));
-          wDot.rotation.y = s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5;
-          bGrp.add(wDot);
+      if (srnd() > 0.45) {
+        const tr = spawnTownProp('tree-large.glb', 4.4);
+        if (tr) {
+          tr.position.set(-s * 4.2, 0, (srnd() - 0.5) * 3.0);
+          bGrp.add(tr);
         }
       }
-      if (srnd() > 0.5) {
-        const crown = new THREE.Mesh(new THREE.ConeGeometry(1.5, 4.6, 6), silNear);
-        crown.position.set(-s * (bw * 0.5 + 2.2), 1.6, (srnd() - 0.5) * 3.0);
-        bGrp.add(crown);
-      }
-      bGrp.position.set(s * (11.5 + srnd() * 5.5), 0, z0);
+      bGrp.position.set(s * (11.5 + srnd() * 3.2), -0.45, z0);
       exteriorGroup.add(bGrp);
-      exteriorUnits.push({ obj: bGrp, speed: 23.0, maxZ: 55, spanZ: 130 });
+      exteriorUnits.push({ obj: bGrp, speed: 24.0, maxZ: 60, spanZ: 147 });
     }
   }
 
+  // Far Layer: American Town Skyscrapers looming through the dusk mist!
   for (let i = 0; i < 10; i++) {
-    const z0 = -90 + i * 16;
+    const z0 = -90 + i * 16.5;
     for (const s of [-1, 1]) {
-      const tw = 6.0 + srnd() * 6.0, th = 18.0 + srnd() * 22.0, td = 7.0 + srnd() * 6.0;
+      const fn = skyKeys[Math.floor(srnd() * skyKeys.length)];
+      const skMesh = spawnTownProp(fn, 22.0 + srnd() * 14.0);
       const sky = new THREE.Group();
-      addBox(sky, tw, th, td, 0, th * 0.5 - 3.0, 0, silFar, false, false);
-      if (srnd() > 0.4) addBox(sky, 0.35, 6.5, 0.35, 0, th + 0.2, 0, silFar, false, false);
-      sky.position.set(s * (27 + srnd() * 11), 0, z0);
+      if (skMesh) sky.add(skMesh);
+      else addBox(sky, 8.0, 24.0, 8.0, 0, 12.0, 0, silFar, false, false);
+      sky.position.set(s * (25.0 + srnd() * 8.0), -0.45, z0);
       exteriorGroup.add(sky);
-      exteriorUnits.push({ obj: sky, speed: 11.0, maxZ: 65, spanZ: 160 });
+      exteriorUnits.push({ obj: sky, speed: 12.0, maxZ: 70, spanZ: 165 });
     }
   }
+
+  // Bright Rear Door Tail-Spotlight illuminating the rushing steel rails & chasing zombie pack right behind Car 1!
+  const rearFlood = new THREE.PointLight(0xdbe8ff, 6.5, 26.0, 1.3);
+  rearFlood.position.set(0, 2.5, 9.5);
+  g.add(rearFlood);
+  const rearFlood2 = new THREE.PointLight(0xff4a58, 3.2, 18.0, 1.4);
+  rearFlood2.position.set(0, 2.0, 16.0);
+  g.add(rearFlood2);
 
   // RUSHING RAILWAY TRACKS + RELENTLESS CHASING ZOMBIE HORDE SPRINTING BEHIND THE OPEN REAR DOOR (Z = +6..+44)!
   const trackMat = new THREE.MeshStandardMaterial({ color: 0x263042, roughness: 0.72, metalness: 0.35 });
@@ -266,6 +283,15 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     hordeInstMesh = new THREE.InstancedMesh(cityAssets.hordeZombieGeo, hMat, hordeTransforms.length);
     hordeInstMesh.castShadow = false;
     hordeInstMesh.receiveShadow = true;
+    // Initialize matrices immediately so chasing zombies are 100% visible on Frame 1!
+    hordeTransforms.forEach((ht, i) => {
+      rearDummy.position.set(ht.x, ht.y, ht.z);
+      rearDummy.rotation.set(0.28, ht.yaw, 0);
+      rearDummy.scale.setScalar(ht.sc);
+      rearDummy.updateMatrix();
+      hordeInstMesh.setMatrixAt(i, rearDummy.matrix);
+    });
+    hordeInstMesh.instanceMatrix.needsUpdate = true;
     g.add(hordeInstMesh);
   }
 
@@ -308,6 +334,7 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     resolveBoxCollisions(pos, radius, bodyBottomY, 1.65, colliders);
   }
 
+  let trainRunTime = 0;
   return {
     id: 'act3_train',
     actNumber: 3,
@@ -316,9 +343,10 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
     isFinalAct: true,
     hospitalWordTheme: false,
     atmosphere: {
-      bg: 0x47566e, fog: 0x47566e, fogDensity: 0.017,
-      hemiSky: 0xa8c0e4, hemiGround: 0x283244, hemiInt: 0.72,
-      sunInt: 0.45, bounceInt: 0.25, backInt: 0.58, isDim: true
+      // Matches Act 2 Overcast Dusk-Street mist so the rushing town outside feels 100% continuous!
+      bg: 0x8f9db3, fog: 0x8f9db3, fogDensity: 0.020,
+      hemiSky: 0xd0def2, hemiGround: 0x56647a, hemiInt: 1.05,
+      sunInt: 0.92, bounceInt: 0.42, backInt: 0.72, isDim: true
     },
     group: g,
     doors,
@@ -347,8 +375,12 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
       const c = getCarIndexAtZ(pos.z);
       return { x: 0, z: carMeta[c].zEnd - 2.0, label: `向前推进 · 第 ${c + 1}/10 节` };
     },
-    update(dt, simTime, playerZ = 0) {
-      const swayRoll = Math.sin(simTime * 1.45) * 0.007 + Math.sin(simTime * 3.7) * 0.002;
+    update(dt, simTime, playerZ = 0, playerX = 0, rawDt = 0) {
+      // Train ALWAYS keeps moving forward continuously (even while standing at the rear door aiming!),
+      // accelerating even faster when the player moves!
+      const trainDt = Math.max(dt, (rawDt || 0.016) * 0.48);
+      trainRunTime += trainDt;
+      const swayRoll = Math.sin(trainRunTime * 1.65) * 0.007 + Math.sin(trainRunTime * 3.9) * 0.002;
       g.rotation.z = swayRoll;
       exteriorGroup.position.z = playerZ;
       const curCar = getCarIndexAtZ(playerZ);
@@ -357,12 +389,12 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
         cabinLights[i].position.z = midZ + cabinLightOffsets[i];
       }
       for (const u of exteriorUnits) {
-        u.obj.position.z += u.speed * dt;
+        u.obj.position.z += u.speed * trainDt;
         if (u.obj.position.z > u.maxZ) u.obj.position.z -= u.spanZ;
       }
-      // Rush railway sleepers backward under the moving train!
+      // Rush railway sleepers backward continuously under the moving train!
       for (const sl of rushingSleepers) {
-        sl.position.z += 28.0 * dt;
+        sl.position.z += 28.0 * trainDt;
         if (sl.position.z > 49.0) sl.position.z -= 43.2;
       }
       // Animate relentless chasing zombie pack sprinting furiously behind the open rear train door!
@@ -370,8 +402,8 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
         for (let i = 0; i < hordeTransforms.length; i++) {
           const ht = hordeTransforms[i];
           if (!ht.alive) {
-            ht.respawnTimer += dt;
-            if (ht.respawnTimer >= 3.2) {
+            ht.respawnTimer += trainDt;
+            if (ht.respawnTimer >= 2.8) {
               ht.alive = true;
               ht.hp = 3;
               ht.x = ht.homeX;
@@ -387,7 +419,7 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
           }
           // Sprint furiously forward toward the open rear doorway (clamped right at Z = +7.1)
           if (ht.z > 7.1) {
-            ht.z = Math.max(7.1, ht.z - ht.speed * dt);
+            ht.z = Math.max(7.1, ht.z - ht.speed * trainDt);
           }
         }
         // Rigid 0.85m shoulder volume separation on the rushing tracks so rear-chasing zombies NEVER overlap!
@@ -413,7 +445,7 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
         for (let i = 0; i < hordeTransforms.length; i++) {
           const ht = hordeTransforms[i];
           if (!ht.alive) continue;
-          const sprint = simTime * 9.5 + ht.phase;
+          const sprint = trainRunTime * 9.5 + ht.phase;
           const bob = Math.abs(Math.sin(sprint)) * 0.14;
           const latSway = Math.sin(sprint) * 0.09;
           // WWZ scramble pile right behind the open rear door (Z < 10.5) as zombies climb over each other!
@@ -426,7 +458,7 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
         }
         hordeInstMesh.instanceMatrix.needsUpdate = true;
       }
-      return { swayRoll, swayBob: Math.sin(simTime * 2.9) * 0.007 };
+      return { swayRoll, swayBob: Math.sin(trainRunTime * 3.1) * 0.007 };
     }
   };
 }
