@@ -667,6 +667,7 @@ function updateHud() {
   if (statWave) statWave.textContent = `${Math.min(totalEnc, clearedCount + (alive > 0 ? 1 : 0))} / ${totalEnc}`;
   if (statKills) statKills.textContent = String(kills);
   if (statHp) statHp.textContent = String(hp);
+  checkSkillUpgradeMilestone();
 }
 
 // ==============================================================================
