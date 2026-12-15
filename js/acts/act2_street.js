@@ -686,8 +686,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       }
       if (nearest) return { x: nearest.worldPos.x, z: nearest.worldPos.z, label: '破门放出建筑尸群' };
       if (!encounters[1].cleared) return { x: 0.0, z: -39.5, label: '击败站前双核心丧尸' };
-      let hordeWallTime = 0;
-  return { x: 0.0, z: -46.8, label: '破门进入圣殿列车' };
+      return { x: 0.0, z: -46.8, label: '破门进入圣殿列车' };
     },
     checkExitReached(pos) {
       return exitUnlocked && Math.abs(pos.x) < 4.5 && pos.z < -45.5;
@@ -777,8 +776,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
         const mp = mistPlanes[i];
         mp.mesh.position.z = mp.baseZ + Math.sin(simTime * 0.35 + mp.phase) * 0.45;
       }
-      let hordeWallTime = 0;
-  return { swayRoll: 0, swayBob: 0 };
+    return { swayRoll: 0, swayBob: 0 };
     }
   };
 }
