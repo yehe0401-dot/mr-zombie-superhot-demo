@@ -390,10 +390,10 @@
     .cap-w { font-size: 12px; font-weight: 900; letter-spacing: 0.06em; }
     .cap-cnt { font-size: 10px; font-weight: 800; color: #64748b; }
     .cap-meta { font-size: 10px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    /* 100-Kill Roguelite Skill Upgrade Modal */
+    /* 50-Kill Roguelite Skill Upgrade Modal */
     #upgrade-modal {
-      position: fixed; inset: 0; z-index: 55;
-      background: rgba(10, 14, 22, 0.82); backdrop-filter: blur(6px);
+      position: fixed; inset: 0; z-index: 95; pointer-events: auto;
+      background: rgba(10, 14, 22, 0.84); backdrop-filter: blur(6px);
       display: none; align-items: center; justify-content: center;
     }
     #upgrade-modal.show { display: flex; }
@@ -549,26 +549,26 @@
 
   <div id="upgrade-modal">
     <div class="upg-wrap">
-      <div class="upg-tag">尸海模式 · 每击杀 100 只技能觉醒（每 50 杀自动回血 +1）</div>
-      <div class="upg-title" id="upg-title">选择一项生存 / 武器 / 子弹时间强化</div>
+      <div class="upg-tag">尸海模式 · 每击杀 50 只技能觉醒 + 回血 +1（点击卡片或按数字键 1 / 2 / 3 / 4 选择）</div>
+      <div class="upg-title" id="upg-title">必须选择一项强化后继续</div>
       <div class="upg-grid">
         <button class="upg-btn" id="upg-maxhp">
-          <div class="upg-btn-k" id="upg-hp-lv">信仰血量 · 20 → 25</div>
+          <div class="upg-btn-k" id="upg-hp-lv">[1] 信仰血量 · 20 → 25</div>
           <div class="upg-btn-t">生命上限强化 (+5)</div>
           <div class="upg-btn-d" id="upg-hp-desc">最大血量永久 +5，并立即回复 5 点血量（每击杀 50 只还会自动回 1 点血）</div>
         </button>
         <button class="upg-btn" id="upg-multishot">
-          <div class="upg-btn-k" id="upg-ms-lv">子弹连射 · Lv.0 → Lv.1</div>
+          <div class="upg-btn-k" id="upg-ms-lv">[2] 子弹连射 · Lv.0 → Lv.1</div>
           <div class="upg-btn-t">多重晶体齐射</div>
           <div class="upg-btn-d" id="upg-ms-desc">每次左键开枪额外发射 +1 发晶体子弹，横扫尸潮（最高 6 连齐射）</div>
         </button>
         <button class="upg-btn" id="upg-dicttime">
-          <div class="upg-btn-k" id="upg-dt-lv">右键子弹时间 · 1.0s → 2.0s</div>
+          <div class="upg-btn-k" id="upg-dt-lv">[3] 右键子弹时间 · 1.0s → 2.0s</div>
           <div class="upg-btn-t">右键时停延长 (+1s)</div>
           <div class="upg-btn-d" id="upg-dt-desc">尸海模式右键静止子弹时间 +1 秒（初始 1 秒，最高可升至 10 秒！）</div>
         </button>
         <button class="upg-btn" id="upg-dictsmite">
-          <div class="upg-btn-k" id="upg-ds-lv">右键视界 · Lv.0 → Lv.1</div>
+          <div class="upg-btn-k" id="upg-ds-lv">[4] 右键视界 · Lv.0 → Lv.1</div>
           <div class="upg-btn-t">真理眼镜·视界抹杀</div>
           <div class="upg-btn-d" id="upg-ds-desc">按右键开镜瞬间随机秒杀面前可视丧尸 20%（满级 Lv.5 眼前 100% 全秒！）</div>
         </button>
@@ -611,6 +611,6 @@
       }
     }
   </script>
-  <script type="module" src="./js/main.js?v=155"></script>
+  <script type="module" src="./js/main.js?v=156"></script>
 </body>
 </html>

@@ -177,7 +177,7 @@ let multiShotLevel = 0; // 0..5 -> fires (1 + multiShotLevel) bullets per left-c
 let dictTimeLevel = 0;  // 0..9 -> Horde Mode RMB bullet-time 1.0s .. 10.0s!
 let dictSmiteLevel = 0; // 0..5 -> RMB randomly smites 20%..100% of all visible zombies in front!
 let nextHealKills = 50;
-let nextUpgradeKills = 100;
+let nextUpgradeKills = 50;
 let upgradeOpenTime = 0;
 let trainClimbTimer = 0;
 
@@ -545,35 +545,32 @@ function initSettingsUI() {
 
   document.getElementById('settings-close')?.addEventListener('click', () => toggleSettings(false));
 
-  // 100-Kill Roguelite Upgrade Modal Buttons (requires deliberate click >= 380ms after opening so firing never skips it!)
-  document.getElementById('upg-maxhp')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (mode !== 'UPGRADE' || performance.now() - upgradeOpenTime < 380) return;
-    hpUpgradeLevel++;
-    maxHp += 5;
-    hp = Math.min(maxHp, hp + 5);
-    if (statHp) statHp.textContent = `${hp}/${maxHp}`;
-    closeUpgradeModal(`生命上限强化（血量 ${hp}/${maxHp}）`);
-  });
-  document.getElementById('upg-multishot')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (mode !== 'UPGRADE' || performance.now() - upgradeOpenTime < 380) return;
-    if (multiShotLevel < 5) multiShotLevel++;
-    closeUpgradeModal(`多重晶体齐射 Lv.${multiShotLevel}（${1 + multiShotLevel} 连发）`);
-  });
-  document.getElementById('upg-dicttime')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (mode !== 'UPGRADE' || performance.now() - upgradeOpenTime < 380) return;
-    if (dictTimeLevel < 9) dictTimeLevel++;
-    const curSec = Math.min(10, 1 + dictTimeLevel);
-    closeUpgradeModal(`右键子弹时间延长（尸海模式 ${curSec}.0s）`);
-  });
-  document.getElementById('upg-dictsmite')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (mode !== 'UPGRADE' || performance.now() - upgradeOpenTime < 380) return;
-    if (dictSmiteLevel < 5) dictSmiteLevel++;
-    closeUpgradeModal(`视界抹杀 Lv.${dictSmiteLevel}（右键秒杀 ${dictSmiteLevel * 20}%）`);
-  });
+  // 50-Kill Roguelite Upgrade Modal Buttons (click OR press 1/2/3/4!)
+  const pickUpgrade = (choiceIdx) => {
+    if (mode !== 'UPGRADE' || performance.now() - upgradeOpenTime < 220) return;
+    if (choiceIdx === 1) {
+      hpUpgradeLevel++;
+      maxHp += 5;
+      hp = Math.min(maxHp, hp + 5);
+      if (statHp) statHp.textContent = `${hp}/${maxHp}`;
+      closeUpgradeModal(`生命上限强化（血量 ${hp}/${maxHp}）`);
+    } else if (choiceIdx === 2) {
+      if (multiShotLevel < 5) multiShotLevel++;
+      closeUpgradeModal(`多重晶体齐射 Lv.${multiShotLevel}（${1 + multiShotLevel} 连发）`);
+    } else if (choiceIdx === 3) {
+      if (dictTimeLevel < 9) dictTimeLevel++;
+      const curSec = Math.min(10, 1 + dictTimeLevel);
+      closeUpgradeModal(`右键子弹时间延长（尸海模式 ${curSec}.0s）`);
+    } else if (choiceIdx === 4) {
+      if (dictSmiteLevel < 5) dictSmiteLevel++;
+      closeUpgradeModal(`视界抹杀 Lv.${dictSmiteLevel}（右键秒杀 ${dictSmiteLevel * 20}%）`);
+    }
+  };
+  window._pickUpgradeChoice = pickUpgrade;
+  document.getElementById('upg-maxhp')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(1); });
+  document.getElementById('upg-multishot')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(2); });
+  document.getElementById('upg-dicttime')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(3); });
+  document.getElementById('upg-dictsmite')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(4); });
 }
 
 function checkSkillUpgradeMilestone() {
@@ -593,7 +590,7 @@ function checkSkillUpgradeMilestone() {
 
   if (kills < nextUpgradeKills) return;
   if (mode === 'UPGRADE' || mode === 'VICTORY' || mode === 'GAMEOVER') return;
-  nextUpgradeKills += 100;
+  nextUpgradeKills += 50;
   // Cleanly close any active Truth-Glasses overlay before locking into mandatory UPGRADE choice!
   restoreDestructibleMaterials();
   calloutLayer?.classList.remove('show');
@@ -608,11 +605,11 @@ function checkSkillUpgradeMilestone() {
   const dtLv = document.getElementById('upg-dt-lv');
   const dsLv = document.getElementById('upg-ds-lv');
   const dsDesc = document.getElementById('upg-ds-desc');
-  if (hpLv) hpLv.textContent = `信仰血量 · ${maxHp} → ${maxHp + 5}`;
-  if (msLv) msLv.textContent = multiShotLevel >= 5 ? '子弹连射 · 已满级 (6连发)' : `子弹连射 · Lv.${multiShotLevel} → Lv.${multiShotLevel + 1}`;
+  if (hpLv) hpLv.textContent = `[1] 信仰血量 · ${maxHp} → ${maxHp + 5}`;
+  if (msLv) msLv.textContent = multiShotLevel >= 5 ? '[2] 子弹连射 · 已满级 (6连发)' : `[2] 子弹连射 · Lv.${multiShotLevel} → Lv.${multiShotLevel + 1}`;
   const curBt = Math.min(10, 1 + dictTimeLevel);
-  if (dtLv) dtLv.textContent = dictTimeLevel >= 9 ? '右键子弹时间 · 已满级 (10.0s)' : `右键子弹时间 · ${curBt}.0s → ${curBt + 1}.0s`;
-  if (dsLv) dsLv.textContent = dictSmiteLevel >= 5 ? '右键视界 · 已满级 (100%全秒)' : `右键视界 · Lv.${dictSmiteLevel} → Lv.${dictSmiteLevel + 1}`;
+  if (dtLv) dtLv.textContent = dictTimeLevel >= 9 ? '[3] 右键子弹时间 · 已满级 (10.0s)' : `[3] 右键子弹时间 · ${curBt}.0s → ${curBt + 1}.0s`;
+  if (dsLv) dsLv.textContent = dictSmiteLevel >= 5 ? '[4] 右键视界 · 已满级 (100%全秒)' : `[4] 右键视界 · Lv.${dictSmiteLevel} → Lv.${dictSmiteLevel + 1}`;
   if (dsDesc) dsDesc.textContent = `按右键开镜瞬间随机秒杀面前可视丧尸 ${Math.min(100, (dictSmiteLevel + 1) * 20)}%（满级 Lv.5 眼前 100% 全秒！）`;
   upgradeModal?.classList.add('show');
 }
@@ -2250,7 +2247,13 @@ window.addEventListener('mousedown', (e) => {
 });
 
 window.addEventListener('keydown', (e) => {
-  if (mode === 'UPGRADE') return; // Must deliberately click an upgrade card before resuming!
+  if (mode === 'UPGRADE') {
+    if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
+      e.preventDefault();
+      if (window._pickUpgradeChoice) window._pickUpgradeChoice(Number(e.key));
+    }
+    return; // Must deliberately click an upgrade card or press 1/2/3/4 before resuming!
+  }
   if (e.code === 'Tab') { e.preventDefault(); if (started && mode !== 'TRANSITION') toggleSettings(); return; }
   if (e.code === 'Escape') {
     if (mode === 'DICT') { exitDictOnly(); return; }
@@ -2436,7 +2439,7 @@ async function init() {
   });
 
   document.getElementById('settle-replay')?.addEventListener('click', () => {
-    kills = 0; maxHp = 20; hp = 20; hpUpgradeLevel = 0; multiShotLevel = 0; dictTimeLevel = 0; dictSmiteLevel = 0; nextHealKills = 50; nextUpgradeKills = 100; tracker.reset();
+    kills = 0; maxHp = 20; hp = 20; hpUpgradeLevel = 0; multiShotLevel = 0; dictTimeLevel = 0; dictSmiteLevel = 0; nextHealKills = 50; nextUpgradeKills = 50; tracker.reset();
     loadAct('act1_hospital', false);
     const firstEnc = currentAct.checkEncounterTrigger(baseCamPos);
     if (firstEnc) spawnEncounter(firstEnc);
