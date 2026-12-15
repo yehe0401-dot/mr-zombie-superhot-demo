@@ -56,6 +56,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       });
     }
     let hordeWallTime = 0;
+  let hordeUnsealed = false;
   return { mesh: clone, h: finalH };
   }
 
@@ -90,6 +91,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
       });
     }
     let hordeWallTime = 0;
+  let hordeUnsealed = false;
   return { mesh: clone, h: targetH, dObj };
   }
 
@@ -607,6 +609,8 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
 
   function resetAct() {
     exitUnlocked = false;
+    hordeUnsealed = false;
+    hordeWallTime = 0;
     exitOwner.broken = false;
     stationGate.dObj.lockedUntilBossDead = true;
     exitBar.material = M.lockRed;
@@ -641,6 +645,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
   }
 
   let hordeWallTime = 0;
+  let hordeUnsealed = false;
   return {
     id: 'act2_street',
     actNumber: 2,
@@ -691,21 +696,24 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     checkExitReached(pos) {
       return exitUnlocked && Math.abs(pos.x) < 4.5 && pos.z < -45.5;
     },
+    unsealHorde() { hordeUnsealed = true; },
+    isHordeUnsealed: () => hordeUnsealed,
     update(dt, simTime, playerZ = 0, playerX = 0) {
-      // Strictly obeys SUPERHOT timeScale (dt): freezes 100% still when player stops, shambles & advances when player moves!
+      // Strictly obeys SUPERHOT timeScale (dt):
+      // - Before 30:00 hits 00:00: bound/anchored in place, turning & straining toward player ONLY when player moves!
+      // - Once 30:00 reaches 00:00 (hordeUnsealed = true): seal breaks and the entire sea surges straight at the player!
       const advDt = dt;
       hordeWallTime += advDt;
       if (hordeInstMesh) {
         for (let i = 0; i < hordeTransforms.length; i++) {
           const ht = hordeTransforms[i];
           if (!ht.alive) {
-            // Silently replenish from deep inside the mist after 8s so the side-street horde feels truly endless!
             ht.respawnTimer += advDt;
             if (ht.respawnTimer >= 8.0) {
               ht.alive = true;
               ht.hp = 3;
-              ht.x = ht.homeX + ht.dirX * 6.0;
-              ht.z = ht.homeZ + ht.dirZ * 6.0;
+              ht.x = ht.homeX;
+              ht.z = ht.homeZ;
               ht.respawnTimer = 0;
             } else {
               dummy.position.set(0, -100, 0);
@@ -715,26 +723,26 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
               continue;
             }
           }
-          // Visibly shambling encroachment: advances steadily inward with rhythmic step-lurch gait even while player observes!
-          const gait = hordeWallTime * 2.2 + ht.phase;
-          const stepPulse = 0.65 + 0.70 * Math.abs(Math.sin(gait));
-          ht.x -= ht.dirX * ht.creepSpeed * stepPulse * advDt;
-          ht.z -= ht.dirZ * ht.creepSpeed * stepPulse * advDt;
-
+          const gait = hordeWallTime * (hordeUnsealed ? 5.2 : 2.2) + ht.phase;
           const dx = playerX - ht.x;
           const dz = playerZ - ht.z;
           const dist = Math.hypot(dx, dz);
-          if (dist < 42.0 && dist > 0.5) {
+          if (hordeUnsealed && dist > 0.6) {
+            // 30:00 Seal Broken -> entire endless sea surges straight toward the player!
+            ht.x += (dx / dist) * 3.8 * advDt;
+            ht.z += (dz / dist) * 3.8 * advDt;
+          }
+          if (dist < 48.0 && dist > 0.4) {
             const targetYaw = Math.atan2(dx, dz);
             let diff = targetYaw - ht.yaw;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            ht.yaw += diff * Math.min(1, advDt * 1.2);
+            ht.yaw += diff * Math.min(1, advDt * 2.2);
           }
-          const swayLat = Math.sin(gait) * 0.085;
-          const bobY = Math.abs(Math.sin(gait)) * 0.075;
+          const swayLat = Math.sin(gait) * (hordeUnsealed ? 0.12 : 0.055);
+          const bobY = Math.abs(Math.sin(gait)) * (hordeUnsealed ? 0.11 : 0.045);
           dummy.position.set(ht.x + (-ht.dirZ) * swayLat, ht.y + bobY, ht.z + ht.dirX * swayLat);
-          dummy.rotation.set(0.10 + Math.sin(gait) * 0.06, ht.yaw, Math.cos(gait) * 0.09);
+          dummy.rotation.set(0.09 + Math.sin(gait) * 0.05, ht.yaw, Math.cos(gait) * 0.07);
           dummy.scale.setScalar(ht.sc);
           dummy.updateMatrix();
           hordeInstMesh.setMatrixAt(i, dummy.matrix);
