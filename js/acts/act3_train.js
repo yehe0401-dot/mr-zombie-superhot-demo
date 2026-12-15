@@ -489,12 +489,19 @@ export function buildAct3Train(cityAssets = null, matZombieBody = null) {
           const ht = hordeTransforms[i];
           if (!ht.alive) continue;
           const sprint = trainRunTime * 9.5 + ht.phase;
-          const bob = Math.abs(Math.sin(sprint)) * 0.14;
-          const latSway = Math.sin(sprint) * 0.09;
-          // WWZ scramble pile right behind the open rear door (Z < 10.5) as zombies climb over each other!
-          const nearDoorClimb = ht.z < 10.5 ? Math.max(0, (10.5 - ht.z) / 3.4) * ((i % 3) * 0.55) : 0;
-          rearDummy.position.set(ht.x + latSway, ht.y + nearDoorClimb + bob, ht.z + Math.sin(sprint * 0.5) * 0.25);
-          rearDummy.rotation.set(0.28 + nearDoorClimb * 0.25 + Math.sin(sprint) * 0.08, Math.PI + Math.atan2(-ht.x, Math.max(2, ht.z - 5)) * 0.35, Math.cos(sprint) * 0.10);
+          const bob = Math.abs(Math.sin(sprint)) * 0.08;
+          const latSway = Math.sin(sprint) * 0.07;
+          // Grounded physics: feet planted solidly on the rushing road/rails (y = -0.44)!
+          // Only slightly climbs if there are 2+ living zombies physically supporting right underneath (zero mid-air floating!)
+          let supportCount = 0;
+          for (let j = 0; j < hordeTransforms.length; j++) {
+            if (j === i || !hordeTransforms[j].alive) continue;
+            if (Math.hypot(ht.x - hordeTransforms[j].x, ht.z - hordeTransforms[j].z) < 0.78) supportCount++;
+          }
+          const targetY = -0.44 + (supportCount >= 2 && (i % 3 === 2) ? 0.42 : 0);
+          ht.y += (targetY - ht.y) * Math.min(1, trainDt * 9.0);
+          rearDummy.position.set(ht.x + latSway, ht.y + bob, ht.z + Math.sin(sprint * 0.5) * 0.18);
+          rearDummy.rotation.set(0.24 + Math.sin(sprint) * 0.07, Math.PI + Math.atan2(-ht.x, Math.max(2, ht.z - 5)) * 0.35, Math.cos(sprint) * 0.08);
           rearDummy.scale.setScalar(ht.sc);
           rearDummy.updateMatrix();
           hordeInstMesh.setMatrixAt(i, rearDummy.matrix);
