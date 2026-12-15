@@ -2341,6 +2341,11 @@ function animate() {
       if (currentAct.nextActId === 'act3_train' && !getDiffCfg().canEnterStation) {
         flashWord('难度：0 无法进入车站', '#ff1022');
       } else {
+        // Skipping the Act 1 Hospital difficulty selector zombie and breaching straight out -> auto-lock highest difficulty (难度：大学)!
+        if (currentAct.id === 'act1_hospital' && currentAct.encounters[0] && !currentAct.encounters[0].cleared) {
+          setDifficulty('college');
+          flashWord('难度：大学', '#ff1022');
+        }
         // Seamless instant door-breach transition (ZERO black-screen curtain!)
         loadAct(currentAct.nextActId, false);
       }
