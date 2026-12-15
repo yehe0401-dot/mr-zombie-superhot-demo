@@ -175,7 +175,8 @@ let kills = 0, hp = 20, maxHp = 20;
 let hpUpgradeLevel = 0; // each upgrade adds +5 maxHp & heals +5!
 let multiShotLevel = 0; // 0..5 -> fires (1 + multiShotLevel) bullets per left-click!
 let dictTimeLevel = 0;  // 0..9 -> Horde Mode RMB bullet-time 1.0s .. 10.0s!
-let dictSmiteLevel = 0; // 0..5 -> RMB randomly smites 20%..100% of all visible zombies in front!
+let dictSmiteLevel = 0; // 0..30 -> RMB randomly smites 1%..30% (+1% per level) of visible zombies in front!
+let skillPoints = 0;    // Earned +1 every 50 kills, spent in the interactive Branching Skill Tree!
 let nextHealKills = 50;
 let nextUpgradeKills = 50;
 let upgradeOpenTime = 0;
@@ -248,6 +249,7 @@ const statCycleK = document.getElementById('stat-cycle-k');
 const statWave = document.getElementById('stat-wave');
 const statKills = document.getElementById('stat-kills');
 const statHp = document.getElementById('stat-hp');
+const statSp = document.getElementById('stat-sp');
 const timeFill = document.getElementById('time-fill');
 const settingsModal = document.getElementById('settings-modal');
 const transitionCurtain = document.getElementById('act-transition');
@@ -586,25 +588,42 @@ function initSettingsUI() {
 
   document.getElementById('settings-close')?.addEventListener('click', () => toggleSettings(false));
 
-  // 50-Kill Roguelite Upgrade Modal Buttons (click OR press 1/2/3/4!)
+  // Interactive Branching Skill Tree Modal Buttons (click node OR press 1/2/3/4!)
   const pickUpgrade = (choiceIdx) => {
     if (mode !== 'UPGRADE' || performance.now() - upgradeOpenTime < 220) return;
+    if (skillPoints <= 0) return;
+    let appliedTxt = '';
     if (choiceIdx === 1) {
       hpUpgradeLevel++;
       maxHp += 5;
       hp = Math.min(maxHp, hp + 5);
+      skillPoints--;
       if (statHp) statHp.textContent = `${hp}/${maxHp}`;
-      closeUpgradeModal(`生命上限强化（血量 ${hp}/${maxHp}）`);
+      appliedTxt = `生命上限强化（血量 ${hp}/${maxHp}）`;
     } else if (choiceIdx === 2) {
-      if (multiShotLevel < 5) multiShotLevel++;
-      closeUpgradeModal(`多重晶体齐射 Lv.${multiShotLevel}（${1 + multiShotLevel} 连发）`);
+      if (multiShotLevel >= 5) return;
+      multiShotLevel++;
+      skillPoints--;
+      appliedTxt = `多重晶体齐射 Lv.${multiShotLevel}（${1 + multiShotLevel} 连发）`;
     } else if (choiceIdx === 3) {
-      if (dictTimeLevel < 9) dictTimeLevel++;
+      if (dictTimeLevel >= 9) return;
+      dictTimeLevel++;
+      skillPoints--;
       const curSec = Math.min(10, 1 + dictTimeLevel);
-      closeUpgradeModal(`右键子弹时间延长（尸海模式 ${curSec}.0s）`);
+      appliedTxt = `右键子弹时间延长（尸海模式 ${curSec}.0s）`;
     } else if (choiceIdx === 4) {
-      if (dictSmiteLevel < 5) dictSmiteLevel++;
-      closeUpgradeModal(`视界抹杀 Lv.${dictSmiteLevel}（右键秒杀 ${dictSmiteLevel * 20}%）`);
+      if (dictSmiteLevel >= 30) return;
+      dictSmiteLevel++;
+      skillPoints--;
+      appliedTxt = `视界抹杀 Lv.${dictSmiteLevel}（右键秒杀 ${dictSmiteLevel}%）`;
+    }
+    if (!appliedTxt) return;
+    audio.playPurificationShot(true);
+    renderSkillTreeUI();
+    if (skillPoints <= 0) {
+      closeUpgradeModal(appliedTxt);
+    } else {
+      flashWord(`${appliedTxt} · 剩 ${skillPoints} 点`, '#00d66b');
     }
   };
   window._pickUpgradeChoice = pickUpgrade;
@@ -612,6 +631,77 @@ function initSettingsUI() {
   document.getElementById('upg-multishot')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(2); });
   document.getElementById('upg-dicttime')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(3); });
   document.getElementById('upg-dictsmite')?.addEventListener('click', (e) => { e.stopPropagation(); pickUpgrade(4); });
+  document.getElementById('upg-continue')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (skillPoints > 0) return;
+    closeUpgradeModal('技能树已保存');
+  });
+}
+
+function renderSkillTreeUI() {
+  if (statSp) statSp.textContent = String(skillPoints);
+  const spVal = document.getElementById('upg-sp-val');
+  if (spVal) spVal.textContent = String(skillPoints);
+
+  const hpBtn = document.getElementById('upg-maxhp');
+  const msBtn = document.getElementById('upg-multishot');
+  const dtBtn = document.getElementById('upg-dicttime');
+  const dsBtn = document.getElementById('upg-dictsmite');
+  const hpLv = document.getElementById('upg-hp-lv');
+  const msLv = document.getElementById('upg-ms-lv');
+  const dtLv = document.getElementById('upg-dt-lv');
+  const dsLv = document.getElementById('upg-ds-lv');
+  const hpBar = document.getElementById('upg-hp-bar');
+  const msBar = document.getElementById('upg-ms-bar');
+  const dtBar = document.getElementById('upg-dt-bar');
+  const dsBar = document.getElementById('upg-ds-bar');
+  const contBtn = document.getElementById('upg-continue');
+
+  if (hpLv) hpLv.textContent = `[1] Lv.${hpUpgradeLevel} · ${maxHp}→${maxHp + 5} HP`;
+  if (msLv) msLv.textContent = multiShotLevel >= 5 ? '[2] Lv.5 / 5 · 已满级 (6连发)' : `[2] Lv.${multiShotLevel} / 5 · ${1 + multiShotLevel}→${2 + multiShotLevel}连发`;
+  const curBt = Math.min(10, 1 + dictTimeLevel);
+  if (dtLv) dtLv.textContent = dictTimeLevel >= 9 ? '[3] Lv.9 / 9 · 已满级 (10s)' : `[3] Lv.${dictTimeLevel} / 9 · ${curBt}s→${curBt + 1}s`;
+  if (dsLv) dsLv.textContent = dictSmiteLevel >= 30 ? '[4] Lv.30 / 30 · 已满级 (30%)' : `[4] Lv.${dictSmiteLevel} / 30 · ${dictSmiteLevel}%→${dictSmiteLevel + 1}%`;
+
+  if (hpBar) hpBar.style.width = `${Math.min(100, hpUpgradeLevel * 10)}%`;
+  if (msBar) msBar.style.width = `${(multiShotLevel / 5) * 100}%`;
+  if (dtBar) dtBar.style.width = `${(dictTimeLevel / 9) * 100}%`;
+  if (dsBar) dsBar.style.width = `${(dictSmiteLevel / 30) * 100}%`;
+
+  hpBtn?.classList.toggle('has-lv', hpUpgradeLevel > 0);
+  msBtn?.classList.toggle('has-lv', multiShotLevel > 0);
+  dtBtn?.classList.toggle('has-lv', dictTimeLevel > 0);
+  dsBtn?.classList.toggle('has-lv', dictSmiteLevel > 0);
+  if (hpBtn) hpBtn.disabled = (skillPoints <= 0);
+  if (msBtn) msBtn.disabled = (skillPoints <= 0 || multiShotLevel >= 5);
+  if (dtBtn) dtBtn.disabled = (skillPoints <= 0 || dictTimeLevel >= 9);
+  if (dsBtn) dsBtn.disabled = (skillPoints <= 0 || dictSmiteLevel >= 30);
+
+  document.getElementById('tl-l1')?.classList.toggle('lit', hpUpgradeLevel > 0);
+  document.getElementById('tl-l2')?.classList.toggle('lit', multiShotLevel > 0);
+  document.getElementById('tl-r1')?.classList.toggle('lit', dictTimeLevel > 0);
+  document.getElementById('tl-r2')?.classList.toggle('lit', dictSmiteLevel > 0);
+  document.getElementById('trunk-left')?.classList.toggle('lit', hpUpgradeLevel > 0 || multiShotLevel > 0);
+  document.getElementById('trunk-right')?.classList.toggle('lit', dictTimeLevel > 0 || dictSmiteLevel > 0);
+
+  if (contBtn) {
+    contBtn.disabled = (skillPoints > 0);
+    contBtn.textContent = skillPoints > 0 ? `请先消耗点数（剩 ${skillPoints} 点）` : '继续战斗 (K)';
+  }
+}
+
+function openSkillTreeModal() {
+  if (mode === 'UPGRADE' || mode === 'VICTORY' || mode === 'GAMEOVER') return;
+  restoreDestructibleMaterials();
+  calloutLayer?.classList.remove('show');
+  btTimerStrip?.classList.remove('show');
+  dictTypedStr = '';
+  dictFromBullet = false;
+  mode = 'UPGRADE';
+  upgradeOpenTime = performance.now();
+  if (document.pointerLockElement) document.exitPointerLock();
+  renderSkillTreeUI();
+  upgradeModal?.classList.add('show');
 }
 
 function checkSkillUpgradeMilestone() {
@@ -629,30 +719,20 @@ function checkSkillUpgradeMilestone() {
     flashWord(`每杀 50 只 · 血量 +${healed}（${hp}/${maxHp}）`, '#00d66b');
   }
 
-  if (kills < nextUpgradeKills) return;
-  if (mode === 'UPGRADE' || mode === 'VICTORY' || mode === 'GAMEOVER') return;
-  nextUpgradeKills += 50;
-  // Cleanly close any active Truth-Glasses overlay before locking into mandatory UPGRADE choice!
-  restoreDestructibleMaterials();
-  calloutLayer?.classList.remove('show');
-  btTimerStrip?.classList.remove('show');
-  dictTypedStr = '';
-  dictFromBullet = false;
-  mode = 'UPGRADE';
-  upgradeOpenTime = performance.now();
-  if (document.pointerLockElement) document.exitPointerLock();
-  const hpLv = document.getElementById('upg-hp-lv');
-  const msLv = document.getElementById('upg-ms-lv');
-  const dtLv = document.getElementById('upg-dt-lv');
-  const dsLv = document.getElementById('upg-ds-lv');
-  const dsDesc = document.getElementById('upg-ds-desc');
-  if (hpLv) hpLv.textContent = `[1] 信仰血量 · ${maxHp} → ${maxHp + 5}`;
-  if (msLv) msLv.textContent = multiShotLevel >= 5 ? '[2] 子弹连射 · 已满级 (6连发)' : `[2] 子弹连射 · Lv.${multiShotLevel} → Lv.${multiShotLevel + 1}`;
-  const curBt = Math.min(10, 1 + dictTimeLevel);
-  if (dtLv) dtLv.textContent = dictTimeLevel >= 9 ? '[3] 右键子弹时间 · 已满级 (10.0s)' : `[3] 右键子弹时间 · ${curBt}.0s → ${curBt + 1}.0s`;
-  if (dsLv) dsLv.textContent = dictSmiteLevel >= 5 ? '[4] 右键视界 · 已满级 (100%全秒)' : `[4] 右键视界 · Lv.${dictSmiteLevel} → Lv.${dictSmiteLevel + 1}`;
-  if (dsDesc) dsDesc.textContent = `按右键开镜瞬间随机秒杀面前可视丧尸 ${Math.min(100, (dictSmiteLevel + 1) * 20)}%（满级 Lv.5 眼前 100% 全秒！）`;
-  upgradeModal?.classList.add('show');
+  let gainedSp = 0;
+  while (kills >= nextUpgradeKills) {
+    nextUpgradeKills += 50;
+    skillPoints++;
+    gainedSp++;
+  }
+  if (statSp) statSp.textContent = String(skillPoints);
+  if (gainedSp > 0) {
+    if (mode === 'UPGRADE') {
+      renderSkillTreeUI();
+    } else if (mode !== 'VICTORY' && mode !== 'GAMEOVER') {
+      openSkillTreeModal();
+    }
+  }
 }
 
 function closeUpgradeModal(toastTxt) {
@@ -2036,9 +2116,9 @@ function openDict(fromBullet = false) {
   calloutLayer?.classList.add('show');
   updateCalloutGeometry();
 
-  // Truth-Glasses Vision Smite Skill (Lv.1=20% .. Lv.5=100% FULL VISIBLE OBLITERATION on Right-Click!)
+  // Truth-Glasses Vision Smite Skill (Lv.1=1% .. Lv.30=30% max visible obliteration on Right-Click!)
   if (dictSmiteLevel > 0) {
-    const smiteRatio = Math.min(1.0, dictSmiteLevel * 0.20);
+    const smiteRatio = Math.min(0.30, dictSmiteLevel * 0.01);
     let smoteCount = 0;
     // 1) Smite visible active rigged zombies in front of camera (fast cone check -> ZERO raycast lag!)
     const visActive = activeZombies.filter((z) => !z.dying && !z.isSelector && (!z.lockedBuilding || z.lockedBuilding.released) && isInCameraConeFast(z.root.position.clone().setY(z.root.position.y + 1.35), 34));
@@ -2305,8 +2385,16 @@ window.addEventListener('keydown', (e) => {
     if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
       e.preventDefault();
       if (window._pickUpgradeChoice) window._pickUpgradeChoice(Number(e.key));
+    } else if ((e.code === 'KeyK' || e.code === 'Escape') && skillPoints <= 0) {
+      e.preventDefault();
+      closeUpgradeModal('技能树已关闭');
     }
-    return; // Must deliberately click an upgrade card or press 1/2/3/4 before resuming!
+    return; // Must spend all skill points before resuming!
+  }
+  if (e.code === 'KeyK' && started && mode === 'PLAY') {
+    e.preventDefault();
+    openSkillTreeModal();
+    return;
   }
   if (e.code === 'Tab') { e.preventDefault(); if (started && mode !== 'TRANSITION') toggleSettings(); return; }
   if (e.code === 'Escape') {
@@ -2493,7 +2581,7 @@ async function init() {
   });
 
   document.getElementById('settle-replay')?.addEventListener('click', () => {
-    kills = 0; maxHp = 20; hp = 20; hpUpgradeLevel = 0; multiShotLevel = 0; dictTimeLevel = 0; dictSmiteLevel = 0; nextHealKills = 50; nextUpgradeKills = 50; hordeDictCharge = 0; tracker.reset();
+    kills = 0; maxHp = 20; hp = 20; hpUpgradeLevel = 0; multiShotLevel = 0; dictTimeLevel = 0; dictSmiteLevel = 0; skillPoints = 0; nextHealKills = 50; nextUpgradeKills = 50; hordeDictCharge = 0; if (statSp) statSp.textContent = '0'; tracker.reset();
     loadAct('act1_hospital', false);
     const firstEnc = currentAct.checkEncounterTrigger(baseCamPos);
     if (firstEnc) spawnEncounter(firstEnc);

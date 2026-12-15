@@ -390,28 +390,61 @@
     .cap-w { font-size: 12px; font-weight: 900; letter-spacing: 0.06em; }
     .cap-cnt { font-size: 10px; font-weight: 800; color: #64748b; }
     .cap-meta { font-size: 10px; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    /* 50-Kill Roguelite Skill Upgrade Modal */
+    /* 50-Kill Interactive Branching Skill Tree Modal */
     #upgrade-modal {
       position: fixed; inset: 0; z-index: 95; pointer-events: auto;
-      background: rgba(10, 14, 22, 0.84); backdrop-filter: blur(6px);
+      background: rgba(8, 11, 18, 0.88); backdrop-filter: blur(8px);
       display: none; align-items: center; justify-content: center;
     }
     #upgrade-modal.show { display: flex; }
     .upg-wrap {
-      width: 640px; max-width: 94vw; background: #f8fafc; color: #111216;
-      padding: 24px 28px; border: 2px solid #111216; box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+      width: 740px; max-width: 95vw; background: #101521; color: #f1f5f9;
+      padding: 22px 26px 20px; border: 2px solid #ff1022; box-shadow: 0 28px 72px rgba(0,0,0,0.68);
     }
-    .upg-tag { font-size: 11px; font-weight: 900; letter-spacing: 3px; color: #ff1022; }
-    .upg-title { font-size: 24px; font-weight: 900; margin: 6px 0 16px; letter-spacing: 1.5px; }
-    .upg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .upg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .upg-tag { font-size: 11px; font-weight: 900; letter-spacing: 2.5px; color: #ff4d5e; }
+    .upg-title { font-size: 22px; font-weight: 900; margin: 3px 0 0; letter-spacing: 1.5px; color: #ffffff; }
+    .upg-sp-pill {
+      padding: 8px 16px; background: rgba(255, 16, 34, 0.16); border: 2px solid #ff1022;
+      font-size: 14px; font-weight: 900; color: #ffffff; letter-spacing: 1px; white-space: nowrap;
+    }
+    .upg-sp-pill b { font-size: 22px; color: #ff2b3e; margin: 0 4px; }
+    .tree-stage { position: relative; padding: 6px 0 10px; }
+    .tree-svg { width: 100%; height: 92px; display: block; overflow: visible; }
+    .tree-line { stroke: #334155; stroke-width: 2.4; fill: none; transition: stroke 0.2s; }
+    .tree-line.lit { stroke: #ff1022; filter: drop-shadow(0 0 6px rgba(255,16,34,0.65)); }
+    .tree-root-row { display: flex; justify-content: center; margin-bottom: -8px; }
+    .tree-root {
+      padding: 6px 18px; background: #1b2436; border: 2px solid #ff1022; color: #ffffff;
+      font-size: 12px; font-weight: 900; letter-spacing: 2px; box-shadow: 0 0 18px rgba(255,16,34,0.35);
+    }
+    .tree-trunk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: -6px 0 -6px; }
+    .tree-trunk {
+      justify-self: center; padding: 4px 14px; background: #172033; border: 1.5px solid #475569;
+      font-size: 11px; font-weight: 900; letter-spacing: 2px; color: #cbd5e1;
+    }
+    .tree-trunk.lit { border-color: #ff1022; color: #ffffff; }
+    .upg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 2px; }
+    @media (max-width: 680px) { .upg-grid { grid-template-columns: 1fr 1fr; } }
     .upg-btn {
-      text-align: left; padding: 16px; background: #edf2f8; border: 2px solid #111216;
-      cursor: pointer; transition: transform 0.12s, background 0.12s, border-color 0.12s;
+      text-align: left; padding: 13px 12px; background: #161d2e; color: #f1f5f9; border: 2px solid #334155;
+      cursor: pointer; transition: transform 0.12s, background 0.12s, border-color 0.12s, box-shadow 0.12s;
+      display: flex; flex-direction: column; justify-content: space-between; min-height: 150px;
     }
-    .upg-btn:hover { background: #111216; color: #ffffff; border-color: #ff1022; transform: translateY(-2px); }
-    .upg-btn-k { font-size: 11px; font-weight: 900; letter-spacing: 1.5px; color: #ff1022; }
-    .upg-btn-t { font-size: 17px; font-weight: 900; margin: 6px 0; }
-    .upg-btn-d { font-size: 12px; line-height: 1.6; opacity: 0.85; }
+    .upg-btn.has-lv { border-color: #ff1022; background: #1e1826; }
+    .upg-btn:hover:not(:disabled) { background: #261420; border-color: #ff3b4e; transform: translateY(-3px); box-shadow: 0 10px 24px rgba(255,16,34,0.28); }
+    .upg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .upg-btn-k { font-size: 11px; font-weight: 900; letter-spacing: 0.8px; color: #ff4d5e; }
+    .upg-btn-t { font-size: 15px; font-weight: 900; margin: 5px 0; color: #ffffff; }
+    .upg-btn-d { font-size: 11px; line-height: 1.5; color: #94a3b8; }
+    .upg-lv-bar { height: 5px; background: #0b0f19; margin-top: 10px; overflow: hidden; border: 1px solid #334155; }
+    .upg-lv-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff1022, #ff6b4a); transition: width 0.2s; }
+    .upg-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 11px; color: #94a3b8; }
+    #upg-continue {
+      padding: 8px 20px; background: #00c462; color: #07120c; border: none; font-weight: 900;
+      font-size: 12px; letter-spacing: 1.5px; cursor: pointer;
+    }
+    #upg-continue:disabled { background: #283245; color: #64748b; cursor: not-allowed; }
     body.dim-scene #minimap-label { color: #e8eef7; background: rgba(14,18,28,0.82); }
   </style>
 </head>
@@ -451,6 +484,10 @@
       <div class="stat">
         <div class="stat-k">FAITH</div>
         <div class="stat-v" id="stat-hp">20/20</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">SKILL PT (K)</div>
+        <div class="stat-v red" id="stat-sp">0</div>
       </div>
     </div>
   </div>
@@ -549,29 +586,67 @@
 
   <div id="upgrade-modal">
     <div class="upg-wrap">
-      <div class="upg-tag">尸海模式 · 每击杀 50 只技能觉醒 + 回血 +1（点击卡片或按数字键 1 / 2 / 3 / 4 选择）</div>
-      <div class="upg-title" id="upg-title">必须选择一项强化后继续</div>
-      <div class="upg-grid">
-        <button class="upg-btn" id="upg-maxhp">
-          <div class="upg-btn-k" id="upg-hp-lv">[1] 信仰血量 · 20 → 25</div>
-          <div class="upg-btn-t">生命上限强化 (+5)</div>
-          <div class="upg-btn-d" id="upg-hp-desc">最大血量永久 +5，并立即回复 5 点血量（每击杀 50 只还会自动回 1 点血）</div>
-        </button>
-        <button class="upg-btn" id="upg-multishot">
-          <div class="upg-btn-k" id="upg-ms-lv">[2] 子弹连射 · Lv.0 → Lv.1</div>
-          <div class="upg-btn-t">多重晶体齐射</div>
-          <div class="upg-btn-d" id="upg-ms-desc">每次左键开枪额外发射 +1 发晶体子弹，横扫尸潮（最高 6 连齐射）</div>
-        </button>
-        <button class="upg-btn" id="upg-dicttime">
-          <div class="upg-btn-k" id="upg-dt-lv">[3] 右键子弹时间 · 1.0s → 2.0s</div>
-          <div class="upg-btn-t">右键时停延长 (+1s)</div>
-          <div class="upg-btn-d" id="upg-dt-desc">尸海模式右键静止子弹时间 +1 秒（初始 1 秒，最高可升至 10 秒！）</div>
-        </button>
-        <button class="upg-btn" id="upg-dictsmite">
-          <div class="upg-btn-k" id="upg-ds-lv">[4] 右键视界 · Lv.0 → Lv.1</div>
-          <div class="upg-btn-t">真理眼镜·视界抹杀</div>
-          <div class="upg-btn-d" id="upg-ds-desc">按右键开镜瞬间随机秒杀面前可视丧尸 20%（满级 Lv.5 眼前 100% 全秒！）</div>
-        </button>
+      <div class="upg-head">
+        <div>
+          <div class="upg-tag">尸海技能分叉树 · 每击杀 50 只获得 +1 点数 &amp; 回血 +1</div>
+          <div class="upg-title" id="upg-title">点击分叉节点升级（或按 1 / 2 / 3 / 4）</div>
+        </div>
+        <div class="upg-sp-pill">可用点数 <b id="upg-sp-val">0</b> 点</div>
+      </div>
+      <div class="tree-stage">
+        <div class="tree-root-row"><div class="tree-root">◆ 尸海觉醒核心</div></div>
+        <svg class="tree-svg" viewBox="0 0 700 46" preserveAspectRatio="none" style="height:40px">
+          <path id="tl-root-l" class="tree-line lit" d="M350,0 L350,20 L175,20 L175,46" />
+          <path id="tl-root-r" class="tree-line lit" d="M350,0 L350,20 L525,20 L525,46" />
+        </svg>
+        <div class="tree-trunk-row">
+          <div class="tree-trunk" id="trunk-left">左分支 · 生存与火力系</div>
+          <div class="tree-trunk" id="trunk-right">右分支 · 真理与时停系</div>
+        </div>
+        <svg class="tree-svg" viewBox="0 0 700 46" preserveAspectRatio="none" style="height:40px">
+          <path id="tl-l1" class="tree-line" d="M175,0 L175,22 L87,22 L87,46" />
+          <path id="tl-l2" class="tree-line" d="M175,0 L175,22 L262,22 L262,46" />
+          <path id="tl-r1" class="tree-line" d="M525,0 L525,22 L437,22 L437,46" />
+          <path id="tl-r2" class="tree-line" d="M525,0 L525,22 L612,22 L612,46" />
+        </svg>
+        <div class="upg-grid">
+          <button class="upg-btn" id="upg-maxhp">
+            <div>
+              <div class="upg-btn-k" id="upg-hp-lv">[1] Lv.0 · 20→25 HP</div>
+              <div class="upg-btn-t">生命上限 (+5)</div>
+              <div class="upg-btn-d" id="upg-hp-desc">最大血量 +5 并立即回复 5 点血（每杀 50 只自动回 1 血）</div>
+            </div>
+            <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-hp-bar"></div></div>
+          </button>
+          <button class="upg-btn" id="upg-multishot">
+            <div>
+              <div class="upg-btn-k" id="upg-ms-lv">[2] Lv.0 / 5</div>
+              <div class="upg-btn-t">多重晶体齐射</div>
+              <div class="upg-btn-d" id="upg-ms-desc">每次左键额外发射 +1 发晶体子弹（最高 6 连齐射）</div>
+            </div>
+            <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-ms-bar"></div></div>
+          </button>
+          <button class="upg-btn" id="upg-dicttime">
+            <div>
+              <div class="upg-btn-k" id="upg-dt-lv">[3] Lv.0 / 9 · 1s→2s</div>
+              <div class="upg-btn-t">右键时停 (+1s)</div>
+              <div class="upg-btn-d" id="upg-dt-desc">尸海模式右键子弹时间 +1 秒（初始 1 秒，最高 10 秒）</div>
+            </div>
+            <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-dt-bar"></div></div>
+          </button>
+          <button class="upg-btn" id="upg-dictsmite">
+            <div>
+              <div class="upg-btn-k" id="upg-ds-lv">[4] Lv.0 / 30 · 0%→1%</div>
+              <div class="upg-btn-t">右键视界抹杀</div>
+              <div class="upg-btn-d" id="upg-ds-desc">右键开镜瞬间随机秒杀可视丧尸，每级 +1%，最高 30%</div>
+            </div>
+            <div class="upg-lv-bar"><div class="upg-lv-fill" id="upg-ds-bar"></div></div>
+          </button>
+        </div>
+      </div>
+      <div class="upg-foot">
+        <span>随时按 <b>K</b> 键可打开技能分叉树查看当前加点</span>
+        <button id="upg-continue" disabled>请先消耗点数</button>
       </div>
     </div>
   </div>
@@ -611,6 +686,6 @@
       }
     }
   </script>
-  <script type="module" src="./js/main.js?v=157"></script>
+  <script type="module" src="./js/main.js?v=158"></script>
 </body>
 </html>
