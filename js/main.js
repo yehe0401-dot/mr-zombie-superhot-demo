@@ -180,6 +180,17 @@ let nextHealKills = 50;
 let nextUpgradeKills = 50;
 let upgradeOpenTime = 0;
 let trainClimbTimer = 0;
+const HORDE_DICT_CHARGE_MAX = 50;
+let hordeDictCharge = 0; // Horde Mode RMB charge: fills 0 -> 50 ONLY via normal gun kills (RMB kills do NOT charge!)
+
+function addHordeCharge(amount = 1) {
+  if (!isHordeModeActive() || mode !== 'PLAY') return;
+  const wasReady = hordeDictCharge >= HORDE_DICT_CHARGE_MAX;
+  hordeDictCharge = Math.min(HORDE_DICT_CHARGE_MAX, hordeDictCharge + amount);
+  if (!wasReady && hordeDictCharge >= HORDE_DICT_CHARGE_MAX) {
+    flashWord('枪管血线已满 · 右键就绪！', '#ff1022');
+  }
+}
 
 function isHordeModeActive() {
   return !!(currentAct && (currentAct.id === 'act3_train' || (currentAct.isHordeUnsealed && currentAct.isHordeUnsealed())));
@@ -271,6 +282,36 @@ for (let i = 0; i < 6; i++) {
   muzzleFlashGroup.add(spike);
 }
 weaponRig.add(muzzleFlashGroup);
+
+// Diegetic Revolver Barrel Bloodline Charge Gauge (fills 0 -> 50 kills along the top & inner-left barrel!)
+// When the glowing crimson bloodline reaches the muzzle tip (50/50), Right-Click Truth-Glasses is ready!
+const BARREL_GAUGE_LEN = 0.175;
+const barrelGaugeGroup = new THREE.Group();
+const barrelSlotMat = new THREE.MeshBasicMaterial({ color: 0x0b0f17 });
+const barrelBloodMat = new THREE.MeshBasicMaterial({ color: 0xff1022 });
+const barrelGlowMat = new THREE.MeshBasicMaterial({ color: 0xff3048, transparent: true, opacity: 0.45 });
+const barrelFillBars = [];
+const barrelGlowBars = [];
+for (const [bx, by, bw, bh] of [
+  [0.0, 0.090, 0.0045, 0.0035],    // Top barrel rib bloodline
+  [-0.018, 0.072, 0.0035, 0.0048]  // Inner-left barrel flank bloodline (directly facing player camera!)
+]) {
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, BARREL_GAUGE_LEN), barrelSlotMat);
+  slot.position.set(bx, by, 0.045 + BARREL_GAUGE_LEN * 0.5);
+  barrelGaugeGroup.add(slot);
+
+  const fillPivot = new THREE.Group();
+  fillPivot.position.set(bx, by, 0.045);
+  const fillMesh = new THREE.Mesh(new THREE.BoxGeometry(bw * 1.15, bh * 1.15, BARREL_GAUGE_LEN), barrelBloodMat);
+  fillMesh.position.z = BARREL_GAUGE_LEN * 0.5;
+  const glowMesh = new THREE.Mesh(new THREE.BoxGeometry(bw * 2.4, bh * 2.4, BARREL_GAUGE_LEN), barrelGlowMat);
+  glowMesh.position.z = BARREL_GAUGE_LEN * 0.5;
+  fillPivot.add(fillMesh, glowMesh);
+  barrelGaugeGroup.add(fillPivot);
+  barrelFillBars.push(fillPivot);
+  barrelGlowBars.push(glowMesh);
+}
+weaponRig.add(barrelGaugeGroup);
 
 // ==============================================================================
 // FIRST-PERSON SCULPTED OBSIDIAN CRYSTAL LEFT HAND + FLOATING OBSIDIAN CORE!
@@ -819,6 +860,7 @@ function selectDifficultyAndLaunch(diffId, launchDelayMs = 340) {
 
 function launchHordeModeDirectly(launchDelayMs = 720) {
   setDifficulty('diff0');
+  hordeDictCharge = 0;
   if (currentEncounter) currentEncounter.cleared = true;
   for (const other of activeZombies) {
     other.dying = true;
@@ -1779,6 +1821,7 @@ function fireTacticalSuppressionShot(overrideNdc = null, isExtraPellet = false) 
         if (bestZ.bodyHp <= 0) {
           bestZ.dying = true;
           kills++;
+          addHordeCharge(1);
           hitstop = isHeadshot ? 0.032 : 0.020;
           flashAmt = isHeadshot ? 0.42 : 0.25;
           triggerHitmarker(isHeadshot);
@@ -1821,6 +1864,7 @@ function fireTacticalSuppressionShot(overrideNdc = null, isExtraPellet = false) 
           if (wa.hp <= 0) {
             wa.alive = false;
             kills++;
+            addHordeCharge(1);
             triggerHitmarker(isHead);
             if (isHead) {
               audio.playHeadshotDing();
@@ -1856,6 +1900,7 @@ function fireTacticalSuppressionShot(overrideNdc = null, isExtraPellet = false) 
             ht.alive = false;
             ht.respawnTimer = 0;
             kills++;
+            addHordeCharge(1);
             triggerHitmarker(isHead);
             if (isHead) {
               audio.playHeadshotDing();
@@ -1929,6 +1974,15 @@ function formatDictWordHtml(word, typedLen, displayMode, hex) {
 }
 
 function openDict(fromBullet = false) {
+  // In Horde Mode, Right-Click requires a full 50-kill barrel bloodline charge (RMB kills do NOT refill charge!)
+  if (!fromBullet && isHordeModeActive()) {
+    if (hordeDictCharge < HORDE_DICT_CHARGE_MAX) {
+      flashWord(`枪管血线蓄能中 ${hordeDictCharge} / ${HORDE_DICT_CHARGE_MAX}`, '#ff5566');
+      audio.playMissBuzz();
+      return;
+    }
+    hordeDictCharge = 0;
+  }
   dictFromBullet = fromBullet;
   dictTypedStr = '';
   mode = 'DICT';
@@ -2439,7 +2493,7 @@ async function init() {
   });
 
   document.getElementById('settle-replay')?.addEventListener('click', () => {
-    kills = 0; maxHp = 20; hp = 20; hpUpgradeLevel = 0; multiShotLevel = 0; dictTimeLevel = 0; dictSmiteLevel = 0; nextHealKills = 50; nextUpgradeKills = 50; tracker.reset();
+    kills = 0; maxHp = 20; hp = 20; hpUpgradeLevel = 0; multiShotLevel = 0; dictTimeLevel = 0; dictSmiteLevel = 0; nextHealKills = 50; nextUpgradeKills = 50; hordeDictCharge = 0; tracker.reset();
     loadAct('act1_hospital', false);
     const firstEnc = currentAct.checkEncounterTrigger(baseCamPos);
     if (firstEnc) spawnEncounter(firstEnc);
@@ -2990,6 +3044,21 @@ function animate() {
   weaponRig.position.set(0.24, -0.17, -0.44);
   weaponRig.lookAt(smoothAim);
   weaponRig.rotateX(recoil);
+
+  // Update Diegetic Revolver Barrel Bloodline Charge Gauge (real-time 0..50 kills fill in Horde Mode!)
+  const inHordeGauge = isHordeModeActive();
+  barrelGaugeGroup.visible = inHordeGauge;
+  if (inHordeGauge) {
+    const ratio = Math.max(0.001, Math.min(1.0, hordeDictCharge / HORDE_DICT_CHARGE_MAX));
+    const isFull = hordeDictCharge >= HORDE_DICT_CHARGE_MAX;
+    const pulse = isFull ? (0.55 + 0.45 * Math.sin(now * 0.011)) : 0.0;
+    barrelBloodMat.color.setHex(isFull ? (pulse > 0.65 ? 0xff4458 : 0xff1022) : 0xb80d1e);
+    barrelGlowMat.opacity = isFull ? (0.35 + pulse * 0.45) : 0.14;
+    for (let i = 0; i < barrelFillBars.length; i++) {
+      barrelFillBars[i].scale.z = ratio;
+      barrelGlowBars[i].visible = ratio > 0.02;
+    }
+  }
 
   // E-Key Pure 3.0s Front-Facing Revolver Admire / Inspect!
   let inspectLeftHandBlend = 0;
