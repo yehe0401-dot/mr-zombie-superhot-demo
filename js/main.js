@@ -460,13 +460,13 @@ function initSettingsUI() {
       if (nowUnsealed && currentAct.sealHorde) {
         currentAct.sealHorde();
         btn.classList.remove('active');
-        btn.textContent = '立即解封尸海（跳过30分钟）';
-        flashWord('尸海已重新封印', '#00b8ff');
+        btn.textContent = '开启尸海模式';
+        flashWord('尸海模式已关闭', '#00b8ff');
       } else {
         currentAct.unsealHorde();
         btn.classList.add('active');
-        btn.textContent = '尸海已解封（点击重新封印）';
-        flashWord('尸海解封！', '#ff1022');
+        btn.textContent = '尸海模式进行中（点击关闭）';
+        flashWord('尸海模式 · 开启！', '#ff1022');
       }
     }
   });
