@@ -444,7 +444,9 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
     addMist(16, 9.0, gx, 3.4, gz, gry, false);
   }
 
-  // 8. ENDLESS SHOOTABLE 3D INSTANCEDMESH LOOMING MIST HORDE SEALING ALL SIDE STREETS & SOUTH END!
+  // 8. LIVING-LANDSCAPE MIST HORDE (景观尸潮 — NO fences/barriers! Pure eerie atmosphere):
+  //    These zombies act as an endless living-landscape backdrop stretching into the mist on all side streets & south end.
+  //    They DO NOT chase onto Broad Street; they slowly writhe in place, turn toward the player, and can be shot & shattered!
   const exitGates = [
     { x: -16, z:  24, rotY:  Math.PI * 0.5, dirX: -1, dirZ: 0 },
     { x:  16, z:  24, rotY: -Math.PI * 0.5, dirX:  1, dirZ: 0 },
@@ -457,13 +459,11 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
   const hordeTransforms = [];
   for (const gate of exitGates) {
     const perpX = -gate.dirZ, perpZ = gate.dirX;
-    for (const off of [-3.4, -1.1, 1.1, 3.4]) {
-      placeByHeight(Math.abs(off) > 2.0 ? 'construction-fence.glb' : 'construction-barrier.glb', gate.x + perpX * off, gate.z + perpZ * off, Math.abs(off) > 2.0 ? 2.0 : 1.15, gate.rotY, 0.02);
-    }
+    // Invisible street-edge boundary so player cannot walk into the endless landscape horde (ZERO fences/barriers!)
     if (gate.dirX !== 0) {
-      colliders.push({ minX: gate.x - 1.5, maxX: gate.x + 1.5, minY: 0, maxY: 3.5, minZ: gate.z - 8.0, maxZ: gate.z + 8.0 });
+      colliders.push({ minX: gate.x - 1.2, maxX: gate.x + 1.2, minY: 0, maxY: 3.5, minZ: gate.z - 8.5, maxZ: gate.z + 8.5 });
     } else {
-      colliders.push({ minX: gate.x - 9.0, maxX: gate.x + 9.0, minY: 0, maxY: 3.5, minZ: gate.z - 1.5, maxZ: gate.z + 1.5 });
+      colliders.push({ minX: gate.x - 9.5, maxX: gate.x + 9.5, minY: 0, maxY: 3.5, minZ: gate.z - 1.2, maxZ: gate.z + 1.2 });
     }
     const faceYaw = Math.atan2(-gate.dirX, -gate.dirZ);
     // 14 deep rows x 13 wide columns spanning the ENTIRE street width & stretching deep into the fog (endless feel!)
@@ -709,7 +709,7 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
               continue;
             }
           }
-          // Ultra-slow ominous creeping & turning toward player as player moves (clamped behind street barricade!)
+          // Living-landscape zombie: stays anchored in place, slowly writhing/swaying & turning toward player!
           const dx = playerX - ht.x;
           const dz = playerZ - ht.z;
           const dist = Math.hypot(dx, dz);
@@ -718,18 +718,12 @@ export function buildAct2Street(cityAssets = null, matZombieBody = null) {
             let diff = targetYaw - ht.yaw;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            ht.yaw += diff * Math.min(1, dt * 1.4);
-            // Very slow shuffle toward barricade (0.28 m/s) without ever crossing gate line
-            const nx = ht.x + (dx / dist) * 0.28 * dt;
-            const nz = ht.z + (dz / dist) * 0.28 * dt;
-            const depthPastGate = (nx - ht.gateX) * ht.dirX + (nz - ht.gateZ) * ht.dirZ;
-            if (depthPastGate > 1.35) {
-              ht.x = nx;
-              ht.z = nz;
-            }
+            ht.yaw += diff * Math.min(1, dt * 1.1);
           }
-          dummy.position.set(ht.x, ht.y + Math.abs(Math.sin(simTime * 1.5 + ht.phase)) * 0.035, ht.z);
-          dummy.rotation.set(0.07 + Math.sin(simTime * 1.2 + ht.phase) * 0.03, ht.yaw, Math.cos(simTime * 1.0 + ht.phase) * 0.03);
+          const swayX = Math.sin(simTime * 0.65 + ht.phase) * 0.08;
+          const swayZ = Math.cos(simTime * 0.55 + ht.phase) * 0.08;
+          dummy.position.set(ht.x + swayX, ht.y + Math.abs(Math.sin(simTime * 1.1 + ht.phase)) * 0.032, ht.z + swayZ);
+          dummy.rotation.set(0.06 + Math.sin(simTime * 0.9 + ht.phase) * 0.035, ht.yaw, Math.cos(simTime * 0.8 + ht.phase) * 0.035);
           dummy.scale.setScalar(ht.sc);
           dummy.updateMatrix();
           hordeInstMesh.setMatrixAt(i, dummy.matrix);
