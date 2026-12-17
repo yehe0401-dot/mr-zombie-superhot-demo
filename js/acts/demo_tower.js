@@ -289,8 +289,10 @@ export function buildDemoTower(cityAssets, matZombieBody) {
 
   // 7 段折返楼梯（Roof->7F->6F->5F->4F->3F->2F->1F）
   for (let i = 0; i < 7; i++) {
-    const zLow  = (i % 2 === 0) ?  4.2 : -4.2;
-    const zHigh = (i % 2 === 0) ? -4.2 :  4.2;
+    // i=6 (7F->Roof): zHigh=+4.2 (right inside roofDoor at Z=+4.4), zLow=-4.2 (7F)
+    // i=5 (6F->7F):   zHigh=-4.2 (7F down entry), zLow=+4.2 (6F)
+    const zLow  = (i % 2 === 0) ? -4.2 :  4.2;
+    const zHigh = (i % 2 === 0) ?  4.2 : -4.2;
     addStairFlightZ(g, 5.7, 2.6, FLOOR_Y[i], FLOOR_Y[i + 1], zLow, zHigh, 18, M.stair);
   }
 
@@ -313,7 +315,7 @@ export function buildDemoTower(cityAssets, matZombieBody) {
   }
   for (let f = 6; f >= 1; f--) {
     // 下楼入口在 zHigh(f-1) 处：f=6->5 在 Z=-4.3, f=5->4 在 Z=+4.3 ...
-    const lockZ = ((f - 1) % 2 === 0) ? -4.3 : 4.3;
+    const lockZ = ((f - 1) % 2 === 0) ? 4.3 : -4.3;
     addFloorClearLock(f, lockZ, (f + 1) + 'F 清场锁');
   }
 
@@ -503,12 +505,15 @@ export function buildDemoTower(cityAssets, matZombieBody) {
     const inStairX = (x >= 4.25 && x <= 7.15);
     const inStairZ = (z >= -4.2 && z <= 4.2);
     if (inStairX && inStairZ) {
-      for (let i = 6; i >= 0; i--) {
-        if (curY >= FLOOR_Y[i] - 0.6) {
-          const t = (i % 2 === 0) ? ((4.2 - z) / 8.4) : ((z + 4.2) / 8.4);
-          return FLOOR_Y[i] + Math.max(0, Math.min(1, t)) * FLOOR_H;
-        }
+      let bestY = curY, bestDiff = 999;
+      for (let i = 0; i < 7; i++) {
+        // i%2===0: zLow=-4.2, zHigh=+4.2 => t=(z+4.2)/8.4; i%2===1: zLow=+4.2, zHigh=-4.2 => t=(4.2-z)/8.4
+        const t = (i % 2 === 0) ? ((z + 4.2) / 8.4) : ((4.2 - z) / 8.4);
+        const sy = FLOOR_Y[i] + Math.max(0, Math.min(1, t)) * FLOOR_H;
+        const d = Math.abs(sy - curY);
+        if (d < bestDiff) { bestDiff = d; bestY = sy; }
       }
+      return bestY;
     }
     let bestY = FLOOR_Y[0], bestDiff = 999;
     for (const fy of FLOOR_Y) {
@@ -568,7 +573,7 @@ export function buildDemoTower(cityAssets, matZombieBody) {
       if (curY > FLOOR_Y[6] + 1.8) return { x: 5.7, z: 4.4, label: '开枪打碎楼顶楼梯门 · 进入 7F' };
       for (let f = 6; f >= 1; f--) {
         if (curY > FLOOR_Y[f - 1] + 1.8) {
-          const lockZ = ((f - 1) % 2 === 0) ? -4.2 : 4.2;
+          const lockZ = ((f - 1) % 2 === 0) ? 4.2 : -4.2;
           return floorLocks[f].unlocked
             ? { x: 5.7, z: lockZ, label: (f + 1) + 'F 已清场 · 下楼前往 ' + f + 'F' }
             : { x: -1.5, z: 1.2, label: (f + 1) + 'F · 破门清场（1000词库）' };
