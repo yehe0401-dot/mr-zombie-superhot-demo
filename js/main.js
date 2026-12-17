@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { NoirAudio } from './audio.js?v=80';
-import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker } from './vocab.js?v=136';
+import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker, loadWordBank1000, pickWeakpointsByTopics } from './vocab.js?v=167';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
 import { buildAct2Street } from './acts/act2_street.js?v=150';
 import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
-import { buildDemoTower } from './acts/demo_tower.js?v=1';
+import { buildDemoTower } from './acts/demo_tower.js?v=167';
 
 // ==============================================================================
 // MR. ZOMBIE — VERTICAL SLICE ENGINE (MODULAR 3-ACT CAMPAIGN ORCHESTRATOR)
@@ -988,7 +988,7 @@ function returnToRoom204OnDeath() {
   const firstEnc = currentAct && currentAct.checkEncounterTrigger(baseCamPos);
   if (firstEnc) spawnEncounter(firstEnc);
   updateHud();
-  flashWord(retryAct === 'demo_tower' ? '信仰归零 · 返回 5F 顶楼' : '信仰归零 · 返回 204 病房', '#ff1022');
+  flashWord(retryAct === 'demo_tower' ? '信仰归零 · 返回露天楼顶' : '信仰归零 · 返回 204 病房', '#ff1022');
 }
 
 function launchHordeModeDirectly(launchDelayMs = 720) {

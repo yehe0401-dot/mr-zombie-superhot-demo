@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createArchMaterials, addBox, addStairFlightZ, addHingedDoor, resolveBoxCollisions, makeDiegeticTextTexture } from '../arch_utils.js?v=77';
-import { DIFF_SELECTOR_WORDS, HORDE_SELECTOR_WORDS } from '../vocab.js?v=166';
+import { DIFF_SELECTOR_WORDS, HORDE_SELECTOR_WORDS } from '../vocab.js?v=167';
 
 // ==============================================================================
 // DEMO TOWER: 7层 Kenney 标志写字楼 + 露天楼顶天台 + 全1000词库按楼层主题分发
