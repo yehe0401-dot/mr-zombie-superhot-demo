@@ -531,6 +531,156 @@ export function buildCrystalWeakpointProp(wave, zombieRoot, makeCrystalMat) {
     return { prop: g, mat, targets: [g] };
   }
 
+
+  if (id === 'shield') {
+    const arm = findBone(zombieRoot, 'ForearmL') || zombieRoot;
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.16, 0.045, 6), mat);
+    plate.rotation.x = Math.PI * 0.5;
+    const boss = new THREE.Mesh(new THREE.OctahedronGeometry(0.07, 0), mat);
+    boss.position.z = 0.04;
+    g.add(plate, boss);
+    g.position.set(0.06, 0.18, 0.08);
+    arm.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
+  if (id === 'axe') {
+    const arm = findBone(zombieRoot, 'ForearmR') || zombieRoot;
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.54, 6), mat);
+    handle.position.y = 0.22;
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.032), mat);
+    blade.position.set(0.08, 0.42, 0);
+    g.add(handle, blade);
+    g.position.set(0, 0.22, 0.04);
+    g.rotation.set(0.45, 0, -0.2);
+    arm.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
+  if (id === 'guitar') {
+    const chest = findBone(zombieRoot, 'Chest') || zombieRoot;
+    const body1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.055, 8), mat);
+    body1.rotation.x = Math.PI * 0.5;
+    body1.position.set(-0.08, -0.06, 0);
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.38, 0.028), mat);
+    neck.position.set(0.09, 0.14, 0);
+    neck.rotation.z = -0.55;
+    g.add(body1, neck);
+    g.position.set(0, 0.06, 0.19);
+    chest.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
+  if (id === 'camera') {
+    const chest = findBone(zombieRoot, 'Chest') || zombieRoot;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.09), mat);
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.058, 0.09, 10), mat);
+    lens.rotation.x = Math.PI * 0.5;
+    lens.position.set(0, 0, 0.075);
+    const flash = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.04, 0.05), mat);
+    flash.position.set(0.05, 0.09, 0);
+    g.add(body, lens, flash);
+    g.position.set(0, 0.08, 0.19);
+    chest.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
+  if (id === 'laptop') {
+    const arm = findBone(zombieRoot, 'ForearmL') || zombieRoot;
+    const baseDeck = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.022, 0.18), mat);
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.17, 0.02), mat);
+    screen.position.set(0, 0.085, -0.09);
+    screen.rotation.x = -0.22;
+    g.add(baseDeck, screen);
+    g.position.set(0, 0.24, 0.08);
+    arm.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
+  if (id === 'lamp') {
+    const head = findBone(zombieRoot, 'Head') || zombieRoot;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.16, 6), mat);
+    stem.position.y = 0.08;
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.15, 8), mat);
+    shade.position.y = 0.21;
+    g.add(stem, shade);
+    g.position.set(0, 0.18, 0);
+    head.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
+  if (id === 'bread') {
+    const arm = findBone(zombieRoot, 'ForearmL') || zombieRoot;
+    const loaf = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.11, 0.13), mat);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.24, 8), mat);
+    top.rotation.z = Math.PI * 0.5;
+    top.position.y = 0.055;
+    g.add(loaf, top);
+    g.position.set(0, 0.24, 0.05);
+    arm.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
+  if (id === 'cake') {
+    const head = findBone(zombieRoot, 'Head') || zombieRoot;
+    const layer1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.10, 10), mat);
+    const layer2 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.10, 0.08, 10), mat);
+    layer2.position.y = 0.09;
+    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.09, 6), mat);
+    candle.position.y = 0.17;
+    g.add(layer1, layer2, candle);
+    g.position.set(0, 0.20, 0);
+    head.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
+  if (id === 'star') {
+    const head = findBone(zombieRoot, 'Head') || zombieRoot;
+    const p1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), mat);
+    const p2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), mat);
+    p2.rotation.y = Math.PI * 0.25;
+    p2.rotation.z = Math.PI * 0.25;
+    g.add(p1, p2);
+    g.position.set(0, 0.28, 0);
+    head.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
+  if (id === 'moon') {
+    const head = findBone(zombieRoot, 'Head') || zombieRoot;
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.036, 6, 12, Math.PI * 1.25), mat);
+    arc.rotation.z = 0.6;
+    g.add(arc);
+    g.position.set(0, 0.28, 0);
+    head.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
+  if (id === 'tree') {
+    const arm = findBone(zombieRoot, 'ForearmR') || zombieRoot;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.20, 6), mat);
+    trunk.position.y = 0.10;
+    const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.22, 6), mat);
+    c1.position.y = 0.26;
+    const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.18, 6), mat);
+    c2.position.y = 0.39;
+    g.add(trunk, c1, c2);
+    g.position.set(0, 0.22, 0.04);
+    arm.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
+  if (id === 'car') {
+    const hips = findBone(zombieRoot, 'Hips') || zombieRoot;
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.15), mat);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.13), mat);
+    cabin.position.set(0, 0.075, 0);
+    g.add(chassis, cabin);
+    g.position.set(0, 0.04, 0.20);
+    hips.add(g);
+    return { prop: g, mat, targets: [g] };
+  }
+
   return { prop: g, mat, targets: [g] };
 }
 
@@ -579,4 +729,56 @@ export function pickWeakpointsByTopics(count, usedFirstWords, topics = null) {
     } else break;
   }
   return chosen.length > 0 ? chosen : pickWeakpointsForZombie(n, usedFirstWords || new Set(), false);
+}
+
+
+export const EXTRA_CRAFTED_WORDS = [
+  { id: 'shield', word: 'shield', cn: '盾牌', phonetic: '/ʃiːld/', color: 0x00d8ff, hex: '#00d8ff', slot: 'ARM_L', bone: 'ForearmL', aimY: 1.20, topic: '工具与交通' },
+  { id: 'axe',    word: 'axe',    cn: '斧头', phonetic: '/æks/',   color: 0xff1022, hex: '#ff1022', slot: 'ARM_R', bone: 'ForearmR', aimY: 1.22, topic: '工具与交通' },
+  { id: 'guitar', word: 'guitar', cn: '吉他', phonetic: '/ɡɪˈtɑːr/', color: 0xffb800, hex: '#ffb800', slot: 'CHEST', bone: 'Chest',    aimY: 1.32, topic: '语言与学习' },
+  { id: 'camera', word: 'camera', cn: '相机', phonetic: '/ˈkæmrə/',  color: 0x00d8ff, hex: '#00d8ff', slot: 'CHEST', bone: 'Chest',    aimY: 1.38, topic: '工具与交通' },
+  { id: 'laptop', word: 'laptop', cn: '电脑', phonetic: '/ˈlæptɒp/', color: 0x00d8ff, hex: '#00d8ff', slot: 'ARM_L', bone: 'ForearmL', aimY: 1.20, topic: '语言与学习' },
+  { id: 'lamp',   word: 'lamp',   cn: '台灯', phonetic: '/læmp/',    color: 0xffb800, hex: '#ffb800', slot: 'HEAD',  bone: 'Head',     aimY: 1.84, topic: '家具与家居' },
+  { id: 'bread',  word: 'bread',  cn: '面包', phonetic: '/bred/',    color: 0xffb800, hex: '#ffb800', slot: 'ARM_L', bone: 'ForearmL', aimY: 1.20, topic: '食物与饮料' },
+  { id: 'cake',   word: 'cake',   cn: '蛋糕', phonetic: '/keɪk/',    color: 0xff4fa3, hex: '#ff4fa3', slot: 'HEAD',  bone: 'Head',     aimY: 1.82, topic: '食物与饮料' },
+  { id: 'star',   word: 'star',   cn: '星星', phonetic: '/stɑːr/',   color: 0xffb800, hex: '#ffb800', slot: 'HEAD',  bone: 'Head',     aimY: 1.84, topic: '植物与自然' },
+  { id: 'moon',   word: 'moon',   cn: '月亮', phonetic: '/muːn/',    color: 0x00d8ff, hex: '#00d8ff', slot: 'HEAD',  bone: 'Head',     aimY: 1.84, topic: '植物与自然' },
+  { id: 'tree',   word: 'tree',   cn: '大树', phonetic: '/triː/',    color: 0x00d66b, hex: '#00d66b', slot: 'ARM_R', bone: 'ForearmR', aimY: 1.25, topic: '植物与自然' },
+  { id: 'car',    word: 'car',    cn: '汽车', phonetic: '/kɑːr/',    color: 0xff1022, hex: '#ff1022', slot: 'WAIST', bone: 'Hips',     aimY: 0.96, topic: '工具与交通' }
+];
+
+export function pickCraftedWeakpoints(count, globalUsedWords, preferredIds = null) {
+  const n = Math.min(4, Math.max(1, count));
+  const allCrafted = [...ALL_WORDS, ...EXTRA_CRAFTED_WORDS];
+  const byId = new Map(allCrafted.map((w) => [w.id, w]));
+  let pool = [];
+  if (Array.isArray(preferredIds) && preferredIds.length > 0) {
+    for (const pid of preferredIds) {
+      const w = byId.get(pid);
+      if (w && (!globalUsedWords || !globalUsedWords.has(w.word))) pool.push(w);
+    }
+  }
+  const rest = allCrafted.filter((w) => (!globalUsedWords || !globalUsedWords.has(w.word)) && !pool.includes(w));
+  const shuffledPool = [...pool].sort(() => Math.random() - 0.5);
+  const shuffledRest = [...rest].sort(() => Math.random() - 0.5);
+  const candidates = [...shuffledPool, ...shuffledRest];
+  const chosen = [];
+  const usedSlots = new Set();
+  for (const item of candidates) {
+    if (chosen.length >= n) break;
+    if (usedSlots.has(item.slot)) continue;
+    chosen.push(item);
+    usedSlots.add(item.slot);
+    if (globalUsedWords) globalUsedWords.add(item.word);
+  }
+  if (chosen.length < n) {
+    const fallback = [...allCrafted].sort(() => Math.random() - 0.5);
+    for (const item of fallback) {
+      if (chosen.length >= n) break;
+      if (usedSlots.has(item.slot) || chosen.some((c) => c.word === item.word)) continue;
+      chosen.push(item);
+      usedSlots.add(item.slot);
+    }
+  }
+  return chosen;
 }

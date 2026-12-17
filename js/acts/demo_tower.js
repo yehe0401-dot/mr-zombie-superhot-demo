@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createArchMaterials, addBox, addStairFlightZ, addHingedDoor, resolveBoxCollisions, makeDiegeticTextTexture } from '../arch_utils.js?v=77';
-import { DIFF_SELECTOR_WORDS, HORDE_SELECTOR_WORDS } from '../vocab.js?v=167';
+import { DIFF_SELECTOR_WORDS, HORDE_SELECTOR_WORDS } from '../vocab.js?v=172';
 
 // ==============================================================================
 // DEMO TOWER: 7层 Kenney 标志写字楼 + 露天楼顶天台 + 全1000词库按楼层主题分发
@@ -221,14 +221,15 @@ export function buildDemoTower(cityAssets, matZombieBody) {
   g.add(roofLockBar);
 
   // 7 层配置表（全部映射 1000 词库真实主题！）
+  // 每层 4~5 只丧尸（室内初始 2 只 + 破门 2~3 只），且每层分配专属精准 3D 建模核心词，全局不重复
   const FLOOR_DEFS = [
-    { idx: 6, label: '7F · 第1关 人体研究区', sub: '人体/动物/角色词库 · 破门清场', color: 0xdbeafe, hex: '#ff1022', topics: ['服饰与身体', '动物与生物', '人物与角色'], count: 6 },
-    { idx: 5, label: '6F · 第2关 家居宿舍区', sub: '家居/颜色形状词库 · 破门清场', color: 0xe7dfd5, hex: '#f59e0b', topics: ['家具与家居', '颜色与形状'], count: 6 },
-    { idx: 4, label: '5F · 第3关 办公学习区', sub: '学习/抽象/时间词库 · 破门清场', color: 0xd8dee6, hex: '#0ea5e9', topics: ['语言与学习', '抽象概念与知识', '时间与频率'], count: 7 },
-    { idx: 3, label: '4F · 第4关 植物生态区', sub: '植物/自然/属性方位 · 破门清场', color: 0xdcfce7, hex: '#10b981', topics: ['植物与自然', '尺寸与属性', '位置与关系'], count: 7 },
-    { idx: 2, label: '3F · 第5关 工程交通区', sub: '工具/交通/建筑度量 · 破门清场', color: 0xe2e8f0, hex: '#6366f1', topics: ['工具与交通', '建筑与地点', '数量与度量'], count: 7 },
-    { idx: 1, label: '2F · 第6关 战术行动区', sub: '动作动词/语法表达 · 破门清场', color: 0xf3e8ff, hex: '#a032ff', topics: ['动作与行为', '语法与表达'], count: 8 },
-    { idx: 0, label: '1F · 第7关 食堂逃生厅', sub: '食物饮料词库 · 清场冲出大门', color: 0xfef3c7, hex: '#f59e0b', topics: ['食物与饮料'], count: 8 }
+    { idx: 6, label: '7F · 第1关 人体服饰区', sub: '精准3D核心词 · 破门清场(4只)', color: 0xdbeafe, hex: '#ff1022', topics: ['heart', 'bone', 'eye', 'hand', 'self'], count: 2 },
+    { idx: 5, label: '6F · 第2关 衣帽配饰区', sub: '精准3D核心词 · 破门清场(5只)', color: 0xe7dfd5, hex: '#f59e0b', topics: ['hat', 'crown', 'glasses', 'tie', 'belt', 'shoe'], count: 3 },
+    { idx: 4, label: '5F · 第3关 办公学习区', sub: '精准3D核心词 · 破门清场(5只)', color: 0xd8dee6, hex: '#0ea5e9', topics: ['book', 'laptop', 'phone', 'clock', 'lamp', 'guitar'], count: 3 },
+    { idx: 3, label: '4F · 第4关 自然生态区', sub: '精准3D核心词 · 破门清场(4只)', color: 0xdcfce7, hex: '#10b981', topics: ['tree', 'star', 'moon', 'umbrella', 'ball'], count: 2 },
+    { idx: 2, label: '3F · 第5关 工程交通区', sub: '精准3D核心词 · 破门清场(5只)', color: 0xe2e8f0, hex: '#6366f1', topics: ['car', 'key', 'camera', 'watch', 'bag', 'ring'], count: 3 },
+    { idx: 1, label: '2F · 第6关 战术武器区', sub: '精准3D核心词 · 破门清场(4只)', color: 0xf3e8ff, hex: '#a032ff', topics: ['sword', 'shield', 'axe', 'crown', 'watch'], count: 2 },
+    { idx: 0, label: '1F · 第7关 食堂逃生厅', sub: '精准3D核心词 · 清场冲出大门(5只)', color: 0xfef3c7, hex: '#f59e0b', topics: ['apple', 'banana', 'cup', 'bottle', 'bread', 'cake'], count: 3 }
   ];
 
   // 构建单层 Kenney 玻璃幕墙外壳（四面横条蓝灰窗带 + 窗台白墙 + 室内照明）
@@ -442,9 +443,8 @@ export function buildDemoTower(cityAssets, matZombieBody) {
       id: idx + 1, name: fd.label, wordsPerZ: 1, triggered: false, cleared: false,
       floorIdx: fd.idx, bp, topics: fd.topics,
       spawns: [
-        { x: -3.2, z: -2.0, y: fy, isCore: true, lockedBuilding: bp, topics: fd.topics },
-        { x: -0.2, z: -4.2, y: fy, isCore: true, lockedBuilding: bp, topics: fd.topics },
-        { x:  1.8, z: -2.4, y: fy, isCore: true, lockedBuilding: bp, topics: fd.topics }
+        { x: -2.8, z: -2.2, y: fy, isCore: true, lockedBuilding: bp, topics: fd.topics },
+        { x:  0.8, z: -3.6, y: fy, isCore: true, lockedBuilding: bp, topics: fd.topics }
       ]
     });
   });

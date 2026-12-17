@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { NoirAudio } from './audio.js?v=80';
-import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker, loadWordBank1000, pickWeakpointsByTopics } from './vocab.js?v=167';
+import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker, loadWordBank1000, pickWeakpointsByTopics, pickCraftedWeakpoints } from './vocab.js?v=172';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
 import { buildAct2Street } from './acts/act2_street.js?v=150';
 import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
-import { buildDemoTower } from './acts/demo_tower.js?v=171';
+import { buildDemoTower } from './acts/demo_tower.js?v=172';
 
 // ==============================================================================
 // MR. ZOMBIE — VERTICAL SLICE ENGINE (MODULAR 3-ACT CAMPAIGN ORCHESTRATOR)
@@ -165,6 +165,7 @@ const matDestructGlow = makeCrystalMat(CAT_ITEM.color);
 const ACTS = {};
 let currentAct = null;
 let currentEncounter = null;
+const towerUsedWords = new Set();
 
 const audio = new NoirAudio();
 const tracker = new VocabTracker();
@@ -846,6 +847,7 @@ function loadAct(actId, withCurtain = false) {
     for (const z of activeZombies) scene.remove(z.root);
     activeZombies = [];
     breachQueue.length = 0;
+  towerUsedWords.clear();
     breachSpawnTimer = 0;
     if (actId === 'act3_train') trainWordsCleared = 0;
     for (const h of bulletHoles) scene.remove(h.grp);
@@ -1044,12 +1046,12 @@ function spawnSingleUnit(xPos, zPos, isGrunt, wordsPerZ, usedFirstWords, forcedW
     } else if (forcedWord) {
       defs = [forcedWord];
       if (wordsPerZ > 1) {
-        const extra = pickWeakpointsForZombie(wordsPerZ - 1, usedFirstWords, !!currentAct.hospitalWordTheme)
+        const extra = ((currentAct && currentAct.isDemoTower) ? pickCraftedWeakpoints(wordsPerZ, towerUsedWords, (headTagCfg && headTagCfg.topics) || null) : pickWeakpointsForZombie(wordsPerZ - 1, usedFirstWords, !!currentAct.hospitalWordTheme))
           .filter((w) => w.slot !== forcedWord.slot && w.id !== forcedWord.id);
         defs = defs.concat(extra.slice(0, wordsPerZ - 1));
       }
     } else {
-      defs = pickWeakpointsForZombie(wordsPerZ, usedFirstWords, !!currentAct.hospitalWordTheme);
+      defs = (currentAct && currentAct.isDemoTower) ? pickCraftedWeakpoints(wordsPerZ, towerUsedWords, (headTagCfg && headTagCfg.topics) || null) : pickWeakpointsForZombie(wordsPerZ, usedFirstWords, !!currentAct.hospitalWordTheme);
     }
   }
   const hasTie = defs.some((d) => d.id === 'tie');
