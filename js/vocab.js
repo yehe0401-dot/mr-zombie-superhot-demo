@@ -533,3 +533,50 @@ export function buildCrystalWeakpointProp(wave, zombieRoot, makeCrystalMat) {
 
   return { prop: g, mat, targets: [g] };
 }
+
+export let FULL_WORDS_1000 = [];
+
+export async function loadWordBank1000() {
+  if (FULL_WORDS_1000.length > 0) return FULL_WORDS_1000;
+  try {
+    const res = await fetch("./assets/words_1000.json?v=1");
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) FULL_WORDS_1000 = data;
+    }
+  } catch (e) {
+    console.warn("Failed to load words_1000.json", e);
+  }
+  return FULL_WORDS_1000;
+}
+
+export function pickWeakpointsByTopics(count, usedFirstWords, topics = null) {
+  const n = Math.min(7, Math.max(1, count));
+  const src = FULL_WORDS_1000.length > 0 ? FULL_WORDS_1000 : ALL_WORDS;
+  let pool = (Array.isArray(topics) && topics.length > 0)
+    ? src.filter((w) => topics.includes(w.topic))
+    : src;
+  if (pool.length < n) pool = src;
+  const chosen = [];
+  const usedSlots = new Set();
+  const usedWords = new Set();
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  for (const item of shuffled) {
+    if (chosen.length >= n) break;
+    if (usedWords.has(item.word)) continue;
+    if (usedSlots.has(item.slot) && chosen.length < 7) continue;
+    if (chosen.length === 0 && usedFirstWords && usedFirstWords.has(item.word) && shuffled.length > 20) continue;
+    chosen.push(item);
+    usedSlots.add(item.slot);
+    usedWords.add(item.word);
+    if (chosen.length === 1 && usedFirstWords) usedFirstWords.add(item.word);
+  }
+  while (chosen.length < n && shuffled.length > 0) {
+    const pick = shuffled[Math.floor(Math.random() * shuffled.length)];
+    if (!usedWords.has(pick.word)) {
+      chosen.push(pick);
+      usedWords.add(pick.word);
+    } else break;
+  }
+  return chosen.length > 0 ? chosen : pickWeakpointsForZombie(n, usedFirstWords || new Set(), false);
+}

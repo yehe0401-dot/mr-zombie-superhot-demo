@@ -1148,6 +1148,7 @@ function releaseBuildingSwarm(bp) {
       x: bp.dirZ ? (bp.doorX + latOff * 0.55) : (bp.doorX - (bp.dirX || 0) * depthOff),
       z: bp.dirZ ? (dz - bp.dirZ * depthOff) : (bp.z + latOff),
       y: bp.floorY,
+      topics: bp.topics,
       exitWaypoint: { x: bp.doorX + (bp.dirX || 0) * 1.1, z: dz + (bp.dirZ || 0) * 1.1 },
       isGrunt,
       cores,
