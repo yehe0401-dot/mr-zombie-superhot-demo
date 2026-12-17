@@ -56,7 +56,12 @@ export function buildDemoTower(cityAssets, matZombieBody) {
     clone.rotation.y = rotY;
     clone.position.set(x, y - m.box.min.y * scale, z);
     cityGroup.add(clone);
-    return { obj: clone, topY: y + (m.box.max.y - m.box.min.y) * scale };
+    return {
+      obj: clone,
+      topY: y + (m.box.max.y - m.box.min.y) * scale,
+      w: (m.box.max.x - m.box.min.x) * scale,
+      d: (m.box.max.z - m.box.min.z) * scale
+    };
   };
 
   const roadScale = 12.0;
@@ -103,9 +108,15 @@ export function buildDemoTower(cityAssets, matZombieBody) {
     { fn: 'building-type-f.glb', x: -62, z: -18, s: 9.0, r: Math.PI * 0.5 },
     { fn: 'building-a.glb', x: -62, z: 6, s: 9.0, r: 0 }
   ];
+  const FLAT_ROOF_WHITELIST = new Set(['building-a.glb', 'building-b.glb', 'building-c.glb', 'building-d.glb', 'building-e.glb', 'building-f.glb', 'building-g.glb', 'building-h.glb']);
   for (const b of surroundingBuildings) {
     const placed = placeCityModel(b.fn, b.x, -0.1, b.z, b.s, b.r);
-    if (placed) roofSpots.push({ x: b.x, y: placed.topY, z: b.z });
+    if (placed && FLAT_ROOF_WHITELIST.has(b.fn) && placed.w >= 6.0 && placed.d >= 6.0) {
+      // Kenney flat roofs have a small parapet/AC lip at box.max.y; lower slightly (-0.35) so feet plant solidly on the roof deck
+      const safeRx = Math.max(0.5, placed.w * 0.5 - 2.2);
+      const safeRz = Math.max(0.5, placed.d * 0.5 - 2.2);
+      roofSpots.push({ x: b.x, y: placed.topY - 0.35, z: b.z, safeRx, safeRz });
+    }
   }
   for (const rz of [-18, 18]) {
     placeCityModel('traffic-light.glb', -19, -0.1, rz - 5, 7.0, 0);
@@ -134,12 +145,15 @@ export function buildDemoTower(cityAssets, matZombieBody) {
     }
   }
   for (const rf of roofSpots) {
-    const cnt = 2 + Math.floor(Math.random() * 2);
+    const cnt = 1 + Math.floor(Math.random() * 2);
     for (let k = 0; k < cnt; k++) {
+      const walkR = Math.min(0.65, rf.safeRx * 0.4, rf.safeRz * 0.4);
+      const ox = (Math.random() - 0.5) * Math.max(0.2, (rf.safeRx - walkR) * 1.4);
+      const oz = (Math.random() - 0.5) * Math.max(0.2, (rf.safeRz - walkR) * 1.4);
       crowdZombies.push({
-        baseX: rf.x + (Math.random() - 0.5) * 4.5, baseZ: rf.z + (Math.random() - 0.5) * 4.5, y: rf.y,
-        phase: Math.random() * Math.PI * 2, speed: 0.22 + Math.random() * 0.3,
-        radius: 0.6 + Math.random() * 1.0, rotY: Math.random() * Math.PI * 2
+        baseX: rf.x + ox, baseZ: rf.z + oz, y: rf.y,
+        phase: Math.random() * Math.PI * 2, speed: 0.18 + Math.random() * 0.22,
+        radius: walkR, rotY: Math.random() * Math.PI * 2
       });
     }
   }

@@ -8,7 +8,7 @@ import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
 import { buildAct2Street } from './acts/act2_street.js?v=150';
 import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
-import { buildDemoTower } from './acts/demo_tower.js?v=167';
+import { buildDemoTower } from './acts/demo_tower.js?v=168';
 
 // ==============================================================================
 // MR. ZOMBIE — VERTICAL SLICE ENGINE (MODULAR 3-ACT CAMPAIGN ORCHESTRATOR)
@@ -2432,7 +2432,9 @@ window.addEventListener('mousedown', (e) => {
     }
     return;
   }
+  if (introCinematicActive) { introCinematicT = 999; requestLockSafe(); return; }
   if (mode !== 'PLAY') return;
+  if (!pointerLocked) requestLockSafe();
   // Pure FPS Left-Click: ALWAYS fires real-time gunshots (ZERO typing box popups!)
   // - Grunts: 1-shot HEADSHOT / 5-shot body shatter
   // - Core Word Zombies: knockback + stagger ONLY (can ONLY be killed via Right-Click Truth-Glasses!)
@@ -2642,6 +2644,7 @@ async function init() {
     document.getElementById('start-screen').classList.add('hidden');
     started = true;
     tracker.reset();
+    requestLockSafe();
     if (currentAct && currentAct.introCinematic) {
       introCinematicActive = true;
       introCinematicT = 0;
@@ -2980,7 +2983,7 @@ function animate() {
       leftHandRig.visible = true;
       if (introCinematicEl) introCinematicEl.classList.remove('show');
       requestLockSafe();
-      flashWord('5F 顶楼 · 选择模式后下楼突围', '#00d8ff');
+      flashWord('露天楼顶 · 选择模式后打碎楼顶门下楼', '#00d8ff');
     }
   } else {
     camera.position.set(baseCamPos.x, playerGroundY + playerAirY + eyeHeight + lvlMotion.swayBob, baseCamPos.z);
