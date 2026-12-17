@@ -2305,13 +2305,14 @@ function fireInstantDictSnipe(entry) {
     triggerWeakpointShatter(aimWorld, wp.def.color);
     triggerHandExtract(aimWorld, wp.def.color, wp.def);
     triggerZombieStagger(z);
-    if (allCoresBroken) {
-      // Two-Stage Core Kill Rule: Shattering all cores strips armor & exposes a glowing crimson Head Core -> 1-shot headshot!
-      z.isGrunt = true;
-      z.bodyHp = 5;
-      attachRedHeadCore(z.mesh);
-      const push = z.root.position.clone().sub(camera.position).setY(0).normalize();
-      applyKnockbackSafe(z, push, 1.4);
+    if (allCoresBroken && !z.dying) {
+      // 单词输入完毕直接爆头击杀！
+      z.dying = true;
+      kills++;
+      const headPos = z.root.position.clone().add(new THREE.Vector3(0, 1.65, 0));
+      triggerFullShatter(headPos, wp.def.color || 0xff1022);
+      z.root.visible = false;
+      checkSkillUpgradeMilestone();
     }
     updateHud();
   });
@@ -2854,9 +2855,10 @@ function animate() {
   else if (inBullet) timeScale = 0.035;
   else if (!started || mode !== 'PLAY') timeScale = 0.0;
   else {
-    // True SUPERHOT freeze: completely still when player is still; moves immediately when player moves!
-    const rawScale = (moving ? 0.95 : 0.0) + mouseEnergy * 0.45 + actionEnergy * 0.55;
-    timeScale = (rawScale < 0.02) ? 0.0 : Math.min(1.0, rawScale) * postBtRamp;
+    // 静止时丧尸缓慢逼近(0.12)，玩家移动或操作时立刻加速至正常流速
+    const baseCreep = 0.12;
+    const rawScale = (moving ? 0.95 : baseCreep) + mouseEnergy * 0.45 + actionEnergy * 0.55;
+    timeScale = Math.min(1.0, rawScale) * postBtRamp;
   }
 
   const dt = rawDt * timeScale;
