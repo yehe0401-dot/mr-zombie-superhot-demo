@@ -472,6 +472,27 @@
       font-size: 12px; letter-spacing: 1.2px; cursor: pointer;
     }
     body.dim-scene #minimap-label { color: #e8eef7; background: rgba(14,18,28,0.82); }
+      #intro-cinematic {
+      position: fixed; inset: 0; z-index: 45; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity 0.8s ease;
+      background: radial-gradient(circle at center, rgba(10,14,22,0.08) 0%, rgba(10,14,22,0.52) 100%);
+    }
+    #intro-cinematic.show { opacity: 1; }
+    #intro-sub {
+      font-size: 64px; font-weight: 900; letter-spacing: 0.28em; color: #ffffff;
+      text-shadow: 0 6px 32px rgba(0,0,0,0.75), 0 0 24px rgba(255,16,34,0.45);
+      transform: translateY(12px); transition: transform 1.2s ease;
+    }
+    #intro-cinematic.show #intro-sub { transform: translateY(0); }
+    #intro-hint {
+      margin-top: 14px; font-size: 16px; font-weight: 700; letter-spacing: 0.2em;
+      color: #e2e8f0; text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+    }
+    #intro-skip {
+      position: fixed; bottom: 28px; right: 32px; font-size: 13px; letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.72); font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -579,7 +600,8 @@
     <div class="set-row">
       <span>切换章节</span>
       <div class="level-tabs" style="margin-top:0;flex-wrap:wrap;justify-content:flex-end">
-        <button class="lvl-btn active" data-act="act1_hospital">一·医院</button>
+        <button class="lvl-btn active" data-act="demo_tower">正式Demo·大楼</button>
+        <button class="lvl-btn" data-act="act1_hospital">旧·医院</button>
         <button class="lvl-btn" data-act="act2_street">二·暮色街区</button>
         <button class="lvl-btn" data-act="act3_train">三·10节夜行列车</button>
         <button class="lvl-btn" data-act="bonus_cathedral">奖励·圣堂</button>
@@ -603,6 +625,12 @@
       <b>左键</b>：实时开枪（杂兵爆头1枪/门窗2枪碎）｜ <b>右键</b>：真理眼镜（尸海模式需枪管血线满 50 杀开启）
     </div>
     <button class="set-close" id="settings-close">继续游戏 (TAB)</button>
+  </div>
+
+    <div id="intro-cinematic">
+    <div id="intro-sub">逃离这里</div>
+    <div id="intro-hint">从顶楼逐层向下突围 · 逃出沦陷街区</div>
+    <div id="intro-skip">按 SPACE 跳过开场全景</div>
   </div>
 
   <div id="act-transition">
@@ -744,6 +772,6 @@
       }
     }
   </script>
-  <script type="module" src="./js/main.js?v=163"></script>
+  <script type="module" src="./js/main.js?v=164"></script>
 </body>
 </html>

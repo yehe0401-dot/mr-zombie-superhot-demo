@@ -8,6 +8,7 @@ import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
 import { buildAct2Street } from './acts/act2_street.js?v=150';
 import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
+import { buildDemoTower } from './acts/demo_tower.js?v=1';
 
 // ==============================================================================
 // MR. ZOMBIE — VERTICAL SLICE ENGINE (MODULAR 3-ACT CAMPAIGN ORCHESTRATOR)
@@ -169,7 +170,12 @@ const audio = new NoirAudio();
 const tracker = new VocabTracker();
 
 let started = false;
-let mode = 'PLAY'; // PLAY | BULLET | DICT | SETTINGS | UPGRADE | TRANSITION | VICTORY | GAMEOVER
+let mode = 'PLAY';
+let introCinematicActive = false;
+let introCinematicT = 0;
+const introCinematicEl = document.getElementById('intro-cinematic');
+const introSubEl = document.getElementById('intro-sub');
+const introHintEl = document.getElementById('intro-hint'); // PLAY | BULLET | DICT | SETTINGS | UPGRADE | TRANSITION | VICTORY | GAMEOVER
 let kills = 0, hp = 20, maxHp = 20;
 // 100-Kill Roguelite Skill Upgrades (HP +5, Multi-Shot, Horde RMB Bullet-Time 1s->10s, Truth-Glasses Vision Smite!) + 50-Kill Auto-Heal (+1 HP)
 let hpUpgradeLevel = 0; // each upgrade adds +5 maxHp & heals +5!
@@ -855,7 +861,7 @@ function loadAct(actId, withCurtain = false) {
     settlementModal?.classList.remove('show');
 
     const sp = currentAct.playerSpawn;
-    playerGroundY = currentAct.getFloorHeight(sp.x, sp.z, 0);
+    playerGroundY = currentAct.getFloorHeight(sp.x, sp.z, sp.y !== undefined ? sp.y : 0);
     playerVelY = 0; playerAirY = 0; isGrounded = true;
     isCrouching = false; eyeHeight = 1.48; rollTimer = 0; iFrameTimer = 0;
     baseCamPos.set(sp.x, playerGroundY + 1.48, sp.z);
@@ -956,6 +962,12 @@ function selectDifficultyAndLaunch(diffId, launchDelayMs = 340) {
   activeZombies = [];
   exitDictOnly();
   flashWord(`${DIFF_CONFIGS[diffId].label}`, '#00d66b');
+  if (currentAct && currentAct.isDemoTower) {
+    if (currentAct.onModeSelected) currentAct.onModeSelected(false);
+    flashWord(DIFF_CONFIGS[diffId].label + ' · 东侧楼梯已解锁', '#00d66b');
+    updateHud();
+    return;
+  }
   setTimeout(() => {
     loadAct('act2_street', false);
     const firstEnc = currentAct && currentAct.checkEncounterTrigger(baseCamPos);
@@ -971,11 +983,12 @@ function returnToRoom204OnDeath() {
   upgradeModal?.classList.remove('show');
   exitDictOnly();
   renderSkillTreeUI();
-  loadAct('act1_hospital', false);
+  const retryAct = (currentAct && currentAct.isDemoTower) ? 'demo_tower' : 'act1_hospital';
+  loadAct(retryAct, false);
   const firstEnc = currentAct && currentAct.checkEncounterTrigger(baseCamPos);
   if (firstEnc) spawnEncounter(firstEnc);
   updateHud();
-  flashWord('信仰归零 · 返回 204 病房', '#ff1022');
+  flashWord(retryAct === 'demo_tower' ? '信仰归零 · 返回 5F 顶楼' : '信仰归零 · 返回 204 病房', '#ff1022');
 }
 
 function launchHordeModeDirectly(launchDelayMs = 720) {
@@ -989,6 +1002,12 @@ function launchHordeModeDirectly(launchDelayMs = 720) {
   activeZombies = [];
   exitDictOnly();
   flashWord('尸海模式 · 全面爆发！', '#ff1022');
+  if (currentAct && currentAct.isDemoTower) {
+    if (currentAct.onModeSelected) currentAct.onModeSelected(true);
+    flashWord('血海模式 · 东侧楼梯已解锁', '#ff1022');
+    updateHud();
+    return;
+  }
   setTimeout(() => {
     loadAct('act2_street', false);
     const firstEnc = currentAct && currentAct.checkEncounterTrigger(baseCamPos);
@@ -1066,7 +1085,8 @@ function spawnSingleUnit(xPos, zPos, isGrunt, wordsPerZ, usedFirstWords, forcedW
   // Non-word grunt zombies display a glowing crimson crystal core right on their Head (1-shot headshot target!)
   if (isGrunt) attachRedHeadCore(mesh);
 
-  const yPos = currentAct.getFloorHeight(xPos, zPos, 0);
+  const refY = (headTagCfg && headTagCfg.y !== undefined) ? headTagCfg.y : ((headTagCfg && headTagCfg.lockedBuilding && headTagCfg.lockedBuilding.floorY !== undefined) ? headTagCfg.lockedBuilding.floorY : 0);
+  const yPos = currentAct.getFloorHeight(xPos, zPos, refY);
   root.position.set(xPos, yPos, zPos);
   if (headTagCfg && headTagCfg.isBoss) root.scale.setScalar(1.18);
   else if (!isGrunt && wordsPerZ >= 2) root.scale.setScalar(1.06);
@@ -1115,7 +1135,7 @@ function releaseBuildingSwarm(bp) {
     z.lockedBuilding = null;
     z.alerted = true;
     z.wakeDelay = idx * 0.45; // Gradual staggered emergence instead of all lunging at once!
-    z.exitWaypoint = { x: bp.doorX + bp.dirX * 1.1, z: dz };
+    z.exitWaypoint = { x: bp.doorX + (bp.dirX || 0) * 1.1, z: dz + (bp.dirZ || 0) * 1.1 };
   });
   const dCfg = getDiffCfg();
   const cores = dCfg.coresPerZ;
@@ -1125,9 +1145,10 @@ function releaseBuildingSwarm(bp) {
     const latOff = (Math.random() - 0.5) * 6.0;
     breachQueue.push({
       buildingId: bp.id,
-      x: bp.doorX - bp.dirX * depthOff,
-      z: bp.z + latOff,
-      exitWaypoint: { x: bp.doorX + bp.dirX * 1.1, z: dz },
+      x: bp.dirZ ? (bp.doorX + latOff * 0.55) : (bp.doorX - (bp.dirX || 0) * depthOff),
+      z: bp.dirZ ? (dz - bp.dirZ * depthOff) : (bp.z + latOff),
+      y: bp.floorY,
+      exitWaypoint: { x: bp.doorX + (bp.dirX || 0) * 1.1, z: dz + (bp.dirZ || 0) * 1.1 },
       isGrunt,
       cores,
       forcedWord: null
@@ -2435,6 +2456,11 @@ window.addEventListener('keydown', (e) => {
     openSkillTreeModal();
     return;
   }
+  if (introCinematicActive && e.code === 'Space') {
+    e.preventDefault();
+    introCinematicT = 999;
+    return;
+  }
   if (e.code === 'Tab') { e.preventDefault(); if (started && mode !== 'TRANSITION') toggleSettings(); return; }
   if (e.code === 'Escape') {
     if (mode === 'DICT') { exitDictOnly(); return; }
@@ -2599,24 +2625,38 @@ async function init() {
   });
 
   const cityAssets = await preloadCityAssets();
+  ACTS.demo_tower      = buildDemoTower(cityAssets, matZombieBody);
   ACTS.act1_hospital   = buildAct1Hospital();
   ACTS.act2_street     = buildAct2Street(cityAssets, matZombieBody);
   ACTS.act3_train      = buildAct3Train(cityAssets, matZombieBody);
   ACTS.bonus_cathedral = buildBonusCathedral();
 
-  // Start cleanly at Act 1: St. Jude Hospital!
-  loadAct('act1_hospital', false);
+  // Start cleanly at Formal Demo Tower!
+  loadAct('demo_tower', false);
   startBtn.disabled = false;
-  startBtn.textContent = 'START · 开启三幕突围 Demo';
+  startBtn.textContent = 'START · 开启正式 Demo（逃离这里）';
 
   startBtn.addEventListener('click', () => {
     audio.init();
     document.getElementById('start-screen').classList.add('hidden');
     started = true;
     tracker.reset();
-    requestLockSafe();
-    const firstEnc = currentAct.checkEncounterTrigger(baseCamPos);
-    if (firstEnc) spawnEncounter(firstEnc);
+    if (currentAct && currentAct.introCinematic) {
+      introCinematicActive = true;
+      introCinematicT = 0;
+      mode = 'INTRO';
+      if (introSubEl) introSubEl.textContent = currentAct.introCinematic.subtitle || '逃离这里';
+      if (introHintEl) introHintEl.textContent = currentAct.introCinematic.subHint || '';
+      if (introCinematicEl) introCinematicEl.classList.add('show');
+      weaponRig.visible = false;
+      leftHandRig.visible = false;
+      const firstEnc = currentAct.checkEncounterTrigger(baseCamPos);
+      if (firstEnc) spawnEncounter(firstEnc);
+    } else {
+      requestLockSafe();
+      const firstEnc = currentAct.checkEncounterTrigger(baseCamPos);
+      if (firstEnc) spawnEncounter(firstEnc);
+    }
   });
 
   document.getElementById('settle-replay')?.addEventListener('click', () => {
@@ -2913,10 +2953,40 @@ function animate() {
   const targetEye = isCrouching ? 0.88 : 1.48;
   eyeHeight += (targetEye - eyeHeight) * Math.min(1, rawDt * 14);
   const lvlMotion = currentAct ? (currentAct.update(dt, simTime, baseCamPos.z, baseCamPos.x, (started && mode === 'PLAY') ? rawDt : 0) || { swayRoll: 0, swayBob: 0 }) : { swayRoll: 0, swayBob: 0 };
-  camera.position.set(baseCamPos.x, playerGroundY + playerAirY + eyeHeight + lvlMotion.swayBob, baseCamPos.z);
-  camera.rotation.order = 'YXZ';
-  camera.rotation.set(pitch, yaw, lvlMotion.swayRoll * 0.7);
-  camera.updateMatrixWorld();
+  if (introCinematicActive && currentAct && currentAct.introCinematic) {
+    const ic = currentAct.introCinematic;
+    introCinematicT += rawDt;
+    const p = Math.min(1, introCinematicT / ic.duration);
+    const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    const camP = new THREE.Vector3();
+    const lookP = new THREE.Vector3();
+    if (ease < 0.55) {
+      const k = ease / 0.55;
+      camP.lerpVectors(ic.startPos, ic.midPos, k);
+      lookP.lerpVectors(ic.startLook, ic.midLook, k);
+    } else {
+      const k = (ease - 0.55) / 0.45;
+      camP.lerpVectors(ic.midPos, ic.endPos, k);
+      lookP.lerpVectors(ic.midLook, ic.endLook, k);
+    }
+    camera.position.copy(camP);
+    camera.lookAt(lookP);
+    camera.updateMatrixWorld();
+    if (p >= 1) {
+      introCinematicActive = false;
+      mode = 'PLAY';
+      weaponRig.visible = true;
+      leftHandRig.visible = true;
+      if (introCinematicEl) introCinematicEl.classList.remove('show');
+      requestLockSafe();
+      flashWord('5F 顶楼 · 选择模式后下楼突围', '#00d8ff');
+    }
+  } else {
+    camera.position.set(baseCamPos.x, playerGroundY + playerAirY + eyeHeight + lvlMotion.swayBob, baseCamPos.z);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(pitch, yaw, lvlMotion.swayRoll * 0.7);
+    camera.updateMatrixWorld();
+  }
 
   if (currentAct && currentAct.doors) {
     for (const d of currentAct.doors) {
@@ -2965,7 +3035,10 @@ function animate() {
   if (started && mode === 'PLAY' && currentAct) {
     const nextEnc = currentAct.checkEncounterTrigger(baseCamPos);
     if (nextEnc) spawnEncounter(nextEnc);
-    if (currentAct.checkExitReached(baseCamPos) && currentAct.nextActId) {
+    if (currentAct.checkExitReached(baseCamPos) && currentAct.isDemoTower) {
+      flashWord('成功逃离大楼 · DEMO 通关！', '#00d66b');
+      openSettlementScreen();
+    } else if (currentAct.checkExitReached(baseCamPos) && currentAct.nextActId) {
       if (currentAct.nextActId === 'act3_train' && !getDiffCfg().canEnterStation) {
         flashWord('难度：0 无法进入车站', '#ff1022');
       } else {
