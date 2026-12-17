@@ -964,7 +964,7 @@ function selectDifficultyAndLaunch(diffId, launchDelayMs = 340) {
   flashWord(`${DIFF_CONFIGS[diffId].label}`, '#00d66b');
   if (currentAct && currentAct.isDemoTower) {
     if (currentAct.onModeSelected) currentAct.onModeSelected(false);
-    flashWord(DIFF_CONFIGS[diffId].label + ' · 东侧楼梯已解锁', '#00d66b');
+    flashWord(DIFF_CONFIGS[diffId].label + ' · 开枪打碎楼顶门下楼！', '#00d66b');
     updateHud();
     return;
   }
@@ -1004,7 +1004,7 @@ function launchHordeModeDirectly(launchDelayMs = 720) {
   flashWord('尸海模式 · 全面爆发！', '#ff1022');
   if (currentAct && currentAct.isDemoTower) {
     if (currentAct.onModeSelected) currentAct.onModeSelected(true);
-    flashWord('血海模式 · 东侧楼梯已解锁', '#ff1022');
+    flashWord('血海模式 · 开枪打碎楼顶门下楼！', '#ff1022');
     updateHud();
     return;
   }
@@ -3033,6 +3033,7 @@ function animate() {
 
   // Structured Encounter Trigger & Act Exit Portal Check!
   if (started && mode === 'PLAY' && currentAct) {
+    if (currentAct.checkFloorClears) currentAct.checkFloorClears(activeZombies, breachQueue, flashWord);
     const nextEnc = currentAct.checkEncounterTrigger(baseCamPos);
     if (nextEnc) spawnEncounter(nextEnc);
     if (currentAct.checkExitReached(baseCamPos) && currentAct.isDemoTower) {
