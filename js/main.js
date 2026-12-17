@@ -8,7 +8,7 @@ import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
 import { buildAct2Street } from './acts/act2_street.js?v=150';
 import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
-import { buildDemoTower } from './acts/demo_tower.js?v=173';
+import { buildDemoTower } from './acts/demo_tower.js?v=175';
 
 // ==============================================================================
 // MR. ZOMBIE — VERTICAL SLICE ENGINE (MODULAR 3-ACT CAMPAIGN ORCHESTRATOR)
@@ -2855,10 +2855,10 @@ function animate() {
   else if (inBullet) timeScale = 0.035;
   else if (!started || mode !== 'PLAY') timeScale = 0.0;
   else {
-    // 静止时丧尸缓慢逼近(0.12)，玩家移动或操作时立刻加速至正常流速
-    const baseCreep = 0.12;
-    const rawScale = (moving ? 0.95 : baseCreep) + mouseEnergy * 0.45 + actionEnergy * 0.55;
-    timeScale = Math.min(1.0, rawScale) * postBtRamp;
+    // 静止时丧尸以正常速度的 0.2 倍持续逼近，玩家移动/操作时立刻加速至正常流速(1.0)
+    const baseCreep = 0.20;
+    const rawScale = (moving ? 1.0 : baseCreep) + mouseEnergy * 0.45 + actionEnergy * 0.55;
+    timeScale = Math.max(baseCreep, Math.min(1.0, rawScale) * postBtRamp);
   }
 
   const dt = rawDt * timeScale;

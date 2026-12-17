@@ -559,24 +559,32 @@ export function buildDemoTower(cityAssets, matZombieBody) {
   }
 
   function getFloorHeight(x, z, curY = roofY) {
-    // 计算当前允许到达的最低楼层高度（未清场的楼层禁止再往下走，但不阻挡走出楼梯进大厅）
-    let minAllowedY = FLOOR_Y[0];
+    // 室外高架桥斜坡与桥面高度 (Z: 45.5 -> 56.0 缓坡上升至 4.6m)
+    if (z > 10.2 && curY < 6.0) {
+      if (z >= 55.5) return 4.6;
+      if (z >= 45.5 && Math.abs(x) <= 4.2) return ((z - 45.5) / 10.0) * 4.6;
+      return 0;
+    }
+    // 计算当前允许到达的最低楼层索引 minFloorIdx（未清场的楼层禁止再往下走）
+    let minFloorIdx = 0;
     for (let f = 6; f >= 1; f--) {
       if (floorLocks[f] && !floorLocks[f].unlocked) {
-        minAllowedY = FLOOR_Y[f];
+        minFloorIdx = f;
         break;
       }
     }
+    const minAllowedY = FLOOR_Y[minFloorIdx];
     const inStairX = (x >= 4.25 && x <= 7.15);
     const inStairZ = (z >= -4.2 && z <= 4.2);
     if (inStairX && inStairZ) {
-      let bestY = curY, bestDiff = 999;
-      for (let i = 0; i < 7; i++) {
-        if (FLOOR_Y[i] < minAllowedY - 0.05) continue;
+      // 关键修复：转角处(z=±4.2)上下两段楼梯高度重合，优先选择通往更低一层的楼梯段，确保清场解锁后顺畅下楼
+      let bestY = curY, bestScore = 999;
+      for (let i = minFloorIdx; i < 7; i++) {
         const t = (i % 2 === 0) ? ((z + 4.2) / 8.4) : ((4.2 - z) / 8.4);
         const sy = FLOOR_Y[i] + Math.max(0, Math.min(1, t)) * FLOOR_H;
         const d = Math.abs(sy - curY);
-        if (d < bestDiff) { bestDiff = d; bestY = sy; }
+        const score = d + (sy > curY + 0.05 ? 0.45 : 0);
+        if (score < bestScore) { bestScore = score; bestY = sy; }
       }
       return Math.max(minAllowedY, bestY);
     }
@@ -585,12 +593,6 @@ export function buildDemoTower(cityAssets, matZombieBody) {
       if (fy < minAllowedY - 0.05) continue;
       const d = Math.abs(curY - fy);
       if (d < bestDiff) { bestDiff = d; bestY = fy; }
-    }
-    // 室外高架桥斜坡与桥面高度 (Z: 45.5 -> 56.0 缓坡上升至 4.5m)
-    if (z > 10.2 && curY < 6.0) {
-      if (z >= 55.5) return 4.6;
-      if (z >= 45.5 && Math.abs(x) <= 4.2) return ((z - 45.5) / 10.0) * 4.6;
-      return 0;
     }
     return bestY;
   }
