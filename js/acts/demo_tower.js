@@ -360,19 +360,43 @@ export function buildDemoTower(cityAssets, matZombieBody) {
     buildFloorShell(fd);
     floorBps[fd.idx] = addPartitionWithBreachDoor(fd);
     const y = FLOOR_Y[fd.idx];
-    if (fd.idx === 6) { // 7F 人体研究
-      for (const px of [-5.2, -2.0, 1.4]) {
-        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 2.4, 14), labPodMat);
-        pod.position.set(px, y + 1.35, -7.8);
-        g.add(pod);
-        addBox(g, 1.5, 0.3, 1.5, px, y + 0.15, -7.8, steelMat, true, true, colliders);
-      }
+    const addSpecimenPod = (px, py, pz) => {
+      // 底座
+      addBox(g, 1.5, 0.3, 1.5, px, py + 0.15, pz, steelMat, true, true, colliders);
+      // 培养皿内悬浮丧尸标本（头+发光红眼+躯干+四肢）
+      const spec = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.15 });
+      const headCoreMat = new THREE.MeshBasicMaterial({ color: 0xff1022 });
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.62, 0.24), bodyMat);
+      torso.position.y = 1.25;
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.30, 0.28), bodyMat);
+      head.position.y = 1.76;
+      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), headCoreMat);
+      core.position.set(0, 1.78, 0.16);
+      const lArm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.56, 0.12), bodyMat);
+      lArm.position.set(-0.30, 1.22, 0.08); lArm.rotation.x = -0.35;
+      const rArm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.56, 0.12), bodyMat);
+      rArm.position.set( 0.30, 1.22, 0.08); rArm.rotation.x = -0.35;
+      const lLeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.14), bodyMat);
+      lLeg.position.set(-0.12, 0.64, 0); lLeg.rotation.x = 0.12;
+      const rLeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.14), bodyMat);
+      rLeg.position.set( 0.12, 0.64, 0); rLeg.rotation.x = -0.10;
+      spec.add(torso, head, core, lArm, rArm, lLeg, rLeg);
+      spec.position.set(px, py + 0.18, pz);
+      g.add(spec);
+      // 透明蓝色培养皿玻璃罩
+      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 2.4, 14), labPodMat);
+      pod.position.set(px, py + 1.35, pz);
+      g.add(pod);
+    };
+    if (fd.idx === 6) { // 7F 人体研究（3个培养皿 + 3个丧尸标本）
+      for (const px of [-5.2, -2.0, 1.4]) addSpecimenPod(px, y, -7.8);
       addBox(g, 2.2, 0.92, 1.0, -4.4, y + 0.46, -3.5, steelMat, true, true, colliders);
       addBox(g, 2.2, 0.92, 1.0,  1.2, y + 0.46, -3.5, steelMat, true, true, colliders);
-    } else if (fd.idx === 5) { // 6F 家居
-      addBox(g, 2.0, 0.55, 2.4, -5.2, y + 0.275, -7.4, woodMat, true, true, colliders);
-      addBox(g, 2.8, 0.78, 0.95, 1.4, y + 0.39, -7.6, sofaMat, true, true, colliders);
-      addBox(g, 1.6, 0.48, 0.9,  1.4, y + 0.24, -5.6, darkWood, true, true, colliders);
+    } else if (fd.idx === 5) { // 6F 家居（同样放置3个装有丧尸的培养皿）
+      for (const px of [-5.2, -2.0, 1.4]) addSpecimenPod(px, y, -7.8);
+      addBox(g, 2.8, 0.78, 0.95, 1.4, y + 0.39, -4.6, sofaMat, true, true, colliders);
+      addBox(g, 1.6, 0.48, 0.9, -2.2, y + 0.24, -4.6, darkWood, true, true, colliders);
     } else if (fd.idx === 4) { // 5F 办公学习
       for (const ox of [-4.8, -1.6]) {
         for (const oz of [-6.8, -3.4]) {

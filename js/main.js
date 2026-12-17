@@ -8,7 +8,7 @@ import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
 import { buildAct2Street } from './acts/act2_street.js?v=150';
 import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
-import { buildDemoTower } from './acts/demo_tower.js?v=175';
+import { buildDemoTower } from './acts/demo_tower.js?v=176';
 
 // ==============================================================================
 // MR. ZOMBIE — VERTICAL SLICE ENGINE (MODULAR 3-ACT CAMPAIGN ORCHESTRATOR)
@@ -1956,8 +1956,13 @@ function fireTacticalSuppressionShot(overrideNdc = null, isExtraPellet = false) 
   const worldHit = raycastWorldSurface(ndc);
   if (bestZ && (!worldHit || bestDist < worldHit.point.distanceTo(camera.position))) {
     smoothAim.copy(bestPt); weaponRig.lookAt(smoothAim);
+    const hitHeadCore = (bestPt.y >= bestZ.root.position.y + 1.32);
     const isHeadshot = bestZ.isGrunt && (bestPt.y >= bestZ.root.position.y + 1.40);
-    spawnHolyBullet(muzzleWorld, bestPt, isHeadshot ? 0xff1022 : 0x9aa6b8, () => {
+    if (!bestZ.isGrunt && !bestZ.isSelector && hitHeadCore && bestZ.weakpoints && bestZ.weakpoints.some((w) => !w.shattered)) {
+      triggerHitmarker(true);
+      openDict(false, bestZ);
+    }
+    spawnHolyBullet(muzzleWorld, bestPt, (isHeadshot || hitHeadCore) ? 0xff1022 : 0x9aa6b8, () => {
       if (!bestZ || bestZ.dying) return;
       if (bestZ.isGrunt) {
         // Non-word obsidian grunt zombie: 1-shot headshot OR 5-shot body shatter!
@@ -2117,7 +2122,7 @@ function formatDictWordHtml(word, typedLen, displayMode, hex) {
   return html;
 }
 
-function openDict(fromBullet = false) {
+function openDict(fromBullet = false, targetZombie = null) {
   // In Horde Mode, Right-Click requires a full 50-kill barrel bloodline charge (RMB kills do NOT refill charge!)
   if (!fromBullet && isHordeModeActive()) {
     if (hordeDictCharge < HORDE_DICT_CHARGE_MAX) {
@@ -2142,19 +2147,27 @@ function openDict(fromBullet = false) {
   calloutSvg.innerHTML = ''; calloutCards.innerHTML = ''; deadEyeItems = [];
   const svgNS = 'http://www.w3.org/2000/svg';
   const list = [];
-  // Pure zombie-only vocabulary: ONLY the 4 NEAREST unobstructed front weakpoints appear in Truth-Glasses!
-  for (const z of activeZombies) {
+  // 必须打中脑袋核心才出单词，且每次只在屏幕右边出 1 个单词（楼顶难度选择器除外）
+  const sourceZombies = targetZombie ? [targetZombie] : activeZombies;
+  for (const z of sourceZombies) {
     if (z.dying) continue;
+    if (!targetZombie && !z.isSelector) continue; // 右键仅允许楼顶选难度；战斗中必须左键打脑袋核心！
     for (const wp of z.weakpoints) {
       if (wp.shattered) continue;
       const pos = getWeakpointWorldPos(z, wp);
-      if (isInFrontOfCamera(pos, 26)) {
+      if (targetZombie || isInFrontOfCamera(pos, 26)) {
         list.push({ kind: 'zombie', z, wp, def: wp.def, worldPos: pos, dist: pos.distanceTo(camera.position) });
       }
     }
   }
+  if (list.length === 0) {
+    mode = 'PLAY';
+    btTimerStrip?.classList.remove('show');
+    if (!targetZombie) flashWord('请开枪打丧尸脑袋核心出单词！', '#ff1022');
+    return;
+  }
   list.sort((a, b) => a.dist - b.dist);
-  const maxDictSlots = list.some((e) => e.z && e.z.isSelector) ? 5 : 4;
+  const maxDictSlots = list.some((e) => e.z && e.z.isSelector) ? 5 : 1;
   const nearest4 = list.slice(0, maxDictSlots);
   const dCfg = getDiffCfg();
 
@@ -2364,8 +2377,9 @@ function updateCalloutGeometry() {
   // rock-steady in their exact original slots (ZERO jumping or reshuffling)!
   const needsInit = visible.some(({ it }) => it.lockedSlot === undefined);
   if (needsInit) {
+    const isSelectorBatch = visible.some(({ it }) => it.z && it.z.isSelector);
     visible.sort((a, b) => a.sp.x - b.sp.x);
-    const split = Math.ceil(visible.length / 2);
+    const split = isSelectorBatch ? Math.ceil(visible.length / 2) : 0; // 普通战斗全部固定在右侧！
     const leftCol = visible.slice(0, split).sort((a, b) => a.sp.y - b.sp.y);
     const rightCol = visible.slice(split).sort((a, b) => a.sp.y - b.sp.y);
     const assignCol = (col, isLeft) => {
