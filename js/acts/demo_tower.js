@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createArchMaterials, addBox, addStairFlightZ, addHingedDoor, resolveBoxCollisions, makeDiegeticTextTexture } from '../arch_utils.js?v=77';
-import { DIFF_SELECTOR_WORDS, HORDE_SELECTOR_WORDS } from '../vocab.js?v=172';
+import { DIFF_SELECTOR_WORDS, HORDE_SELECTOR_WORDS } from '../vocab.js?v=173';
 
 // ==============================================================================
 // DEMO TOWER: 7层 Kenney 标志写字楼 + 露天楼顶天台 + 全1000词库按楼层主题分发
@@ -221,15 +221,15 @@ export function buildDemoTower(cityAssets, matZombieBody) {
   g.add(roofLockBar);
 
   // 7 层配置表（全部映射 1000 词库真实主题！）
-  // 每层 4~5 只丧尸（室内初始 2 只 + 破门 2~3 只），且每层分配专属精准 3D 建模核心词，全局不重复
+  // 整栋大楼共 300 只丧尸：7F~2F 每层 45 只(3室内+42破门)，1F 30 只(3室内+27破门)，单词全局绝不重复
   const FLOOR_DEFS = [
-    { idx: 6, label: '7F · 第1关 人体服饰区', sub: '精准3D核心词 · 破门清场(4只)', color: 0xdbeafe, hex: '#ff1022', topics: ['heart', 'bone', 'eye', 'hand', 'self'], count: 2 },
-    { idx: 5, label: '6F · 第2关 衣帽配饰区', sub: '精准3D核心词 · 破门清场(5只)', color: 0xe7dfd5, hex: '#f59e0b', topics: ['hat', 'crown', 'glasses', 'tie', 'belt', 'shoe'], count: 3 },
-    { idx: 4, label: '5F · 第3关 办公学习区', sub: '精准3D核心词 · 破门清场(5只)', color: 0xd8dee6, hex: '#0ea5e9', topics: ['book', 'laptop', 'phone', 'clock', 'lamp', 'guitar'], count: 3 },
-    { idx: 3, label: '4F · 第4关 自然生态区', sub: '精准3D核心词 · 破门清场(4只)', color: 0xdcfce7, hex: '#10b981', topics: ['tree', 'star', 'moon', 'umbrella', 'ball'], count: 2 },
-    { idx: 2, label: '3F · 第5关 工程交通区', sub: '精准3D核心词 · 破门清场(5只)', color: 0xe2e8f0, hex: '#6366f1', topics: ['car', 'key', 'camera', 'watch', 'bag', 'ring'], count: 3 },
-    { idx: 1, label: '2F · 第6关 战术武器区', sub: '精准3D核心词 · 破门清场(4只)', color: 0xf3e8ff, hex: '#a032ff', topics: ['sword', 'shield', 'axe', 'crown', 'watch'], count: 2 },
-    { idx: 0, label: '1F · 第7关 食堂逃生厅', sub: '精准3D核心词 · 清场冲出大门(5只)', color: 0xfef3c7, hex: '#f59e0b', topics: ['apple', 'banana', 'cup', 'bottle', 'bread', 'cake'], count: 3 }
+    { idx: 6, label: '7F · 第1关 人体生物区 (45只)', sub: '人体/动物/角色词库 · 45只不重复单词', color: 0xdbeafe, hex: '#ff1022', topics: ['服饰与身体', '动物与生物', '人物与角色'], count: 42 },
+    { idx: 5, label: '6F · 第2关 家居宿舍区 (45只)', sub: '家居/颜色形状词库 · 45只不重复单词', color: 0xe7dfd5, hex: '#f59e0b', topics: ['家具与家居', '颜色与形状'], count: 42 },
+    { idx: 4, label: '5F · 第3关 办公学习区 (45只)', sub: '学习/抽象/时间词库 · 45只不重复单词', color: 0xd8dee6, hex: '#0ea5e9', topics: ['语言与学习', '抽象概念与知识', '时间与频率'], count: 42 },
+    { idx: 3, label: '4F · 第4关 植物生态区 (45只)', sub: '植物/自然/属性方位 · 45只不重复单词', color: 0xdcfce7, hex: '#10b981', topics: ['植物与自然', '尺寸与属性', '位置与关系'], count: 42 },
+    { idx: 2, label: '3F · 第5关 工程交通区 (45只)', sub: '工具/交通/建筑度量 · 45只不重复单词', color: 0xe2e8f0, hex: '#6366f1', topics: ['工具与交通', '建筑与地点', '数量与度量'], count: 42 },
+    { idx: 1, label: '2F · 第6关 战术行动区 (45只)', sub: '动作动词/语法表达 · 45只不重复单词', color: 0xf3e8ff, hex: '#a032ff', topics: ['动作与行为', '语法与表达'], count: 42 },
+    { idx: 0, label: '1F · 第7关 食堂逃生厅 (30只)', sub: '食物饮料词库 · 清场冲出大门扫射逃向高架桥', color: 0xfef3c7, hex: '#f59e0b', topics: ['食物与饮料'], count: 27 }
   ];
 
   // 构建单层 Kenney 玻璃幕墙外壳（四面横条蓝灰窗带 + 窗台白墙 + 室内照明）
@@ -400,6 +400,50 @@ export function buildDemoTower(cityAssets, matZombieBody) {
     }
   }
 
+
+  // === 室外南侧逃生大街 + 地面红色发光引导条 + 南侧高架桥撤离点 ===
+  const redGuideMat = new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.92 });
+  const redStripMain = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 46.0), redGuideMat);
+  redStripMain.rotation.x = -Math.PI * 0.5;
+  redStripMain.position.set(0, 0.045, 33.5);
+  g.add(redStripMain);
+
+  // 地面动态红色引导箭头（每隔 4m 一个，指引玩家一路冲向高架桥）
+  const guideArrows = [];
+  for (let az = 12.5; az <= 52.5; az += 4.0) {
+    const arrowGrp = new THREE.Group();
+    const leftWing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.04, 0.22), redGuideMat);
+    leftWing.position.set(-0.32, 0.06, -0.22);
+    leftWing.rotation.y = Math.PI * 0.25;
+    const rightWing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.04, 0.22), redGuideMat);
+    rightWing.position.set(0.32, 0.06, -0.22);
+    rightWing.rotation.y = -Math.PI * 0.25;
+    arrowGrp.add(leftWing, rightWing);
+    arrowGrp.position.set(0, 0, az);
+    g.add(arrowGrp);
+    guideArrows.push(arrowGrp);
+  }
+
+  // 南侧高架桥撤离点（Z = 56）
+  for (let i = 0; i < 6; i++) {
+    placeCityModel('road-bridge.glb', -26 + i * 12, 4.2, 58, 12.0, Math.PI * 0.5);
+  }
+  const bridgeDeck = addBox(g, 38, 0.6, 8.0, 0, 4.3, 58, new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 }), true, true);
+  // 上桥斜坡（Z=46 -> Z=56 缓坡直通高架桥）
+  const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.35, 11.2), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 }));
+  rampMesh.position.set(0, 2.05, 51.0);
+  rampMesh.rotation.x = -Math.atan2(4.2, 10.5);
+  g.add(rampMesh);
+  const bridgeGoalBeacon = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 14, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xff1022, transparent: true, opacity: 0.28, side: THREE.DoubleSide }));
+  bridgeGoalBeacon.position.set(0, 11.2, 57.0);
+  g.add(bridgeGoalBeacon);
+  const bridgeSignTex = makeDiegeticTextTexture('高架桥撤离点 · 冲上去逃离！', 'OVERPASS EXTRACTION', '#ffffff', 'rgba(17,18,22,0.92)', '#ff1022');
+  const bridgeSignSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: bridgeSignTex, transparent: true }));
+  bridgeSignSpr.scale.set(5.2, 1.65, 1);
+  bridgeSignSpr.position.set(0, 7.6, 56.0);
+  bridgeSignSpr.raycast = () => {};
+  g.add(bridgeSignSpr);
+
   // 1F 逃生大门（清场后解锁）
   const exitOwner = { broken: false };
   colliders.push({ minX: -1.4, maxX: 1.4, minY: 0, maxY: 3.0, minZ: 9.8, maxZ: 10.3, owner: exitOwner });
@@ -443,10 +487,23 @@ export function buildDemoTower(cityAssets, matZombieBody) {
       id: idx + 1, name: fd.label, wordsPerZ: 1, triggered: false, cleared: false,
       floorIdx: fd.idx, bp, topics: fd.topics,
       spawns: [
-        { x: -2.8, z: -2.2, y: fy, isCore: true, lockedBuilding: bp, topics: fd.topics },
-        { x:  0.8, z: -3.6, y: fy, isCore: true, lockedBuilding: bp, topics: fd.topics }
+        { x: -3.2, z: -2.0, y: fy, isCore: true, lockedBuilding: bp, topics: fd.topics },
+        { x: -0.2, z: -4.2, y: fy, isCore: true, lockedBuilding: bp, topics: fd.topics },
+        { x:  1.8, z: -2.4, y: fy, isCore: true, lockedBuilding: bp, topics: fd.topics }
       ]
     });
+  });
+
+  // 室外街道左键扫射丧尸群（出门即可直接左键狂扫，沿红色引导条冲向高架桥！）
+  const outdoorSpawns = [];
+  for (let oz = 15.5; oz <= 44.5; oz += 2.6) {
+    outdoorSpawns.push({ x: -2.4 + (Math.random() - 0.5) * 1.4, z: oz, y: 0, isCore: false });
+    outdoorSpawns.push({ x:  2.4 + (Math.random() - 0.5) * 1.4, z: oz + 1.1, y: 0, isCore: false });
+  }
+  encounters.push({
+    id: 8, name: '室外突围 · 左键扫射冲向高架桥', wordsPerZ: 0, triggered: false, cleared: false,
+    isOutdoorHorde: true, floorIdx: 0,
+    spawns: outdoorSpawns
   });
 
   let modeChosen = false;
@@ -529,12 +586,23 @@ export function buildDemoTower(cityAssets, matZombieBody) {
       const d = Math.abs(curY - fy);
       if (d < bestDiff) { bestDiff = d; bestY = fy; }
     }
+    // 室外高架桥斜坡与桥面高度 (Z: 45.5 -> 56.0 缓坡上升至 4.5m)
+    if (z > 10.2 && curY < 6.0) {
+      if (z >= 55.5) return 4.6;
+      if (z >= 45.5 && Math.abs(x) <= 4.2) return ((z - 45.5) / 10.0) * 4.6;
+      return 0;
+    }
     return bestY;
   }
 
   function clampPosition(pos, radius = 0.34, bodyBottomY = 0) {
-    pos.x = Math.max(-6.85, Math.min(6.85, pos.x));
-    pos.z = Math.max(-9.65, Math.min(11.5, pos.z));
+    if (pos.z > 9.6 && bodyBottomY < 5.0) {
+      pos.x = Math.max(-14.0, Math.min(14.0, pos.x));
+      pos.z = Math.max(-9.65, Math.min(59.5, pos.z));
+    } else {
+      pos.x = Math.max(-6.85, Math.min(6.85, pos.x));
+      pos.z = Math.max(-9.65, Math.min(floorLocks[0] && floorLocks[0].unlocked ? 59.5 : 10.2, pos.z));
+    }
     resolveBoxCollisions(pos, radius, bodyBottomY, 1.65, colliders);
   }
 
@@ -569,12 +637,17 @@ export function buildDemoTower(cityAssets, matZombieBody) {
       const curY = pos ? pos.y - 1.48 : roofY;
       for (let i = 1; i < encounters.length; i++) {
         const enc = encounters[i];
-        if (!enc.triggered && Math.abs(curY - FLOOR_Y[enc.floorIdx]) < 1.8) return enc;
+        if (enc.triggered) continue;
+        if (enc.isOutdoorHorde) {
+          if (floorLocks[0] && floorLocks[0].unlocked && pos && pos.z > 8.8 && curY < 2.5) return enc;
+          continue;
+        }
+        if (Math.abs(curY - FLOOR_Y[enc.floorIdx]) < 1.8) return enc;
       }
       return null;
     },
     checkExitReached(pos) {
-      return floorLocks[0] && floorLocks[0].unlocked && pos.y < 3.0 && Math.abs(pos.x) < 2.0 && pos.z > 10.3;
+      return floorLocks[0] && floorLocks[0].unlocked && pos.z > 54.5;
     },
     getObjectivePos(pos) {
       const curY = pos ? pos.y - 1.48 : roofY;
@@ -589,7 +662,7 @@ export function buildDemoTower(cityAssets, matZombieBody) {
         }
       }
       return floorLocks[0].unlocked
-        ? { x: 0.0, z: 10.2, label: '1F 已清场 · 冲出逃生大门' }
+        ? (pos && pos.z > 10.2 ? { x: 0.0, z: 56.0, label: '沿地面红线左键扫射 · 冲上高架桥！' } : { x: 0.0, z: 10.5, label: '1F 已清场 · 冲出大门沿红线去高架桥' })
         : { x: -1.5, z: 1.2, label: '1F 食堂 · 破门清场' };
     },
     update(dt, simTime) {
@@ -604,6 +677,10 @@ export function buildDemoTower(cityAssets, matZombieBody) {
       }
       crowdInstanced.instanceMatrix.needsUpdate = true;
       exitSignSpr.position.y = 3.1 + Math.sin(t * 3.2) * 0.12;
+      for (let i = 0; i < guideArrows.length; i++) {
+        const pulse = 0.85 + 0.35 * Math.sin(t * 6.0 - i * 0.7);
+        guideArrows[i].scale.setScalar(pulse);
+      }
       return { swayRoll: 0, swayBob: 0 };
     }
   };

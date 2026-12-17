@@ -782,3 +782,71 @@ export function pickCraftedWeakpoints(count, globalUsedWords, preferredIds = nul
   }
   return chosen;
 }
+
+const TOPIC_TO_MODEL_IDS = {
+  '动物与生物': ['heart', 'eye', 'bone', 'hand', 'star'],
+  '食物与饮料': ['apple', 'banana', 'cup', 'bottle', 'bread', 'cake'],
+  '植物与自然': ['tree', 'star', 'moon', 'umbrella', 'apple'],
+  '家具与家居': ['lamp', 'clock', 'book', 'cup', 'key'],
+  '建筑与地点': ['key', 'lamp', 'clock', 'car', 'shield'],
+  '工具与交通': ['car', 'key', 'camera', 'axe', 'sword', 'shield', 'phone', 'laptop'],
+  '服饰与身体': ['hat', 'crown', 'glasses', 'tie', 'belt', 'shoe', 'watch', 'ring', 'bag', 'heart', 'eye', 'bone', 'hand'],
+  '人物与角色': ['crown', 'hat', 'glasses', 'tie', 'self', 'guitar', 'camera'],
+  '颜色与形状': ['star', 'moon', 'ball', 'ring', 'crown'],
+  '尺寸与属性': ['ball', 'shield', 'sword', 'axe', 'bone'],
+  '数量与度量': ['clock', 'watch', 'book', 'ball', 'ring'],
+  '位置与关系': ['key', 'umbrella', 'bag', 'car', 'tree'],
+  '动作与行为': ['sword', 'axe', 'shield', 'ball', 'shoe', 'hand', 'guitar'],
+  '语言与学习': ['book', 'laptop', 'phone', 'glasses', 'guitar', 'lamp'],
+  '时间与频率': ['clock', 'watch', 'moon', 'star', 'lamp'],
+  '语法与表达': ['book', 'phone', 'laptop', 'self', 'eye'],
+  '抽象概念与知识': ['star', 'moon', 'heart', 'crown', 'book', 'eye', 'key']
+};
+
+export function pickTowerUniqueWeakpoints(count, globalUsedWords, topics = null) {
+  const n = Math.min(4, Math.max(1, count));
+  const allCrafted = [...ALL_WORDS, ...EXTRA_CRAFTED_WORDS];
+  const craftedByWord = new Map(allCrafted.map((w) => [w.word.toLowerCase(), w]));
+  const fullPool = FULL_WORDS_1000.length > 0 ? FULL_WORDS_1000 : allCrafted;
+
+  // 1) 优先从本层主题的精做词 + 1000词库中抽取全局未用过的词
+  let primary = [];
+  if (Array.isArray(topics) && topics.length > 0) {
+    const tSet = new Set(topics);
+    primary = fullPool.filter((w) => tSet.has(w.topic) && (!globalUsedWords || !globalUsedWords.has(w.word.toLowerCase())));
+  }
+  const secondary = fullPool.filter((w) => (!globalUsedWords || !globalUsedWords.has(w.word.toLowerCase())) && !primary.includes(w));
+  const candidates = [
+    ...primary.sort(() => Math.random() - 0.5),
+    ...secondary.sort(() => Math.random() - 0.5)
+  ];
+
+  const chosen = [];
+  const usedSlots = new Set();
+  for (const raw of candidates) {
+    if (chosen.length >= n) break;
+    const lw = raw.word.toLowerCase();
+    if (globalUsedWords && globalUsedWords.has(lw)) continue;
+    // 如果该词本身就是 37 个精做词之一，直接用精做词定义；否则按主题映射到一个高辨识度 3D 模型 id
+    let item = craftedByWord.get(lw);
+    if (!item) {
+      const modelIds = TOPIC_TO_MODEL_IDS[raw.topic] || ['heart', 'crown', 'eye', 'watch', 'key', 'star', 'book'];
+      let h = 0;
+      for (let i = 0; i < lw.length; i++) h = (h * 31 + lw.charCodeAt(i)) >>> 0;
+      const mappedId = modelIds[h % modelIds.length];
+      const refCrafted = allCrafted.find((c) => c.id === mappedId);
+      item = {
+        ...raw,
+        id: mappedId,
+        slot: refCrafted ? refCrafted.slot : raw.slot,
+        bone: refCrafted ? refCrafted.bone : raw.bone,
+        aimY: refCrafted ? refCrafted.aimY : raw.aimY
+      };
+    }
+    if (usedSlots.has(item.slot) && chosen.length < 4) continue;
+    chosen.push(item);
+    usedSlots.add(item.slot);
+    if (globalUsedWords) globalUsedWords.add(lw);
+  }
+  return chosen.length > 0 ? chosen : pickCraftedWeakpoints(n, globalUsedWords, null);
+}

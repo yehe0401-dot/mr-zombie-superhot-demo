@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { NoirAudio } from './audio.js?v=80';
-import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker, loadWordBank1000, pickWeakpointsByTopics, pickCraftedWeakpoints } from './vocab.js?v=172';
+import { CAT_WEAR, CAT_ITEM, ALL_WORDS, findBone, pickWeakpointsForZombie, buildCrystalWeakpointProp, VocabTracker, loadWordBank1000, pickWeakpointsByTopics, pickCraftedWeakpoints, pickTowerUniqueWeakpoints } from './vocab.js?v=173';
 import { preloadCityAssets, makeDiegeticTextTexture } from './arch_utils.js?v=77';
 import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
 import { buildAct2Street } from './acts/act2_street.js?v=150';
 import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
-import { buildDemoTower } from './acts/demo_tower.js?v=172';
+import { buildDemoTower } from './acts/demo_tower.js?v=173';
 
 // ==============================================================================
 // MR. ZOMBIE — VERTICAL SLICE ENGINE (MODULAR 3-ACT CAMPAIGN ORCHESTRATOR)
@@ -1046,12 +1046,12 @@ function spawnSingleUnit(xPos, zPos, isGrunt, wordsPerZ, usedFirstWords, forcedW
     } else if (forcedWord) {
       defs = [forcedWord];
       if (wordsPerZ > 1) {
-        const extra = ((currentAct && currentAct.isDemoTower) ? pickCraftedWeakpoints(wordsPerZ, towerUsedWords, (headTagCfg && headTagCfg.topics) || null) : pickWeakpointsForZombie(wordsPerZ - 1, usedFirstWords, !!currentAct.hospitalWordTheme))
+        const extra = ((currentAct && currentAct.isDemoTower) ? pickTowerUniqueWeakpoints(wordsPerZ, towerUsedWords, (headTagCfg && headTagCfg.topics) || null) : pickWeakpointsForZombie(wordsPerZ - 1, usedFirstWords, !!currentAct.hospitalWordTheme))
           .filter((w) => w.slot !== forcedWord.slot && w.id !== forcedWord.id);
         defs = defs.concat(extra.slice(0, wordsPerZ - 1));
       }
     } else {
-      defs = (currentAct && currentAct.isDemoTower) ? pickCraftedWeakpoints(wordsPerZ, towerUsedWords, (headTagCfg && headTagCfg.topics) || null) : pickWeakpointsForZombie(wordsPerZ, usedFirstWords, !!currentAct.hospitalWordTheme);
+      defs = (currentAct && currentAct.isDemoTower) ? pickTowerUniqueWeakpoints(wordsPerZ, towerUsedWords, (headTagCfg && headTagCfg.topics) || null) : pickWeakpointsForZombie(wordsPerZ, usedFirstWords, !!currentAct.hospitalWordTheme);
     }
   }
   const hasTie = defs.some((d) => d.id === 'tie');
@@ -1175,7 +1175,7 @@ function spawnEncounter(enc) {
     let isGrunt = (sp.isCore === false);
     let cores = enc.wordsPerZ || 1;
     // Apply 4-tier difficulty rules dynamically for Act 2 Street & Act 3 Train:
-    if (currentAct && (currentAct.id === 'act2_street' || (currentAct.isDemoTower && !enc.isDifficultySelector))) {
+    if (currentAct && (currentAct.id === 'act2_street' || (currentAct.isDemoTower && !enc.isDifficultySelector && !enc.isOutdoorHorde))) {
       if (enc.isStationBoss) {
         isGrunt = (dCfg.coresPerZ === 0);
         cores = isGrunt ? 0 : Math.max(2, dCfg.coresPerZ);
@@ -2929,7 +2929,7 @@ function animate() {
           if (upper) upper.alive = false;
         }
         tideSpawnedTotal++;
-        breachSpawnTimer = 0.65;
+        breachSpawnTimer = (currentAct && currentAct.isDemoTower) ? 0.32 : 0.65;
         updateHud();
       } else {
         breachSpawnTimer = 0.25;
