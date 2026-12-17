@@ -8,7 +8,7 @@ import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
 import { buildAct2Street } from './acts/act2_street.js?v=150';
 import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
-import { buildDemoTower } from './acts/demo_tower.js?v=169';
+import { buildDemoTower } from './acts/demo_tower.js?v=170';
 
 // ==============================================================================
 // MR. ZOMBIE — VERTICAL SLICE ENGINE (MODULAR 3-ACT CAMPAIGN ORCHESTRATOR)

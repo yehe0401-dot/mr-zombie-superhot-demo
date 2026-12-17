@@ -301,14 +301,14 @@ export function buildDemoTower(cityAssets, matZombieBody) {
   function addFloorClearLock(floorIdx, lockZ, label) {
     const y = FLOOR_Y[floorIdx];
     const owner = { broken: false };
-    colliders.push({ minX: 4.1, maxX: 7.2, minY: y, maxY: y + 3.2, minZ: lockZ - 0.25, maxZ: lockZ + 0.25, owner });
-    const bar = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.18, 0.18), M.lockRed);
-    bar.position.set(5.7, y + 2.55, lockZ);
+    // 不放物理墙堵死楼梯落地口，改为在 getFloorHeight 中锁定禁止下降到下一层，确保玩家能顺畅走出楼梯进入本层大厅！
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.14, 0.14), M.lockRed);
+    bar.position.set(5.7, y + 3.10, lockZ);
     g.add(bar);
-    const tex = makeDiegeticTextTexture(label, '清场后解锁下楼', '#ffffff', 'rgba(17,18,22,0.88)', '#ff1022');
+    const tex = makeDiegeticTextTexture(label, '左转进大厅清场后解锁下楼', '#ffffff', 'rgba(17,18,22,0.88)', '#ff1022');
     const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-    spr.scale.set(2.4, 0.82, 1);
-    spr.position.set(5.7, y + 1.85, lockZ);
+    spr.scale.set(2.2, 0.72, 1);
+    spr.position.set(5.7, y + 2.65, lockZ);
     spr.raycast = () => {};
     g.add(spr);
     floorLocks[floorIdx] = { owner, bar, spr, unlocked: false };
@@ -502,21 +502,30 @@ export function buildDemoTower(cityAssets, matZombieBody) {
   }
 
   function getFloorHeight(x, z, curY = roofY) {
+    // 计算当前允许到达的最低楼层高度（未清场的楼层禁止再往下走，但不阻挡走出楼梯进大厅）
+    let minAllowedY = FLOOR_Y[0];
+    for (let f = 6; f >= 1; f--) {
+      if (floorLocks[f] && !floorLocks[f].unlocked) {
+        minAllowedY = FLOOR_Y[f];
+        break;
+      }
+    }
     const inStairX = (x >= 4.25 && x <= 7.15);
     const inStairZ = (z >= -4.2 && z <= 4.2);
     if (inStairX && inStairZ) {
       let bestY = curY, bestDiff = 999;
       for (let i = 0; i < 7; i++) {
-        // i%2===0: zLow=-4.2, zHigh=+4.2 => t=(z+4.2)/8.4; i%2===1: zLow=+4.2, zHigh=-4.2 => t=(4.2-z)/8.4
+        if (FLOOR_Y[i] < minAllowedY - 0.05) continue;
         const t = (i % 2 === 0) ? ((z + 4.2) / 8.4) : ((4.2 - z) / 8.4);
         const sy = FLOOR_Y[i] + Math.max(0, Math.min(1, t)) * FLOOR_H;
         const d = Math.abs(sy - curY);
         if (d < bestDiff) { bestDiff = d; bestY = sy; }
       }
-      return bestY;
+      return Math.max(minAllowedY, bestY);
     }
-    let bestY = FLOOR_Y[0], bestDiff = 999;
+    let bestY = minAllowedY, bestDiff = 999;
     for (const fy of FLOOR_Y) {
+      if (fy < minAllowedY - 0.05) continue;
       const d = Math.abs(curY - fy);
       if (d < bestDiff) { bestDiff = d; bestY = fy; }
     }
