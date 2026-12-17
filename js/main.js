@@ -8,7 +8,7 @@ import { buildAct1Hospital } from './acts/act1_hospital.js?v=94';
 import { buildAct2Street } from './acts/act2_street.js?v=150';
 import { buildAct3Train } from './acts/act3_train.js?v=151';
 import { buildBonusCathedral } from './acts/bonus_cathedral.js?v=65';
-import { buildDemoTower } from './acts/demo_tower.js?v=170';
+import { buildDemoTower } from './acts/demo_tower.js?v=171';
 
 // ==============================================================================
 // MR. ZOMBIE — VERTICAL SLICE ENGINE (MODULAR 3-ACT CAMPAIGN ORCHESTRATOR)
@@ -1173,7 +1173,7 @@ function spawnEncounter(enc) {
     let isGrunt = (sp.isCore === false);
     let cores = enc.wordsPerZ || 1;
     // Apply 4-tier difficulty rules dynamically for Act 2 Street & Act 3 Train:
-    if (currentAct && currentAct.id === 'act2_street') {
+    if (currentAct && (currentAct.id === 'act2_street' || (currentAct.isDemoTower && !enc.isDifficultySelector))) {
       if (enc.isStationBoss) {
         isGrunt = (dCfg.coresPerZ === 0);
         cores = isGrunt ? 0 : Math.max(2, dCfg.coresPerZ);
@@ -2906,7 +2906,7 @@ function animate() {
   }
 
   // Paced wave streaming from inside breached 1F building rooms (max 14 active outdoor/released zombies, 0.65s stagger!)
-  if (started && mode === 'PLAY' && currentAct && currentAct.id === 'act2_street' && breachQueue.length > 0) {
+  if (started && mode === 'PLAY' && currentAct && (currentAct.id === 'act2_street' || currentAct.isDemoTower) && breachQueue.length > 0) {
     breachSpawnTimer -= rawDt;
     const freeAliveNow = activeZombies.filter((z) => !z.dying && !z.lockedBuilding).length;
     if (breachSpawnTimer <= 0 && freeAliveNow < 14) {
@@ -2915,7 +2915,7 @@ function animate() {
       const blocked = activeZombies.some((z) => !z.dying && Math.hypot(z.root.position.x - item.x, z.root.position.z - item.z) < 1.05);
       if (!blocked) {
         breachQueue.shift();
-        spawnSingleUnit(item.x, item.z, item.isGrunt, item.cores, new Set(), item.forcedWord);
+        spawnSingleUnit(item.x, item.z, item.isGrunt, item.cores, new Set(), item.forcedWord, { y: item.y, topics: item.topics });
         const spawnedZ = activeZombies[activeZombies.length - 1];
         if (spawnedZ && item.exitWaypoint) {
           spawnedZ.exitWaypoint = item.exitWaypoint;
@@ -2986,6 +2986,7 @@ function animate() {
       flashWord('露天楼顶 · 选择模式后打碎楼顶门下楼', '#00d8ff');
     }
   } else {
+    baseCamPos.y = playerGroundY + playerAirY + eyeHeight;
     camera.position.set(baseCamPos.x, playerGroundY + playerAirY + eyeHeight + lvlMotion.swayBob, baseCamPos.z);
     camera.rotation.order = 'YXZ';
     camera.rotation.set(pitch, yaw, lvlMotion.swayRoll * 0.7);
